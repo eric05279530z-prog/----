@@ -11,39 +11,76 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
       background: #05070d; color: #f8fafc;
     }
-    #css3d-wrap { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
-    #webgl-wrap { position: fixed; inset: 0; z-index: 2; }
+    #webgl-wrap { position: fixed; inset: 0; z-index: 1; }
     canvas { display: block; width: 100%; height: 100%; touch-action: none; outline: none; }
 
-    /* 3D 空間超大動態巨幕 */
-    .yt-3d-screen {
-      width: 1440px;
-      height: 810px;
-      background: #05070d;
-      border: 10px solid #d4af37;
-      box-shadow: 0 0 80px rgba(0, 0, 0, 0.96);
-      overflow: hidden;
+    /* 3D 空間透視對齊的真實動態大螢幕（不蓋住人物與帽子） */
+    #screen-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
       pointer-events: none;
+      overflow: hidden;
     }
-    .yt-3d-screen iframe {
+    #cinema-screen-box {
+      position: absolute;
+      width: 960px;
+      height: 540px;
+      transform-origin: 0 0;
+      background: #06080f;
+      border: 6px solid #d4af37;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.9);
+      overflow: hidden;
+      display: none;
+    }
+    #cinema-screen-box iframe {
       width: 100%;
       height: 100%;
       border: none;
       display: block;
     }
-    .yt-3d-standby {
+    .screen-standby {
       width: 100%;
       height: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle at center, #241017 0%, #06080f 85%);
+      background: radial-gradient(circle at center, #261018 0%, #070910 85%);
       color: #fef08a;
       text-align: center;
+      padding: 24px;
     }
-    .yt-3d-standby h2 { font-size: 68px; letter-spacing: 0.16em; margin-bottom: 20px; }
-    .yt-3d-standby p { font-size: 32px; color: #cbd5e1; }
+    .screen-standby h2 { font-size: 40px; letter-spacing: 0.14em; margin-bottom: 12px; }
+    .screen-standby p { font-size: 20px; color: #cbd5e1; }
+
+    /* 右上角迷你音訊/控制確認窗（確保瀏覽器允許有聲播放） */
+    #yt-mini-ctrl {
+      position: fixed;
+      top: 64px;
+      right: 14px;
+      z-index: 14;
+      background: rgba(14, 17, 27, 0.9);
+      border: 1px solid rgba(250, 204, 21, 0.55);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #fef08a;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+    #yt-mini-ctrl button {
+      background: #eab308;
+      color: #090d16;
+      border: none;
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+    }
 
     #labels-layer { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
     .floating-tag {
@@ -73,7 +110,7 @@
     #start-screen {
       position: fixed; inset: 0; z-index: 30;
       display: flex; align-items: center; justify-content: center; padding: 20px;
-      background: radial-gradient(circle at 50% 35%, rgba(69, 10, 10, 0.6), rgba(5, 7, 13, 0.94));
+      background: radial-gradient(circle at 50% 35%, rgba(69, 10, 10, 0.62), rgba(5, 7, 13, 0.94));
     }
     .entry-card {
       width: 100%; max-width: 420px;
@@ -259,8 +296,19 @@
   </style>
 </head>
 <body>
-  <div id="css3d-wrap"></div>
   <div id="webgl-wrap"></div>
+
+  <!-- 3D 空間投影對齊的動態巨幕容器 -->
+  <div id="screen-stage">
+    <div id="cinema-screen-box">
+      <div class="screen-standby" id="yt-standby-box">
+        <h2>STARLIGHT PALACE CINEMA</h2>
+        <p>請走上後方二樓放映室主控台輸入 YouTube 連結即可投放大螢幕</p>
+      </div>
+      <iframe id="yt-main-iframe" style="display:none;" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+    </div>
+  </div>
+
   <div id="labels-layer"></div>
 
   <!-- 開頭輸入介面 -->
@@ -268,7 +316,7 @@
     <div class="entry-card">
       <div class="entry-tag" id="conn-badge"><span class="dot-wait"></span> 正在連接多人電影院頻道...</div>
       <h1>星光旗艦電影院 &amp; 遊樂商店</h1>
-      <p>完整階梯觀眾席與第一人稱看電影視角、超大動態巨幕、精細爆米花零食店與洗手間、無縫接軌二樓放映室，以及隔壁遊戲商店。</p>
+      <p>實體階梯觀眾席可一階階走上並坐下切換第一人稱看片、超遠超大動態巨幕不遮擋視線、精細爆米花店與洗手間、嚴密實體牆二樓放映室，以及隔壁遊樂商店。</p>
 
       <label class="field-label" for="nick-input">你的暱稱</label>
       <input id="nick-input" class="name-input" type="text" maxlength="12" value="影院觀眾" />
@@ -334,7 +382,6 @@
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/renderers/CSS3DRenderer.js"></script>
   <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
   <script>
     (function () {
@@ -353,33 +400,20 @@
       let boothDoorOpen = false;
       let firstPersonCinema = false;
 
-      // 空間座標規劃
-      const CINEMA_W = 19.5;
-      const CINEMA_MIN_Z = -31.0;
-      const CINEMA_MAX_Z = 23.0;
+      // 建築精確座標規劃（所有樓板、階梯、牆壁均嚴密對齊無縫隙）
+      const CINEMA_W = 20.0;
+      const CINEMA_MIN_Z = -33.0;
+      const CINEMA_MAX_Z = 24.0;
 
-      // 隔壁遊戲商店：X ∈ [20.1, 41.0], Z ∈ [-7.0, 17.0]
-      const SHOP_X_MIN = 20.1;
-      const SHOP_X_MAX = 41.0;
+      // 隔壁遊樂商店：X ∈ [20.6, 41.5], Z ∈ [-7.0, 17.0]
+      const SHOP_X_MIN = 20.6;
+      const SHOP_X_MAX = 41.5;
       const SHOP_Z_MIN = -7.0;
       const SHOP_Z_MAX = 17.0;
       const PASSAGE_Z_MIN = 3.5;
       const PASSAGE_Z_MAX = 8.5;
 
-      // 二樓放映室連續大樓板：X ∈ [-7.2, 7.2], Z ∈ [10.0, 22.0], 地板頂面 Y = 4.5
-      const DECK2_Y = 4.5;
-      const DECK2_X_MIN = -7.2;
-      const DECK2_X_MAX = 7.2;
-      const DECK2_Z_MIN = 10.0;
-      const DECK2_Z_MAX = 22.0;
-
-      // 兩側完整樓梯：Z = 3.5 到 Z = 10.0，從 Y = 0 爬升至 Y = 4.5
-      const STAIR_Z_START = 3.5;
-      const STAIR_Z_END = 10.0;
-      const STAIR_X_L = -8.6;
-      const STAIR_X_R = 8.6;
-
-      // 6 排高低階梯看台（每排高度差 0.45m：0, 0.45, 0.90, 1.35, 1.80, 2.25）
+      // 6 排高低階梯看台：Z = -18.0 .. -3.0，每排深 2.5m，高差 0.45m（0, 0.45, 0.90, 1.35, 1.80, 2.25）
       const TIERS = [];
       for (let r = 0; r < 6; r++) {
         TIERS.push({
@@ -390,71 +424,136 @@
         });
       }
 
-      // 左右兩側觀眾席登台階梯（位於 X = -18.2 與 X = 18.2，從看台前方 Z = -18.5 爬升至最後一排 Z = -3.0）
-      const SIDE_STAIR_Z0 = -18.5;
-      const SIDE_STAIR_Z1 = -3.0;
-      const SIDE_STAIR_MAX_Y = TIERS[5].y;
-      const SIDE_STAIR_X_L = -18.0;
-      const SIDE_STAIR_X_R = 18.0;
+      // 觀眾席三條一階一階的實體踏步階梯（中央走道 X ∈ [-1.8, 1.8]，左側走道 X ∈ [-19.2, -16.8]，右側走道 X ∈ [16.8, 19.2]）
+      // 每階高 0.225m（半排高度），從 Z = -18.0 到 Z = -3.0 共 12 階，讓玩家一階一階穩穩走上任何一排！
+      const AUDIENCE_STEPS = [];
+      for (let s = 0; s < 12; s++) {
+        AUDIENCE_STEPS.push({
+          z0: -18.0 + s * 1.25,
+          z1: -16.75 + s * 1.25,
+          y: Math.min(2.25, (s + 1) * 0.225 - 0.225)
+        });
+      }
+
+      // 二樓放映室建築（地板 Y = 4.5，X ∈ [-8.0, 8.0], Z ∈ [11.0, 22.5]）
+      // - 戶外走道走廊：Z ∈ [11.0, 13.0]（兩側樓梯直達此走廊，地面高度均為 Y = 4.5）
+      // - 放映室室內房間：X ∈ [-7.5, 7.5], Z ∈ [13.0, 22.0]
+      // - 放映室大門設在「右側前牆」X ∈ [4.6, 6.4], Z = 13.0（完全不擋正中央主控台！）
+      const DECK2_Y = 4.5;
+      const DECK2_FLOOR_X0 = -9.6;
+      const DECK2_FLOOR_X1 = 9.6;
+      const DECK2_FLOOR_Z0 = 10.6;
+      const DECK2_FLOOR_Z1 = 22.5;
+
+      const BOOTH_X0 = -7.5;
+      const BOOTH_X1 = 7.5;
+      const BOOTH_Z0 = 13.0;
+      const BOOTH_Z1 = 22.0;
+
+      const DOOR_X0 = 4.6;
+      const DOOR_X1 = 6.4;
+
+      // 通往二樓的左右實體階梯（X = -8.6 與 X = 8.6，Z = 3.4 .. 10.6，18 階實體踏步從 Y = 0 爬升至 Y = 4.5）
+      const STAIR_Z0 = 3.4;
+      const STAIR_Z1 = 10.6;
+      const STAIR_X_L = -8.6;
+      const STAIR_X_R = 8.6;
+
+      // 實體牆壁 AABB 碰撞箱（絕不允許穿牆！）
+      const WALL_BOXES = [];
+      function addWallBox(minX, maxX, minY, maxY, minZ, maxZ) {
+        WALL_BOXES.push({ minX: minX, maxX: maxX, minY: minY, maxY: maxY, minZ: minZ, maxZ: maxZ });
+      }
+
+      // 二樓放映室四面實體牆（前牆 Z = 13.0 留出右側門洞 DOOR_X0..DOOR_X1）
+      addWallBox(BOOTH_X0 - 0.35, BOOTH_X0 + 0.35, DECK2_Y - 0.2, DECK2_Y + 4.4, BOOTH_Z0 - 0.2, BOOTH_Z1 + 0.2); // 左牆
+      addWallBox(BOOTH_X1 - 0.35, BOOTH_X1 + 0.35, DECK2_Y - 0.2, DECK2_Y + 4.4, BOOTH_Z0 - 0.2, BOOTH_Z1 + 0.2); // 右牆
+      addWallBox(BOOTH_X0 - 0.35, BOOTH_X1 + 0.35, DECK2_Y - 0.2, DECK2_Y + 4.4, BOOTH_Z1 - 0.35, BOOTH_Z1 + 0.35); // 後牆
+      addWallBox(BOOTH_X0 - 0.35, DOOR_X0, DECK2_Y - 0.2, DECK2_Y + 4.4, BOOTH_Z0 - 0.35, BOOTH_Z0 + 0.35); // 前牆左段（含玻璃窗）
+      addWallBox(DOOR_X1, BOOTH_X1 + 0.35, DECK2_Y - 0.2, DECK2_Y + 4.4, BOOTH_Z0 - 0.35, BOOTH_Z0 + 0.35); // 前牆右段
+      // 二樓戶外走廊護欄防止掉落（中間段 X ∈ [-7.5, 7.5], Z = 10.6）
+      addWallBox(-7.5, 7.5, DECK2_Y - 0.2, DECK2_Y + 1.3, DECK2_FLOOR_Z0 - 0.25, DECK2_FLOOR_Z0 + 0.25);
+
+      // 一樓爆米花店櫃檯與洗手間隔間牆碰撞
+      addWallBox(-16.5, -9.6, 0, 3.5, 17.2, 21.5); // 爆米花店吧台與後方貨架
+      addWallBox(10.8, 18.8, 0, 3.6, 18.5, 22.0); // 洗手間隔間區
+      addWallBox(12.8, 16.8, 0, 2.5, 15.3, 16.3); // 洗手台
+
+      // 遊樂商店櫃檯碰撞
+      addWallBox(21.6, 23.4, 0, 2.2, 11.1, 15.9);
+
+      function hitsWall(nx, ny, nz) {
+        const r = 0.42;
+        for (let i = 0; i < WALL_BOXES.length; i++) {
+          const b = WALL_BOXES[i];
+          if (ny + 1.8 > b.minY && ny + 0.15 < b.maxY) {
+            if (nx + r > b.minX && nx - r < b.maxX && nz + r > b.minZ && nz - r < b.maxZ) {
+              return true;
+            }
+          }
+        }
+        // 二樓放映室門關閉時阻擋門洞
+        if (!boothDoorOpen && ny >= DECK2_Y - 0.5 && ny <= DECK2_Y + 3.5) {
+          if (nx + r > DOOR_X0 && nx - r < DOOR_X1 && Math.abs(nz - BOOTH_Z0) < 0.48) {
+            return true;
+          }
+        }
+        return false;
+      }
 
       function getFloorHeightAt(x, z, currentY) {
-        // 1. 二樓放映室連續樓板（只要站在二樓高度 >= 3.2 或走上樓梯）
-        if (x >= DECK2_X_MIN && x <= DECK2_X_MAX && z >= DECK2_Z_MIN && z <= DECK2_Z_MAX && currentY >= 3.2) {
+        // 1. 二樓連續大樓板（包含戶外走廊 Z=10.6..13.0 與放映室室內 Z=13.0..22.5）
+        if (x >= DECK2_FLOOR_X0 && x <= DECK2_FLOOR_X1 && z >= DECK2_FLOOR_Z0 && z <= DECK2_FLOOR_Z1 && currentY >= 3.4) {
           return DECK2_Y;
         }
-        // 2. 通往二樓的左右實體階梯（Z = 3.5 .. 10.0）
-        if (z >= STAIR_Z_START && z <= STAIR_Z_END) {
-          if (Math.abs(x - STAIR_X_L) <= 1.45 || Math.abs(x - STAIR_X_R) <= 1.45) {
-            const t = (z - STAIR_Z_START) / (STAIR_Z_END - STAIR_Z_START);
-            return t * DECK2_Y;
+        // 2. 通往二樓的左右 18 階實體樓梯（Z = 3.4 .. 10.6）
+        if (z >= STAIR_Z0 && z <= STAIR_Z1) {
+          if (Math.abs(x - STAIR_X_L) <= 1.25 || Math.abs(x - STAIR_X_R) <= 1.25) {
+            const stepIdx = Math.min(17, Math.max(0, Math.floor(((z - STAIR_Z0) / (STAIR_Z1 - STAIR_Z0)) * 18)));
+            return (stepIdx + 1) * (DECK2_Y / 18);
           }
         }
-        // 3. 左右兩側觀眾席登台階梯（Z = -18.5 .. -3.0）
-        if (z >= SIDE_STAIR_Z0 && z <= SIDE_STAIR_Z1) {
-          if (Math.abs(x - SIDE_STAIR_X_L) <= 1.35 || Math.abs(x - SIDE_STAIR_X_R) <= 1.35) {
-            const st = Math.max(0, Math.min(1, (z - SIDE_STAIR_Z0) / (SIDE_STAIR_Z1 - SIDE_STAIR_Z0)));
-            return st * SIDE_STAIR_MAX_Y;
+        // 3. 觀眾席三條走道一階一階實體樓梯（中央走道 & 左右兩側走道）
+        if (z >= -18.0 && z <= -3.0) {
+          const onCenterStair = Math.abs(x) <= 1.85;
+          const onSideStair = (x >= -19.3 && x <= -16.6) || (x >= 16.6 && x <= 19.3);
+          if (onCenterStair || onSideStair) {
+            for (let s = 0; s < AUDIENCE_STEPS.length; s++) {
+              const st = AUDIENCE_STEPS[s];
+              if (z >= st.z0 && z <= st.z1) return st.y;
+            }
           }
         }
-        // 4. 6 排高低階梯看台與中央紅毯走道
+        // 4. 6 排高低階梯看台座位平台
         for (let i = 0; i < TIERS.length; i++) {
           const tr = TIERS[i];
-          if (z >= tr.zStart && z <= tr.zEnd && Math.abs(x) <= 16.6) {
-            if (Math.abs(x) <= 1.75) {
-              const totalT = Math.max(0, Math.min(1, (z - TIERS[0].zStart) / (TIERS[TIERS.length - 1].zEnd - TIERS[0].zStart)));
-              return totalT * TIERS[TIERS.length - 1].y;
-            }
+          if (z >= tr.zStart && z <= tr.zEnd && Math.abs(x) <= 16.8) {
             return tr.y;
           }
         }
         return 0;
       }
 
-      // 雙層渲染器：CSS3DRenderer（會動的 YouTube 巨幕）+ WebGLRenderer（建築、道具、角色）
-      const cssWrap = document.getElementById('css3d-wrap');
+      // Three.js 場景與渲染器
       const webglWrap = document.getElementById('webgl-wrap');
       const labelsLayer = document.getElementById('labels-layer');
 
       const scene = new THREE.Scene();
-      const cssScene = new THREE.Scene();
+      scene.background = new THREE.Color('#090c16');
+      scene.fog = new THREE.FogExp2('#090c16', 0.0085);
+
       const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 280);
-
-      const cssRenderer = new THREE.CSS3DRenderer();
-      cssRenderer.setSize(window.innerWidth, window.innerHeight);
-      cssWrap.appendChild(cssRenderer.domElement);
-
-      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-      renderer.setClearColor(0x000000, 0);
+      const renderer = new THREE.WebGLRenderer({ antialias: true });
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.domElement.tabIndex = 0;
       webglWrap.appendChild(renderer.domElement);
 
       // 燈光系統
-      const hemiLight = new THREE.HemisphereLight('#fde68a', '#1e1b4b', 1.15);
+      const hemiLight = new THREE.HemisphereLight('#fde68a', '#1e1b4b', 1.2);
       scene.add(hemiLight);
 
-      const dirLight = new THREE.DirectionalLight('#fffbeb', 1.0);
+      const dirLight = new THREE.DirectionalLight('#fffbeb', 1.05);
       dirLight.position.set(14, 24, 12);
       scene.add(dirLight);
 
@@ -462,23 +561,26 @@
       cinemaSpotL.position.set(-11, 13.0, -9);
       const cinemaSpotR = new THREE.PointLight('#fbbf24', 2.0, 44);
       cinemaSpotR.position.set(11, 13.0, -9);
-      const lobbyLight = new THREE.PointLight('#fde68a', 1.6, 36);
+      const lobbyLight = new THREE.PointLight('#fde68a', 1.7, 36);
       lobbyLight.position.set(0, 10.0, 15);
+      const boothRoomLight = new THREE.PointLight('#fef08a', 1.5, 18);
+      boothRoomLight.position.set(0, DECK2_Y + 3.2, 17.5);
       const shopLight = new THREE.PointLight('#67e8f9', 1.9, 40);
-      shopLight.position.set(30.5, 9.5, 5.0);
-      scene.add(cinemaSpotL, cinemaSpotR, lobbyLight, shopLight);
+      shopLight.position.set(31.0, 9.5, 5.0);
+      scene.add(cinemaSpotL, cinemaSpotR, lobbyLight, boothRoomLight, shopLight);
 
-      // 材質庫
+      // 材質
       const goldMat = new THREE.MeshStandardMaterial({ color: '#d4af37', metalness: 0.78, roughness: 0.25 });
       const velvetWallMat = new THREE.MeshStandardMaterial({ color: '#2b0912', roughness: 0.85 });
       const woodMat = new THREE.MeshStandardMaterial({ color: '#181b26', roughness: 0.65, metalness: 0.18 });
       const carpetMat = new THREE.MeshStandardMaterial({ color: '#7f1d1d', roughness: 0.85 });
+      const stepMat = new THREE.MeshStandardMaterial({ color: '#991b1b', roughness: 0.75 });
       const tileFloorMat = new THREE.MeshStandardMaterial({ color: '#1e2433', roughness: 0.5, metalness: 0.2 });
       const glassMat = new THREE.MeshPhysicalMaterial({
-        color: '#bae6fd', transparent: true, opacity: 0.28, roughness: 0.1, metalness: 0.1
+        color: '#bae6fd', transparent: true, opacity: 0.26, roughness: 0.1, metalness: 0.1
       });
 
-      // 電影院地板、天花板與四壁
+      // 電影院主體地板、天花板與四壁
       const mainFloor = new THREE.Mesh(
         new THREE.BoxGeometry(CINEMA_W * 2, 0.6, CINEMA_MAX_Z - CINEMA_MIN_Z),
         tileFloorMat
@@ -490,48 +592,48 @@
         new THREE.BoxGeometry(CINEMA_W * 2 + 1.2, 0.8, CINEMA_MAX_Z - CINEMA_MIN_Z + 1.2),
         woodMat
       );
-      mainCeiling.position.set(0, 17.5, (CINEMA_MIN_Z + CINEMA_MAX_Z) / 2);
+      mainCeiling.position.set(0, 18.0, (CINEMA_MIN_Z + CINEMA_MAX_Z) / 2);
       scene.add(mainCeiling);
 
       const leftWall = new THREE.Mesh(
-        new THREE.BoxGeometry(0.8, 17.5, CINEMA_MAX_Z - CINEMA_MIN_Z),
+        new THREE.BoxGeometry(0.8, 18.0, CINEMA_MAX_Z - CINEMA_MIN_Z),
         velvetWallMat
       );
-      leftWall.position.set(-CINEMA_W - 0.4, 8.75, (CINEMA_MIN_Z + CINEMA_MAX_Z) / 2);
+      leftWall.position.set(-CINEMA_W - 0.4, 9.0, (CINEMA_MIN_Z + CINEMA_MAX_Z) / 2);
 
       const rightWallFront = new THREE.Mesh(
-        new THREE.BoxGeometry(0.8, 17.5, PASSAGE_Z_MIN - CINEMA_MIN_Z),
+        new THREE.BoxGeometry(0.8, 18.0, PASSAGE_Z_MIN - CINEMA_MIN_Z),
         velvetWallMat
       );
-      rightWallFront.position.set(CINEMA_W + 0.4, 8.75, (CINEMA_MIN_Z + PASSAGE_Z_MIN) / 2);
+      rightWallFront.position.set(CINEMA_W + 0.4, 9.0, (CINEMA_MIN_Z + PASSAGE_Z_MIN) / 2);
 
       const rightWallBack = new THREE.Mesh(
-        new THREE.BoxGeometry(0.8, 17.5, CINEMA_MAX_Z - PASSAGE_Z_MAX),
+        new THREE.BoxGeometry(0.8, 18.0, CINEMA_MAX_Z - PASSAGE_Z_MAX),
         velvetWallMat
       );
-      rightWallBack.position.set(CINEMA_W + 0.4, 8.75, (PASSAGE_Z_MAX + CINEMA_MAX_Z) / 2);
+      rightWallBack.position.set(CINEMA_W + 0.4, 9.0, (PASSAGE_Z_MAX + CINEMA_MAX_Z) / 2);
 
       const passageHeader = new THREE.Mesh(
-        new THREE.BoxGeometry(1.4, 13.5, PASSAGE_Z_MAX - PASSAGE_Z_MIN),
+        new THREE.BoxGeometry(1.4, 14.0, PASSAGE_Z_MAX - PASSAGE_Z_MIN),
         woodMat
       );
-      passageHeader.position.set(CINEMA_W + 0.3, 10.75, (PASSAGE_Z_MIN + PASSAGE_Z_MAX) / 2);
+      passageHeader.position.set(CINEMA_W + 0.3, 11.0, (PASSAGE_Z_MIN + PASSAGE_Z_MAX) / 2);
 
-      const backWall = new THREE.Mesh(new THREE.BoxGeometry(CINEMA_W * 2 + 1.6, 17.5, 0.8), woodMat);
-      backWall.position.set(0, 8.75, CINEMA_MAX_Z + 0.4);
+      const backWall = new THREE.Mesh(new THREE.BoxGeometry(CINEMA_W * 2 + 1.6, 18.0, 0.8), woodMat);
+      backWall.position.set(0, 9.0, CINEMA_MAX_Z + 0.4);
 
-      const frontWall = new THREE.Mesh(new THREE.BoxGeometry(CINEMA_W * 2 + 1.6, 17.5, 0.8), woodMat);
-      frontWall.position.set(0, 8.75, CINEMA_MIN_Z - 0.4);
+      const frontWall = new THREE.Mesh(new THREE.BoxGeometry(CINEMA_W * 2 + 1.6, 18.0, 0.8), woodMat);
+      frontWall.position.set(0, 9.0, CINEMA_MIN_Z - 0.4);
 
       scene.add(leftWall, rightWallFront, rightWallBack, passageHeader, backWall, frontWall);
 
       // 側牆壁柱與壁燈
       const sconceBulbs = [];
-      [-23, -15, -7, 1, 13].forEach(function (wz) {
+      [-24, -15, -7, 1, 13].forEach(function (wz) {
         [-CINEMA_W + 0.1, CINEMA_W - 0.1].forEach(function (wx) {
           if (wx > 0 && wz > 2 && wz < 10) return;
-          const col = new THREE.Mesh(new THREE.BoxGeometry(0.42, 17, 0.6), goldMat);
-          col.position.set(wx, 8.5, wz);
+          const col = new THREE.Mesh(new THREE.BoxGeometry(0.42, 17.5, 0.6), goldMat);
+          col.position.set(wx, 8.75, wz);
           const bulb = new THREE.Mesh(
             new THREE.SphereGeometry(0.26, 12, 12),
             new THREE.MeshBasicMaterial({ color: '#fef08a' })
@@ -542,30 +644,73 @@
         });
       });
 
-      // 放大後的前方 3D 動態 YouTube 巨幕（27.5m x 15.5m，擺在 Z = -30.2）
-      const screenEl = document.createElement('div');
-      screenEl.className = 'yt-3d-screen';
-      screenEl.innerHTML =
-        '<div class="yt-3d-standby" id="yt-standby-box">' +
-          '<h2>STARLIGHT PALACE CINEMA</h2>' +
-          '<p>走上後方二樓放映室主控台輸入 YouTube 連結即可投放大螢幕</p>' +
-        '</div>' +
-        '<iframe id="yt-3d-iframe" style="display:none;" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+      // 最前方超大動態 YouTube 巨幕（擺在 Z = -32.2，Y = 9.4，寬 28m x 高 15.75m）
+      const SCREEN_Z = CINEMA_MIN_Z + 0.7;
+      const SCREEN_Y = 9.4;
+      const SCREEN_W = 28.0;
+      const SCREEN_H = 15.75;
 
-      const cssScreenObj = new THREE.CSS3DObject(screenEl);
-      cssScreenObj.position.set(0, 9.2, CINEMA_MIN_Z + 0.55);
-      cssScreenObj.scale.set(27.5 / 1440, 15.5 / 810, 1);
-      cssScene.add(cssScreenObj);
+      const screenBack = new THREE.Mesh(
+        new THREE.BoxGeometry(SCREEN_W + 1.2, SCREEN_H + 1.2, 0.4),
+        goldMat
+      );
+      screenBack.position.set(0, SCREEN_Y, SCREEN_Z - 0.25);
+      scene.add(screenBack);
 
-      const frameTop = new THREE.Mesh(new THREE.BoxGeometry(28.6, 0.6, 0.6), goldMat);
-      frameTop.position.set(0, 17.1, CINEMA_MIN_Z + 0.55);
-      const frameBot = new THREE.Mesh(new THREE.BoxGeometry(28.6, 0.6, 0.6), goldMat);
-      frameBot.position.set(0, 1.3, CINEMA_MIN_Z + 0.55);
-      const frameL = new THREE.Mesh(new THREE.BoxGeometry(0.6, 16.4, 0.6), goldMat);
-      frameL.position.set(-14.0, 9.2, CINEMA_MIN_Z + 0.55);
-      const frameR = new THREE.Mesh(new THREE.BoxGeometry(0.6, 16.4, 0.6), goldMat);
-      frameR.position.set(14.0, 9.2, CINEMA_MIN_Z + 0.55);
-      scene.add(frameTop, frameBot, frameL, frameR);
+      const screenBoxEl = document.getElementById('cinema-screen-box');
+      const ytMainIframe = document.getElementById('yt-main-iframe');
+      const ytStandbyBox = document.getElementById('yt-standby-box');
+
+      // 精準 3D 空間投影至 2D 螢幕平面，確保任何視角轉換時影片都真實貼在巨幕框內且會動
+      function updateProjectedScreen() {
+        if (!entered) {
+          screenBoxEl.style.display = 'none';
+          return;
+        }
+        const halfW = SCREEN_W * 0.5;
+        const halfH = SCREEN_H * 0.5;
+        const corners3D = [
+          new THREE.Vector3(-halfW, SCREEN_Y + halfH, SCREEN_Z), // 左上
+          new THREE.Vector3(halfW, SCREEN_Y + halfH, SCREEN_Z),  // 右上
+          new THREE.Vector3(-halfW, SCREEN_Y - halfH, SCREEN_Z), // 左下
+          new THREE.Vector3(halfW, SCREEN_Y - halfH, SCREEN_Z)   // 右下
+        ];
+
+        // 檢查相機是否在螢幕前方且朝向螢幕
+        const camToScreen = new THREE.Vector3(0, SCREEN_Y, SCREEN_Z).sub(camera.position);
+        const camDir = new THREE.Vector3();
+        camera.getWorldDirection(camDir);
+        if (camera.position.z <= SCREEN_Z + 0.5 || camDir.dot(camToScreen) <= 0) {
+          screenBoxEl.style.display = 'none';
+          return;
+        }
+
+        const pts2D = corners3D.map(function (v) {
+          const p = v.clone().project(camera);
+          return {
+            x: (p.x * 0.5 + 0.5) * window.innerWidth,
+            y: (-p.y * 0.5 + 0.5) * window.innerHeight
+          };
+        });
+
+        const minX = Math.min(pts2D[0].x, pts2D[2].x);
+        const maxX = Math.max(pts2D[1].x, pts2D[3].x);
+        const minY = Math.min(pts2D[0].y, pts2D[1].y);
+        const maxY = Math.max(pts2D[2].y, pts2D[3].y);
+        const w = maxX - minX;
+        const h = maxY - minY;
+
+        if (w < 20 || h < 12 || maxX < 0 || minX > window.innerWidth || maxY < 0 || minY > window.innerHeight) {
+          screenBoxEl.style.display = 'none';
+          return;
+        }
+
+        screenBoxEl.style.display = 'block';
+        screenBoxEl.style.left = minX.toFixed(1) + 'px';
+        screenBoxEl.style.top = minY.toFixed(1) + 'px';
+        screenBoxEl.style.width = w.toFixed(1) + 'px';
+        screenBoxEl.style.height = h.toFixed(1) + 'px';
+      }
 
       let activeYtId = '';
       function castYouTube(raw) {
@@ -579,17 +724,15 @@
         }
         if (!vid) return false;
         activeYtId = vid;
-        const standby = document.getElementById('yt-standby-box');
-        const iframe = document.getElementById('yt-3d-iframe');
-        if (standby) standby.style.display = 'none';
-        if (iframe) {
-          iframe.style.display = 'block';
-          iframe.src = 'https://www.youtube-nocookie.com/embed/' + vid + '?autoplay=1&rel=0&modestbranding=1';
+        if (ytStandbyBox) ytStandbyBox.style.display = 'none';
+        if (ytMainIframe) {
+          ytMainIframe.style.display = 'block';
+          ytMainIframe.src = 'https://www.youtube.com/embed/' + vid + '?autoplay=1&playsinline=1&rel=0&modestbranding=1';
         }
         return true;
       }
 
-      // 6 排高低階梯看台與可坐椅子 + 左右兩側完整登台階梯
+      // 6 排高低階梯看台 + 84 張可坐椅子 + 三條一階一階的實體踏步階梯（中央 & 左右兩側）
       const seatVelvetMat = new THREE.MeshStandardMaterial({ color: '#9f1239', roughness: 0.72 });
       const seatFrameMat = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.45, metalness: 0.55 });
       const allSeats = [];
@@ -618,47 +761,49 @@
 
       TIERS.forEach(function (tr) {
         if (tr.y > 0) {
-          const tierL = new THREE.Mesh(new THREE.BoxGeometry(14.5, tr.y, 2.5), carpetMat);
-          tierL.position.set(-9.35, tr.y / 2, (tr.zStart + tr.zEnd) / 2);
-          const tierR = new THREE.Mesh(new THREE.BoxGeometry(14.5, tr.y, 2.5), carpetMat);
-          tierR.position.set(9.35, tr.y / 2, (tr.zStart + tr.zEnd) / 2);
-          const ledL = new THREE.Mesh(new THREE.BoxGeometry(14.5, 0.05, 0.08), goldMat);
-          ledL.position.set(-9.35, tr.y + 0.02, tr.zStart);
-          const ledR = new THREE.Mesh(new THREE.BoxGeometry(14.5, 0.05, 0.08), goldMat);
-          ledR.position.set(9.35, tr.y + 0.02, tr.zStart);
+          const tierL = new THREE.Mesh(new THREE.BoxGeometry(14.6, tr.y, 2.5), carpetMat);
+          tierL.position.set(-9.2, tr.y / 2, (tr.zStart + tr.zEnd) / 2);
+          const tierR = new THREE.Mesh(new THREE.BoxGeometry(14.6, tr.y, 2.5), carpetMat);
+          tierR.position.set(9.2, tr.y / 2, (tr.zStart + tr.zEnd) / 2);
+          const ledL = new THREE.Mesh(new THREE.BoxGeometry(14.6, 0.05, 0.08), goldMat);
+          ledL.position.set(-9.2, tr.y + 0.02, tr.zStart);
+          const ledR = new THREE.Mesh(new THREE.BoxGeometry(14.6, 0.05, 0.08), goldMat);
+          ledR.position.set(9.2, tr.y + 0.02, tr.zStart);
           scene.add(tierL, tierR, ledL, ledR);
         }
 
         const seatZ = (tr.zStart + tr.zEnd) / 2 + 0.25;
         for (let i = 0; i < 7; i++) {
-          buildChairMesh(-15.2 + i * 1.85, tr.y, seatZ, 0);
+          buildChairMesh(-15.0 + i * 1.85, tr.y, seatZ, 0);
           buildChairMesh(3.2 + i * 1.85, tr.y, seatZ, 0);
         }
       });
 
-      // 中央紅毯斜坡走道
-      const rampLen = Math.hypot(TIERS[5].zEnd - TIERS[0].zStart, TIERS[5].y);
-      const rampAng = Math.atan2(TIERS[5].y, TIERS[5].zEnd - TIERS[0].zStart);
-      const centerRamp = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.14, rampLen), carpetMat);
-      centerRamp.position.set(0, TIERS[5].y / 2 - 0.05, (TIERS[0].zStart + TIERS[5].zEnd) / 2);
-      centerRamp.rotation.x = -rampAng;
-      scene.add(centerRamp);
+      // 實體一階一階的觀眾席樓梯（中央走道 + 左右兩側走道，每階高 0.225m，清楚可見且順暢登高）
+      AUDIENCE_STEPS.forEach(function (st) {
+        const h = Math.max(0.08, st.y);
+        const zMid = (st.z0 + st.z1) / 2;
+        // 中央紅毯階梯
+        const cStep = new THREE.Mesh(new THREE.BoxGeometry(3.6, h, 1.25), stepMat);
+        cStep.position.set(0, h / 2, zMid);
+        const cLip = new THREE.Mesh(new THREE.BoxGeometry(3.62, 0.04, 0.08), goldMat);
+        cLip.position.set(0, st.y + 0.02, st.z0);
+        // 左側階梯
+        const lStep = new THREE.Mesh(new THREE.BoxGeometry(2.6, h, 1.25), stepMat);
+        lStep.position.set(-18.0, h / 2, zMid);
+        const lLip = new THREE.Mesh(new THREE.BoxGeometry(2.62, 0.04, 0.08), goldMat);
+        lLip.position.set(-18.0, st.y + 0.02, st.z0);
+        // 右側階梯
+        const rStep = new THREE.Mesh(new THREE.BoxGeometry(2.6, h, 1.25), stepMat);
+        rStep.position.set(18.0, h / 2, zMid);
+        const rLip = new THREE.Mesh(new THREE.BoxGeometry(2.62, 0.04, 0.08), goldMat);
+        rLip.position.set(18.0, st.y + 0.02, st.z0);
 
-      // 左右兩側完整階梯（讓玩家從兩側也能走上觀眾席每排階梯）
-      const sideLen = Math.hypot(SIDE_STAIR_Z1 - SIDE_STAIR_Z0, SIDE_STAIR_MAX_Y);
-      const sideAng = Math.atan2(SIDE_STAIR_MAX_Y, SIDE_STAIR_Z1 - SIDE_STAIR_Z0);
-      [SIDE_STAIR_X_L, SIDE_STAIR_X_R].forEach(function (sx) {
-        const ramp = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.26, sideLen), carpetMat);
-        ramp.position.set(sx, SIDE_STAIR_MAX_Y / 2 - 0.08, (SIDE_STAIR_Z0 + SIDE_STAIR_Z1) / 2);
-        ramp.rotation.x = -sideAng;
-        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, sideLen), goldMat);
-        rail.position.set(sx + (sx < 0 ? -1.2 : 1.2), SIDE_STAIR_MAX_Y / 2 + 0.85, (SIDE_STAIR_Z0 + SIDE_STAIR_Z1) / 2);
-        rail.rotation.x = -sideAng;
-        scene.add(ramp, rail);
+        scene.add(cStep, cLip, lStep, lLip, rStep, rLip);
       });
 
-      // 後方大廳左側：精細「星光爆米花 & 零食店」（吧台、收銀機、爆米花機、爆米花桶堆、零食架與零食盒）
-      const SNACK_POS = { x: -12.8, z: 16.5, r: 3.4 };
+      // 後方大廳左側：精細「星光爆米花 & 零食店」
+      const SNACK_POS = { x: -13.0, z: 16.0, r: 3.4 };
       const snackShop = new THREE.Group();
       const counterBase = new THREE.Mesh(new THREE.BoxGeometry(6.6, 1.15, 1.7), new THREE.MeshStandardMaterial({ color: '#5c0f18', roughness: 0.5 }));
       counterBase.position.set(-13.0, 0.575, 18.0);
@@ -666,12 +811,10 @@
       counterMarble.position.set(-13.0, 1.2, 18.0);
       snackShop.add(counterBase, counterMarble);
 
-      // 收銀機
       const posMachine = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.42, 0.5), new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.3, metalness: 0.6 }));
       posMachine.position.set(-10.8, 1.48, 18.0);
       snackShop.add(posMachine);
 
-      // 爆米花機（底座＋玻璃櫃＋金頂＋內部黃色爆米花球）
       const popBase = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.55, 1.2), new THREE.MeshStandardMaterial({ color: '#b91c1c', roughness: 0.45 }));
       popBase.position.set(-14.8, 1.54, 18.0);
       const popGlass = new THREE.Mesh(new THREE.BoxGeometry(1.32, 1.15, 1.08), glassMat);
@@ -688,21 +831,20 @@
         snackShop.add(puff);
       }
 
-      // 零食展示架與多色零食盒
       const shelfBack = new THREE.Mesh(new THREE.BoxGeometry(5.8, 2.8, 0.35), woodMat);
-      shelfBack.position.set(-13.0, 1.4, 20.6);
+      shelfBack.position.set(-13.0, 1.4, 20.8);
       snackShop.add(shelfBack);
       const snackColors = ['#ef4444', '#f59e0b', '#3b82f6', '#10b981', '#ec4899'];
       for (let sy = 0; sy < 3; sy++) {
         const board = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.1, 0.85), goldMat);
-        board.position.set(-13.0, 0.7 + sy * 0.85, 20.25);
+        board.position.set(-13.0, 0.7 + sy * 0.85, 20.45);
         snackShop.add(board);
         for (let sx = 0; sx < 6; sx++) {
           const box = new THREE.Mesh(
             new THREE.BoxGeometry(0.55, 0.45, 0.45),
             new THREE.MeshStandardMaterial({ color: snackColors[(sy + sx) % snackColors.length], roughness: 0.5 })
           );
-          box.position.set(-15.1 + sx * 0.84, 0.98 + sy * 0.85, 20.2);
+          box.position.set(-15.1 + sx * 0.84, 0.98 + sy * 0.85, 20.4);
           snackShop.add(box);
         }
       }
@@ -713,26 +855,24 @@
       snackTag.innerHTML = '<div class="sign-title">🍿 星光爆米花 &amp; 零食店</div><div class="sign-sub">靠近按 E 拿取爆米花零食</div>';
       labelsLayer.appendChild(snackTag);
 
-      // 後方大廳右側：精細「洗手間」（隔間牆、門框、洗手台、水龍頭、鏡框與洗手乳）
+      // 後方大廳右側：精細「洗手間」
       const wcGroup = new THREE.Group();
       const wcTileMat = new THREE.MeshStandardMaterial({ color: '#cbd5e1', roughness: 0.35 });
       const wcPartMat = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.5 });
 
       const wcBackWall = new THREE.Mesh(new THREE.BoxGeometry(7.6, 3.6, 0.3), wcTileMat);
-      wcBackWall.position.set(14.8, 1.8, 21.6);
+      wcBackWall.position.set(14.8, 1.8, 21.8);
       const wcLeftWall = new THREE.Mesh(new THREE.BoxGeometry(0.3, 3.6, 6.2), wcTileMat);
-      wcLeftWall.position.set(11.0, 1.8, 18.6);
+      wcLeftWall.position.set(11.0, 1.8, 18.8);
       const wcDiv1 = new THREE.Mesh(new THREE.BoxGeometry(0.22, 2.5, 2.8), wcPartMat);
-      wcDiv1.position.set(13.5, 1.25, 20.1);
+      wcDiv1.position.set(13.5, 1.25, 20.3);
       const wcDiv2 = new THREE.Mesh(new THREE.BoxGeometry(0.22, 2.5, 2.8), wcPartMat);
-      wcDiv2.position.set(16.0, 1.25, 20.1);
-      // 隔間門框
+      wcDiv2.position.set(16.0, 1.25, 20.3);
       const wcDoorFrame1 = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.14, 0.24), goldMat);
-      wcDoorFrame1.position.set(12.25, 2.55, 18.7);
+      wcDoorFrame1.position.set(12.25, 2.55, 18.9);
       const wcDoorFrame2 = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.14, 0.24), goldMat);
-      wcDoorFrame2.position.set(14.75, 2.55, 18.7);
+      wcDoorFrame2.position.set(14.75, 2.55, 18.9);
 
-      // 洗手台＋水龍頭＋鏡子＋洗手乳瓶
       const vanBase = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.9, 0.95), wcPartMat);
       vanBase.position.set(14.8, 0.45, 15.8);
       const vanTop = new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.12, 1.05), wcTileMat);
@@ -754,125 +894,128 @@
       wcTag.innerHTML = '<div class="sign-title">🚻 洗手間</div><div class="sign-sub">隔間 · 洗手台 · 鏡面</div>';
       labelsLayer.appendChild(wcTag);
 
-      // 二樓完整放映室建築：連續樓板＋兩側階梯＋封閉牆體＋右側不擋主控台的門＋主控台＋控制椅
+      // 二樓完整建築（戶外走廊地板 + 放映室室內地板 + 18階實體樓梯 + 不可穿牆的實體四壁 + 右側邊門 + 主控台 + 控制椅）
       const deckFloor = new THREE.Mesh(
-        new THREE.BoxGeometry(DECK2_X_MAX - DECK2_X_MIN + 3.2, 0.5, DECK2_Z_MAX - DECK2_Z_MIN),
+        new THREE.BoxGeometry(DECK2_FLOOR_X1 - DECK2_FLOOR_X0, 0.5, DECK2_FLOOR_Z1 - DECK2_FLOOR_Z0),
         woodMat
       );
-      deckFloor.position.set(0, DECK2_Y - 0.25, (DECK2_Z_MIN + DECK2_Z_MAX) / 2);
+      deckFloor.position.set(0, DECK2_Y - 0.25, (DECK2_FLOOR_Z0 + DECK2_FLOOR_Z1) / 2);
       scene.add(deckFloor);
 
-      // 左右兩側樓梯（從 Z = 3.5 到 Z = 10.0，直達二樓連續樓板）
-      const stairLen = Math.hypot(STAIR_Z_END - STAIR_Z_START, DECK2_Y);
-      const stairAngle = Math.atan2(DECK2_Y, STAIR_Z_END - STAIR_Z_START);
+      // 走廊前緣金色安全護欄（X = -7.5..7.5, Z = 10.6）
+      const balconyRail = new THREE.Mesh(new THREE.BoxGeometry(15.0, 1.1, 0.18), goldMat);
+      balconyRail.position.set(0, DECK2_Y + 0.55, DECK2_FLOOR_Z0 + 0.1);
+      scene.add(balconyRail);
+
+      // 兩側 18 階實體樓梯（一階一階真實踏步從 Y = 0 接上二樓 Y = 4.5）
       [STAIR_X_L, STAIR_X_R].forEach(function (sx) {
-        const stairSlab = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.34, stairLen + 0.5), carpetMat);
-        stairSlab.position.set(sx, DECK2_Y / 2 - 0.1, (STAIR_Z_START + STAIR_Z_END) / 2);
-        stairSlab.rotation.x = -stairAngle;
-
+        for (let s = 0; s < 18; s++) {
+          const stepH = (s + 1) * (DECK2_Y / 18);
+          const stepD = (STAIR_Z1 - STAIR_Z0) / 18;
+          const stepZ = STAIR_Z0 + (s + 0.5) * stepD;
+          const stepMesh = new THREE.Mesh(new THREE.BoxGeometry(2.4, stepH, stepD + 0.02), carpetMat);
+          stepMesh.position.set(sx, stepH / 2, stepZ);
+          scene.add(stepMesh);
+        }
+        const stairLen = Math.hypot(STAIR_Z1 - STAIR_Z0, DECK2_Y);
+        const stairAng = Math.atan2(DECK2_Y, STAIR_Z1 - STAIR_Z0);
         const railL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, stairLen), goldMat);
-        railL.position.set(sx - 1.3, DECK2_Y / 2 + 0.88, (STAIR_Z_START + STAIR_Z_END) / 2);
-        railL.rotation.x = -stairAngle;
-
+        railL.position.set(sx - 1.2, DECK2_Y / 2 + 0.9, (STAIR_Z0 + STAIR_Z1) / 2);
+        railL.rotation.x = -stairAng;
         const railR = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, stairLen), goldMat);
-        railR.position.set(sx + 1.3, DECK2_Y / 2 + 0.88, (STAIR_Z_START + STAIR_Z_END) / 2);
-        railR.rotation.x = -stairAngle;
-
-        scene.add(stairSlab, railL, railR);
+        railR.position.set(sx + 1.2, DECK2_Y / 2 + 0.9, (STAIR_Z0 + STAIR_Z1) / 2);
+        railR.rotation.x = -stairAng;
+        scene.add(railL, railR);
       });
 
-      // 放映室牆體與屋頂（高度 Y = 4.5 .. 8.8）
-      const boothH = 4.3;
+      // 二樓放映室封閉牆體（高度 Y = 4.5 .. 8.9）
+      const boothH = 4.4;
       const boothMidY = DECK2_Y + boothH / 2;
 
-      const boothLeftWall = new THREE.Mesh(new THREE.BoxGeometry(0.4, boothH, DECK2_Z_MAX - DECK2_Z_MIN), woodMat);
-      boothLeftWall.position.set(DECK2_X_MIN, boothMidY, (DECK2_Z_MIN + DECK2_Z_MAX) / 2);
+      const boothLeftWall = new THREE.Mesh(new THREE.BoxGeometry(0.45, boothH, BOOTH_Z1 - BOOTH_Z0), woodMat);
+      boothLeftWall.position.set(BOOTH_X0, boothMidY, (BOOTH_Z0 + BOOTH_Z1) / 2);
 
-      const boothRightWall = new THREE.Mesh(new THREE.BoxGeometry(0.4, boothH, DECK2_Z_MAX - DECK2_Z_MIN), woodMat);
-      boothRightWall.position.set(DECK2_X_MAX, boothMidY, (DECK2_Z_MIN + DECK2_Z_MAX) / 2);
+      const boothRightWall = new THREE.Mesh(new THREE.BoxGeometry(0.45, boothH, BOOTH_Z1 - BOOTH_Z0), woodMat);
+      boothRightWall.position.set(BOOTH_X1, boothMidY, (BOOTH_Z0 + BOOTH_Z1) / 2);
 
-      const boothBackWall = new THREE.Mesh(new THREE.BoxGeometry(DECK2_X_MAX - DECK2_X_MIN + 0.8, boothH, 0.4), woodMat);
-      boothBackWall.position.set(0, boothMidY, DECK2_Z_MAX);
+      const boothBackWall = new THREE.Mesh(new THREE.BoxGeometry(BOOTH_X1 - BOOTH_X0 + 0.5, boothH, 0.45), woodMat);
+      boothBackWall.position.set(0, boothMidY, BOOTH_Z1);
 
       const boothRoof = new THREE.Mesh(
-        new THREE.BoxGeometry(DECK2_X_MAX - DECK2_X_MIN + 0.8, 0.4, DECK2_Z_MAX - DECK2_Z_MIN + 0.8),
+        new THREE.BoxGeometry(BOOTH_X1 - BOOTH_X0 + 0.8, 0.4, BOOTH_Z1 - BOOTH_Z0 + 0.8),
         woodMat
       );
-      boothRoof.position.set(0, DECK2_Y + boothH + 0.2, (DECK2_Z_MIN + DECK2_Z_MAX) / 2);
+      boothRoof.position.set(0, DECK2_Y + boothH + 0.2, (BOOTH_Z0 + BOOTH_Z1) / 2);
 
-      // 放映室前牆（Z = 10.0）：門移到右側 X = 3.5..5.5，左側與中央為觀景窗，完全不擋主控台
-      const DOOR_X_MIN = 3.5;
-      const DOOR_X_MAX = 5.5;
-      const frontLeftW = DOOR_X_MIN - DECK2_X_MIN;
-      const frontRightW = DECK2_X_MAX - DOOR_X_MAX;
+      // 前牆（Z = 13.0）：左側觀景窗（X = -7.5..4.6）+ 右側邊門（X = 4.6..6.4）+ 右端實牆（X = 6.4..7.5）
+      const leftFrontW = DOOR_X0 - BOOTH_X0;
+      const rightFrontW = BOOTH_X1 - DOOR_X1;
 
-      const fWallLowL = new THREE.Mesh(new THREE.BoxGeometry(frontLeftW, 1.15, 0.35), woodMat);
-      fWallLowL.position.set(DECK2_X_MIN + frontLeftW / 2, DECK2_Y + 0.575, DECK2_Z_MIN);
-      const fWinL = new THREE.Mesh(new THREE.BoxGeometry(frontLeftW, 2.3, 0.12), glassMat);
-      fWinL.position.set(DECK2_X_MIN + frontLeftW / 2, DECK2_Y + 2.3, DECK2_Z_MIN);
+      const fWallLowL = new THREE.Mesh(new THREE.BoxGeometry(leftFrontW, 1.2, 0.36), woodMat);
+      fWallLowL.position.set(BOOTH_X0 + leftFrontW / 2, DECK2_Y + 0.6, BOOTH_Z0);
+      const fWinL = new THREE.Mesh(new THREE.BoxGeometry(leftFrontW, 2.25, 0.12), glassMat);
+      fWinL.position.set(BOOTH_X0 + leftFrontW / 2, DECK2_Y + 2.32, BOOTH_Z0);
 
-      const fWallLowR = new THREE.Mesh(new THREE.BoxGeometry(frontRightW, 1.15, 0.35), woodMat);
-      fWallLowR.position.set(DOOR_X_MAX + frontRightW / 2, DECK2_Y + 0.575, DECK2_Z_MIN);
-      const fWinR = new THREE.Mesh(new THREE.BoxGeometry(frontRightW, 2.3, 0.12), glassMat);
-      fWinR.position.set(DOOR_X_MAX + frontRightW / 2, DECK2_Y + 2.3, DECK2_Z_MIN);
+      const fWallLowR = new THREE.Mesh(new THREE.BoxGeometry(rightFrontW, 3.45, 0.36), woodMat);
+      fWallLowR.position.set(DOOR_X1 + rightFrontW / 2, DECK2_Y + 1.725, BOOTH_Z0);
 
-      const fHeader = new THREE.Mesh(new THREE.BoxGeometry(DECK2_X_MAX - DECK2_X_MIN, 0.85, 0.35), woodMat);
-      fHeader.position.set(0, DECK2_Y + boothH - 0.425, DECK2_Z_MIN);
+      const fHeader = new THREE.Mesh(new THREE.BoxGeometry(BOOTH_X1 - BOOTH_X0, 0.95, 0.36), woodMat);
+      fHeader.position.set(0, DECK2_Y + boothH - 0.475, BOOTH_Z0);
 
-      // 右側門框與可開關門扇
-      const doorPostL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.45, 0.4), goldMat);
-      doorPostL.position.set(DOOR_X_MIN, DECK2_Y + 1.725, DECK2_Z_MIN);
-      const doorPostR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.45, 0.4), goldMat);
-      doorPostR.position.set(DOOR_X_MAX, DECK2_Y + 1.725, DECK2_Z_MIN);
+      // 旁邊的門框與可開關門扇
+      const doorPostL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.45, 0.42), goldMat);
+      doorPostL.position.set(DOOR_X0, DECK2_Y + 1.725, BOOTH_Z0);
+      const doorPostR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.45, 0.42), goldMat);
+      doorPostR.position.set(DOOR_X1, DECK2_Y + 1.725, BOOTH_Z0);
 
       const doorPivot = new THREE.Group();
-      doorPivot.position.set(DOOR_X_MIN + 0.08, DECK2_Y, DECK2_Z_MIN);
-      const doorW = DOOR_X_MAX - DOOR_X_MIN - 0.16;
+      doorPivot.position.set(DOOR_X0 + 0.08, DECK2_Y, BOOTH_Z0);
+      const doorW = DOOR_X1 - DOOR_X0 - 0.16;
       const doorMesh = new THREE.Mesh(
         new THREE.BoxGeometry(doorW, 3.35, 0.15),
         new THREE.MeshStandardMaterial({ color: '#7f1d1d', roughness: 0.45 })
       );
       doorMesh.position.set(doorW / 2, 1.675, 0);
       const doorKnob = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 10), goldMat);
-      doorKnob.position.set(doorW - 0.22, 1.55, -0.1);
+      doorKnob.position.set(doorW - 0.2, 1.55, -0.1);
       doorPivot.add(doorMesh, doorKnob);
 
       scene.add(
         boothLeftWall, boothRightWall, boothBackWall, boothRoof,
-        fWallLowL, fWinL, fWallLowR, fWinR, fHeader,
+        fWallLowL, fWinL, fWallLowR, fHeader,
         doorPostL, doorPostR, doorPivot
       );
 
-      // 二樓放映室內部：正中央主控台、燈光按鈕、以及一張可坐下的控制椅
-      const BOOTH_CONSOLE_POS = { x: 0, y: DECK2_Y, z: 13.5, r: 2.9 };
+      // 二樓放映室內部：主控台（X = -1.2, Z = 15.2）、燈光控制盒、控制椅（完全在門旁邊不衝突）
+      const BOOTH_CONSOLE_POS = { x: -1.2, y: DECK2_Y, z: 15.6, r: 2.8 };
       const consoleDesk = new THREE.Mesh(
         new THREE.BoxGeometry(3.8, 1.05, 1.05),
         new THREE.MeshStandardMaterial({ color: '#0f172a', metalness: 0.65, roughness: 0.3 })
       );
-      consoleDesk.position.set(0, DECK2_Y + 0.525, 13.0);
+      consoleDesk.position.set(-1.2, DECK2_Y + 0.525, 15.0);
       const consoleTrim = new THREE.Mesh(new THREE.BoxGeometry(3.88, 0.08, 1.12), goldMat);
-      consoleTrim.position.set(0, DECK2_Y + 1.06, 13.0);
+      consoleTrim.position.set(-1.2, DECK2_Y + 1.06, 15.0);
       const ytMonitor = new THREE.Mesh(
         new THREE.BoxGeometry(1.35, 0.75, 0.08),
         new THREE.MeshBasicMaterial({ color: '#38bdf8' })
       );
-      ytMonitor.position.set(-0.7, DECK2_Y + 1.5, 12.9);
+      ytMonitor.position.set(-1.9, DECK2_Y + 1.5, 14.9);
       const lightSwitchBox = new THREE.Mesh(
         new THREE.BoxGeometry(0.9, 0.24, 0.45),
         new THREE.MeshStandardMaterial({ color: '#eab308', emissive: '#ca8a04', emissiveIntensity: 0.45 })
       );
-      lightSwitchBox.position.set(1.0, DECK2_Y + 1.2, 13.0);
+      lightSwitchBox.position.set(-0.2, DECK2_Y + 1.2, 15.0);
       scene.add(consoleDesk, consoleTrim, ytMonitor, lightSwitchBox);
 
       // 控制台後方一張可坐下的控制椅
-      buildChairMesh(0, DECK2_Y, 14.5, Math.PI);
+      buildChairMesh(-1.2, DECK2_Y, 16.4, Math.PI);
 
       const boothTag = document.createElement('div');
       boothTag.className = 'floating-tag';
       boothTag.innerHTML = '<div class="sign-title">🎛️ 二樓放映室主控台</div><div class="sign-sub">可坐控制椅 · 放 YT 影片 &amp; 控制燈光</div>';
       labelsLayer.appendChild(boothTag);
 
-      // 隔壁「星光遊樂商店」建築建模（有商店櫃檯、霓虹招牌與三座獨立機台，不是三坨光圈）
+      // 隔壁「星光遊樂商店」建築與機台
       const shopFloor = new THREE.Mesh(
         new THREE.BoxGeometry(SHOP_X_MAX - SHOP_X_MIN, 0.6, SHOP_Z_MAX - SHOP_Z_MIN),
         new THREE.MeshStandardMaterial({ color: '#111827', roughness: 0.5 })
@@ -892,7 +1035,6 @@
       const shopWallE = new THREE.Mesh(new THREE.BoxGeometry(0.6, 13.0, SHOP_Z_MAX - SHOP_Z_MIN + 0.8), woodMat);
       shopWallE.position.set(SHOP_X_MAX + 0.3, 6.5, (SHOP_Z_MIN + SHOP_Z_MAX) / 2);
 
-      // 商店服務櫃檯與霓虹招牌
       const shopCounter = new THREE.Mesh(
         new THREE.BoxGeometry(1.4, 1.1, 4.6),
         new THREE.MeshStandardMaterial({ color: '#1e1b4b', roughness: 0.45 })
@@ -904,7 +1046,7 @@
         new THREE.BoxGeometry(0.35, 1.1, 7.5),
         new THREE.MeshBasicMaterial({ color: '#38bdf8' })
       );
-      neonSign.position.set(20.5, 6.2, 6.0);
+      neonSign.position.set(21.0, 6.2, 6.0);
       scene.add(shopFloor, shopCeiling, shopWallN, shopWallS, shopWallE, shopCounter, shopCounterTop, neonSign);
 
       const passageTag = document.createElement('div');
@@ -912,11 +1054,10 @@
       passageTag.innerHTML = '<div class="sign-title">🏪 星光遊樂商店</div><div class="sign-sub">走進商店遊玩三款機台</div>';
       labelsLayer.appendChild(passageTag);
 
-      // 商店內三座獨立機台（晶核機台、光波跳躍機台、踩色塊舞池機台）
       const GAMES = [
-        { id: 'gem', name: '💎 晶核扭蛋機台', sub: '撿取光晶核 +2 分', x: 26.5, z: -1.5, r: 3.5, color: '#38bdf8' },
-        { id: 'jump', name: '⚡ 光波跳躍機台', sub: '光波掃過時跳躍 +2 分', x: 35.0, z: 5.0, r: 3.5, color: '#f472b6' },
-        { id: 'tile', name: '🎨 踩色塊舞池機台', sub: '踩亮地板色塊 +1 分', x: 28.0, z: 11.8, r: 3.5, color: '#34d399' }
+        { id: 'gem', name: '💎 晶核扭蛋機台', sub: '撿取光晶核 +2 分', x: 27.0, z: -1.5, r: 3.5, color: '#38bdf8' },
+        { id: 'jump', name: '⚡ 光波跳躍機台', sub: '光波掃過時跳躍 +2 分', x: 35.5, z: 5.0, r: 3.5, color: '#f472b6' },
+        { id: 'tile', name: '🎨 踩色塊舞池機台', sub: '踩亮地板色塊 +1 分', x: 28.5, z: 11.8, r: 3.5, color: '#34d399' }
       ];
 
       function buildArcadeCab(x, z, colorHex) {
@@ -935,9 +1076,9 @@
         cab.position.set(x, 0, z);
         scene.add(cab);
       }
-      buildArcadeCab(26.5, -4.5, '#38bdf8');
-      buildArcadeCab(38.2, 5.0, '#f472b6');
-      buildArcadeCab(28.0, 14.6, '#34d399');
+      buildArcadeCab(27.0, -4.5, '#38bdf8');
+      buildArcadeCab(38.7, 5.0, '#f472b6');
+      buildArcadeCab(28.5, 14.6, '#34d399');
 
       GAMES.forEach(function (g) {
         const ring = new THREE.Mesh(
@@ -1181,11 +1322,11 @@
       function toggleTheaterLights() {
         lightsOn = !lightsOn;
         if (lightsOn) {
-          hemiLight.intensity = 1.15;
-          dirLight.intensity = 1.0;
+          hemiLight.intensity = 1.2;
+          dirLight.intensity = 1.05;
           cinemaSpotL.intensity = 2.0;
           cinemaSpotR.intensity = 2.0;
-          lobbyLight.intensity = 1.6;
+          lobbyLight.intensity = 1.7;
           sconceBulbs.forEach(function (b) { b.material.color.set('#fef08a'); });
           lightBtn.textContent = '💡 電影院燈：開';
         } else {
@@ -1208,13 +1349,13 @@
       const peers = new Map();
       const seenIds = new Set();
       let seq = 0;
-      const TOPIC = 'starlight_palace_3d/hall_1/v4';
+      const TOPIC = 'starlight_palace_3d/hall_1/v5';
       let mqttClient = null;
       let mqttReady = false;
       const connBadge = document.getElementById('conn-badge');
 
       let bc = null;
-      try { bc = new BroadcastChannel('starlight_palace_bc_v4'); } catch (e) {}
+      try { bc = new BroadcastChannel('starlight_palace_bc_v5'); } catch (e) {}
 
       function broadcast(payload) {
         seq += 1;
@@ -1496,7 +1637,7 @@
         document.getElementById('hud').style.display = 'block';
         renderer.domElement.focus();
 
-        addChat('影院系統', '歡迎 ' + nick + '！階梯看台可坐下並切換第一人稱看片，後方有爆米花零食店、洗手間與二樓放映室，右側可逛遊樂商店。');
+        addChat('影院系統', '歡迎 ' + nick + '！階梯看台可一階階走上並坐下切換第一人稱看片，後方有爆米花店、洗手間與二樓放映室。');
         updateLeaderboard();
         broadcast({ type: 'hello' });
         sendState();
@@ -1571,7 +1712,6 @@
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
         renderer.setSize(window.innerWidth, window.innerHeight);
-        cssRenderer.setSize(window.innerWidth, window.innerHeight);
       });
       window.addEventListener('beforeunload', function () { if (entered) broadcast({ type: 'bye' }); });
 
@@ -1590,24 +1730,30 @@
         el.style.top = ((-p.y * 0.5 + 0.5) * window.innerHeight) + 'px';
       }
 
-      function isWalkable(nx, nz, currentY) {
+      function isWalkable(nx, ny, nz) {
         const inCinema = nx >= -CINEMA_W + 0.6 && nx <= CINEMA_W - 0.6 &&
                          nz >= CINEMA_MIN_Z + 1.4 && nz <= CINEMA_MAX_Z - 0.6;
         const inPassage = nx >= CINEMA_W - 0.6 && nx <= SHOP_X_MIN + 0.6 &&
-                          nz >= PASSAGE_Z_MIN + 0.4 && nz <= PASSAGE_Z_MAX - 0.4 && currentY < 1.5;
+                          nz >= PASSAGE_Z_MIN + 0.4 && nz <= PASSAGE_Z_MAX - 0.4 && ny < 1.5;
         const inShop = nx >= SHOP_X_MIN + 0.6 && nx <= SHOP_X_MAX - 0.6 &&
-                       nz >= SHOP_Z_MIN + 0.6 && nz <= SHOP_Z_MAX - 0.6 && currentY < 1.5;
+                       nz >= SHOP_Z_MIN + 0.6 && nz <= SHOP_Z_MAX - 0.6 && ny < 1.5;
 
         if (!inCinema && !inPassage && !inShop) return false;
+        if (hitsWall(nx, ny, nz)) return false;
 
-        // 二樓放映室牆壁與右側門碰撞
-        if (currentY >= 3.5) {
-          if (nx < DECK2_X_MIN - 2.0 || nx > DECK2_X_MAX + 2.0 || nz > DECK2_Z_MAX - 0.5) return false;
-          if (Math.abs(nz - DECK2_Z_MIN) < 0.45 && nx >= DECK2_X_MIN && nx <= DECK2_X_MAX) {
-            const inDoorGap = (nx >= DOOR_X_MIN + 0.15 && nx <= DOOR_X_MAX - 0.15);
-            if (!inDoorGap || !boothDoorOpen) return false;
-          }
+        // 二樓區域外圍邊界限制（防止走進二樓空氣掉落）
+        if (ny >= 3.5) {
+          const onDeck = nx >= DECK2_FLOOR_X0 + 0.4 && nx <= DECK2_FLOOR_X1 - 0.4 &&
+                         nz >= DECK2_FLOOR_Z0 + 0.3 && nz <= DECK2_FLOOR_Z1 - 0.4;
+          const onStairTop = (Math.abs(nx - STAIR_X_L) <= 1.25 || Math.abs(nx - STAIR_X_R) <= 1.25) &&
+                             nz >= STAIR_Z0 && nz <= DECK2_FLOOR_Z0 + 0.5;
+          if (!onDeck && !onStairTop) return false;
         }
+
+        // 防止從平地直接穿進比腳高超過 0.38m 的垂直台階側壁（必須走樓梯上台階）
+        const targetGroundY = getFloorHeightAt(nx, nz, ny);
+        if (targetGroundY - ny > 0.38) return false;
+
         return true;
       }
 
@@ -1673,10 +1819,10 @@
             const nextX = me.group.position.x + vx * speed * dt;
             const nextZ = me.group.position.z + vz * speed * dt;
 
-            if (isWalkable(nextX, me.group.position.z, me.group.position.y)) {
+            if (isWalkable(nextX, me.group.position.y, me.group.position.z)) {
               me.group.position.x = nextX;
             }
-            if (isWalkable(me.group.position.x, nextZ, me.group.position.y)) {
+            if (isWalkable(me.group.position.x, me.group.position.y, nextZ)) {
               me.group.position.z = nextZ;
             }
             me.group.rotation.y = Math.atan2(vx, vz);
@@ -1696,7 +1842,7 @@
           animateCharacter(me, dt, now);
 
           nearestSeat = null;
-          let bestDist = 1.5;
+          let bestDist = 1.55;
           for (let i = 0; i < allSeats.length; i++) {
             const s = allSeats[i];
             if (Math.abs(me.group.position.y - s.y) < 0.85) {
@@ -1709,9 +1855,10 @@
           }
 
           nearSnack = Math.hypot(me.group.position.x - SNACK_POS.x, me.group.position.z - SNACK_POS.z) <= SNACK_POS.r && me.group.position.y < 1.2;
-          nearDoor = Math.hypot(me.group.position.x - 4.5, me.group.position.z - DECK2_Z_MIN) <= 2.3 && Math.abs(me.group.position.y - DECK2_Y) < 1.0;
+          nearDoor = Math.hypot(me.group.position.x - 5.5, me.group.position.z - BOOTH_Z0) <= 2.3 && Math.abs(me.group.position.y - DECK2_Y) < 1.0;
           nearBoothConsole = Math.hypot(me.group.position.x - BOOTH_CONSOLE_POS.x, me.group.position.z - BOOTH_CONSOLE_POS.z) <= BOOTH_CONSOLE_POS.r &&
-                             Math.abs(me.group.position.y - DECK2_Y) < 1.0;
+                             Math.abs(me.group.position.y - DECK2_Y) < 1.0 &&
+                             me.group.position.z > BOOTH_Z0;
 
           sitBtn.style.display = (nearestSeat || me.isSitting) ? 'inline-block' : 'none';
           sitBtn.textContent = me.isSitting ? '🧍 起身' : '🪑 坐下';
@@ -1723,7 +1870,6 @@
           boothBtn.style.display = nearBoothConsole ? 'inline-block' : 'none';
           boothLightBtn.style.display = nearBoothConsole ? 'inline-block' : 'none';
 
-          // 商店三款小遊戲
           let activeGame = null;
           for (let i = 0; i < GAMES.length; i++) {
             const g = GAMES[i];
@@ -1819,11 +1965,10 @@
             sendState();
           }
 
-          // 相機模式：坐下時可切換第一人稱正對大螢幕，其餘為第三人稱跟隨
           if (me.isSitting && firstPersonCinema) {
             me.group.visible = false;
             camera.position.set(me.group.position.x, me.group.position.y + 1.38, me.group.position.z - 0.1);
-            camera.lookAt(0, 9.2, CINEMA_MIN_Z + 0.55);
+            camera.lookAt(0, SCREEN_Y, SCREEN_Z);
           } else {
             me.group.visible = true;
             const lookAtTarget = new THREE.Vector3(me.group.position.x, me.group.position.y + 1.48, me.group.position.z);
@@ -1836,7 +1981,7 @@
 
           placeLabel(new THREE.Vector3(-13.0, 3.6, 18.0), snackTag);
           placeLabel(new THREE.Vector3(14.8, 3.7, 15.8), wcTag);
-          placeLabel(new THREE.Vector3(0, DECK2_Y + 2.3, 13.0), boothTag);
+          placeLabel(new THREE.Vector3(-1.2, DECK2_Y + 2.3, 15.0), boothTag);
           placeLabel(new THREE.Vector3(CINEMA_W + 0.4, 4.4, 6.0), passageTag);
           GAMES.forEach(function (g) {
             placeLabel(new THREE.Vector3(g.x, 1.35, g.z), g.tagEl);
@@ -1850,7 +1995,8 @@
           camera.lookAt(0, 5.2, -25);
         }
 
-        cssRenderer.render(cssScene, camera);
+        camera.updateMatrixWorld();
+        updateProjectedScreen();
         renderer.render(scene, camera);
       }
 
