@@ -11,7 +11,6 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
       background: #05070d; color: #f8fafc;
     }
-    /* 3D 牆面 CSS3D 層在底層，WebGL 人物與場景層疊在上方並透過深度遮罩實現「人永遠在螢幕前、不擋頭」 */
     #css3d-wrap { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
     #webgl-wrap { position: fixed; inset: 0; z-index: 2; pointer-events: auto; }
     canvas { display: block; width: 100%; height: 100%; touch-action: none; outline: none; }
@@ -202,6 +201,11 @@
       background: linear-gradient(90deg, #b91c1c, #eab308);
       color: #ffffff; font-size: 13px; font-weight: 900; cursor: pointer;
     }
+    .yt-stop {
+      margin-top: 10px; width: 100%; padding: 9px 14px; border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.35); background: rgba(30, 41, 59, 0.8);
+      color: #e2e8f0; font-size: 12.5px; font-weight: 800; cursor: pointer;
+    }
 
     .chat-box {
       position: absolute; bottom: 14px; left: 14px; width: 300px; max-width: calc(100vw - 28px);
@@ -263,7 +267,7 @@
     <div class="entry-card">
       <div class="entry-tag" id="conn-badge"><span class="dot-wait"></span> 正在連接多人電影院頻道...</div>
       <h1>星光旗艦電影院 &amp; 遊樂商店</h1>
-      <p>大螢幕永久固定在影廳前牆上（絕不隨人移動、絕不擋住角色頭頂）、安全開闊初始位置、按 Esc 隨時脫離卡死、全裝置同步看片。</p>
+      <p>大螢幕永久固定在影廳前牆上（絕不隨人移動、絕不擋住角色頭頂）、進場維持待機畫面不自動播廣告、按 Esc 隨時脫離卡死。</p>
 
       <label class="field-label" for="nick-input">你的暱稱</label>
       <input id="nick-input" class="name-input" type="text" maxlength="12" value="影院觀眾" />
@@ -288,6 +292,7 @@
         <input id="yt-link-input" class="yt-input" type="text" placeholder="貼上 YouTube 影片網址或 ID..." />
         <button id="yt-cast-btn" class="yt-submit">同步播放</button>
       </div>
+      <button id="yt-stop-btn" class="yt-stop">⏹️ 清空大螢幕（切回待機畫面）</button>
     </div>
   </div>
 
@@ -347,7 +352,6 @@
       let boothDoorOpen = true;
       let firstPersonCinema = false;
 
-      // 安全開闊初始出生點（中央大廳，無任何牆壁或樓梯）
       const SAFE_SPAWN = { x: 0, y: 0, z: 2.0 };
 
       const CINEMA_W = 20.0;
@@ -460,7 +464,6 @@
 
       const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 300);
 
-      // WebGL 透明層（讓背後牆面上的 CSS3D 螢幕透出，同時前景人物與椅子天然遮擋螢幕、不卡頭）
       const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
       renderer.setClearColor(0x000000, 0);
       renderer.setSize(window.innerWidth, window.innerHeight);
@@ -529,11 +532,10 @@
       const backWall = new THREE.Mesh(new THREE.BoxGeometry(CINEMA_W * 2 + 1.6, 18.5, 0.8), woodMat);
       backWall.position.set(0, 9.25, CINEMA_MAX_Z + 0.4);
 
-      // 前牆（Z = -40.0）四周包框，中央挖出巨幕視窗洞口，讓 CSS3D 螢幕真正鑲嵌在牆面上
       const SCREEN_Z = CINEMA_MIN_Z + 0.15;
       const SCREEN_Y = 9.8;
-      const SCREEN_W_3D = 26.88; // 1280 * 0.021
-      const SCREEN_H_3D = 15.12; // 720 * 0.021
+      const SCREEN_W_3D = 26.88;
+      const SCREEN_H_3D = 15.12;
 
       const frontWallTop = new THREE.Mesh(new THREE.BoxGeometry(CINEMA_W * 2 + 1.6, 2.0, 0.8), woodMat);
       frontWallTop.position.set(0, 17.8, CINEMA_MIN_Z - 0.4);
@@ -544,7 +546,6 @@
       const frontWallRight = new THREE.Mesh(new THREE.BoxGeometry(7.0, 18.5, 0.8), velvetWallMat);
       frontWallRight.position.set(16.9, 9.25, CINEMA_MIN_Z - 0.4);
 
-      // 牆上螢幕外圍 3D 金色畫框
       const frameTop = new THREE.Mesh(new THREE.BoxGeometry(SCREEN_W_3D + 0.8, 0.45, 0.5), goldMat);
       frameTop.position.set(0, SCREEN_Y + SCREEN_H_3D / 2 + 0.2, SCREEN_Z + 0.1);
       const frameBot = new THREE.Mesh(new THREE.BoxGeometry(SCREEN_W_3D + 0.8, 0.45, 0.5), goldMat);
@@ -560,13 +561,12 @@
         frameTop, frameBot, frameL, frameR
       );
 
-      // 建立死死釘在牆面 (0, SCREEN_Y, SCREEN_Z) 上的 3D 螢幕物件
       const wallScreenEl = document.createElement('div');
       wallScreenEl.className = 'wall-screen-box';
       wallScreenEl.innerHTML =
         '<div class="wall-standby" id="yt-standby-box">' +
           '<h2>STARLIGHT PALACE CINEMA</h2>' +
-          '<p>大螢幕已固定在影廳前牆上 · 前往二樓控制室輸入 YouTube 連結即可全裝置同步播放</p>' +
+          '<p>大螢幕已固定在影廳前牆上 · 前往二樓控制室輸入 YouTube 連結即可同步播放</p>' +
         '</div>' +
         '<iframe id="yt-main-iframe" style="display:none;" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
 
@@ -575,7 +575,6 @@
       cssScreenObj.scale.set(0.021, 0.021, 0.021);
       cssScene.add(cssScreenObj);
 
-      // WebGL 深度挖洞遮罩：精準對應牆上螢幕位置，讓前方的角色、帽子、座椅永遠遮擋在螢幕前面，絕對不卡頭
       const holeMat = new THREE.MeshBasicMaterial({
         color: 0x000000,
         opacity: 0,
@@ -589,7 +588,7 @@
       const ytStandbyBox = wallScreenEl.querySelector('#yt-standby-box');
 
       let activeYtId = '';
-      function castYouTube(raw, pushUrl) {
+      function castYouTube(raw) {
         if (!raw) return false;
         const s = raw.trim();
         let vid = '';
@@ -608,14 +607,16 @@
             ytMainIframe.src = nextSrc;
           }
         }
-        if (pushUrl) {
-          try {
-            const url = new URL(window.location.href);
-            url.searchParams.set('yt', vid);
-            window.history.replaceState({}, '', url.toString());
-          } catch (e) {}
-        }
         return true;
+      }
+
+      function stopYouTube() {
+        activeYtId = '';
+        if (ytMainIframe) {
+          ytMainIframe.src = '';
+          ytMainIframe.style.display = 'none';
+        }
+        if (ytStandbyBox) ytStandbyBox.style.display = 'flex';
       }
 
       const sconceBulbs = [];
@@ -1177,13 +1178,13 @@
       const peers = new Map();
       const seenIds = new Set();
       let seq = 0;
-      const TOPIC = 'starlight_palace_3d/hall_1/v8';
+      const TOPIC = 'starlight_palace_3d/hall_1/v9';
       let mqttClient = null;
       let mqttReady = false;
       const connBadge = document.getElementById('conn-badge');
 
       let bc = null;
-      try { bc = new BroadcastChannel('starlight_palace_bc_v8'); } catch (e) {}
+      try { bc = new BroadcastChannel('starlight_palace_bc_v9'); } catch (e) {}
 
       function broadcast(payload, retainFlag) {
         seq += 1;
@@ -1220,11 +1221,10 @@
         sendState();
         broadcast({
           type: 'world',
-          ytId: activeYtId,
           doorOpen: boothDoorOpen,
           tiles: colorTileHexes,
           gems: gems.map(function (g) { return [Number(g.position.x.toFixed(2)), Number(g.position.z.toFixed(2))]; })
-        }, Boolean(activeYtId));
+        }, false);
       }
 
       function removePeer(id, text) {
@@ -1271,9 +1271,12 @@
           if (p.nameEl) p.nameEl.textContent = p.name + (p.score > 0 ? ' · ' + p.score + '分' : '');
         } else if (msg.type === 'cast_yt') {
           if (msg.ytId && msg.ytId !== activeYtId) {
-            castYouTube(msg.ytId, false);
+            castYouTube(msg.ytId);
             if (entered) addChat('同步控制', (msg.by || '觀眾') + ' 已同步播放 YouTube 影片');
           }
+        } else if (msg.type === 'stop_yt') {
+          stopYouTube();
+          if (entered) addChat('同步控制', (msg.by || '觀眾') + ' 已清空大螢幕');
         } else if (msg.type === 'door') {
           boothDoorOpen = Boolean(msg.open);
         } else if (msg.type === 'tile') {
@@ -1281,7 +1284,6 @@
         } else if (msg.type === 'gem') {
           if (gems[msg.idx]) gems[msg.idx].position.set(msg.x, 0.65, msg.z);
         } else if (msg.type === 'world') {
-          if (msg.ytId && msg.ytId !== activeYtId) castYouTube(msg.ytId, false);
           if (typeof msg.doorOpen === 'boolean') boothDoorOpen = msg.doorOpen;
           if (Array.isArray(msg.tiles)) {
             msg.tiles.forEach(function (hex, i) { if (hex && hex !== '#27272a') paintTile(i, hex); });
@@ -1326,11 +1328,6 @@
       } else {
         connBadge.innerHTML = '<span class="dot-live"></span> 本機多分頁同步就緒';
       }
-
-      try {
-        const initYt = new URLSearchParams(window.location.search).get('yt');
-        if (initYt) castYouTube(initYt, false);
-      } catch (e) {}
 
       function unstuckNow() {
         keys.clear();
@@ -1418,13 +1415,20 @@
 
       document.getElementById('yt-cast-btn').onclick = function () {
         const raw = document.getElementById('yt-link-input').value;
-        if (!castYouTube(raw, true)) {
+        if (!castYouTube(raw)) {
           alert('請輸入有效的 YouTube 網址或 11 碼影片 ID');
           return;
         }
         document.getElementById('yt-link-input').value = '';
-        broadcast({ type: 'cast_yt', ytId: activeYtId, by: me ? me.name : '觀眾' }, true);
+        broadcast({ type: 'cast_yt', ytId: activeYtId, by: me ? me.name : '觀眾' }, false);
         addChat('同步控制', '已同步投放 YouTube 影片至所有裝置！');
+        closeYtModal();
+      };
+
+      document.getElementById('yt-stop-btn').onclick = function () {
+        stopYouTube();
+        broadcast({ type: 'stop_yt', by: me ? me.name : '觀眾' }, false);
+        addChat('同步控制', '已清空大螢幕並切回待機畫面。');
         closeYtModal();
       };
 
@@ -1491,15 +1495,16 @@
         document.getElementById('hud').style.display = 'block';
         renderer.domElement.focus();
 
-        addChat('影院系統', '歡迎 ' + nick + '！大螢幕已固定在影廳前牆上，絕不隨人移動也不會擋住頭。');
+        addChat('影院系統', '歡迎 ' + nick + '！大螢幕固定在影廳前牆上，前往二樓控制室即可同步放片。');
         updateLeaderboard();
         broadcast({ type: 'hello' }, false);
         sendState();
       };
 
       document.getElementById('copy-invite-btn').onclick = function () {
-        if (navigator.clipboard) navigator.clipboard.writeText(window.location.href).catch(function () {});
-        addChat('影院系統', '已複製邀請連結（含目前同步影片狀態）！');
+        const cleanUrl = window.location.origin + window.location.pathname;
+        if (navigator.clipboard) navigator.clipboard.writeText(cleanUrl).catch(function () {});
+        addChat('影院系統', '已複製純淨邀請連結！');
       };
 
       document.getElementById('unstuck-btn').onclick = unstuckNow;
@@ -1877,7 +1882,6 @@
           camera.lookAt(0, 4.5, -35);
         }
 
-        // 同步渲染 CSS3D 牆面螢幕與 WebGL 3D 場景
         cssRenderer.render(cssScene, camera);
         renderer.render(scene, camera);
       }
