@@ -14,43 +14,6 @@
     #canvas-wrap { position: fixed; inset: 0; z-index: 1; }
     canvas { display: block; width: 100%; height: 100%; touch-action: none; outline: none; }
 
-    /* YouTube 懸浮同步巨幕（當播放 YouTube 連結時顯示於視野上方） */
-    #yt-floating-theater {
-      position: fixed;
-      top: 66px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: min(560px, 86vw);
-      aspect-ratio: 16 / 9;
-      background: #020617;
-      border: 2px solid #38bdf8;
-      border-radius: 16px;
-      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.85), 0 0 28px rgba(56, 189, 248, 0.55);
-      z-index: 8;
-      display: none;
-      overflow: hidden;
-    }
-    #yt-floating-theater iframe {
-      width: 100%;
-      height: 100%;
-      border: none;
-      display: block;
-    }
-    .yt-close-theater {
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      z-index: 9;
-      background: rgba(2, 6, 23, 0.85);
-      color: #e0f2fe;
-      border: 1px solid rgba(56, 189, 248, 0.6);
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
     #labels-layer { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
     .floating-tag {
       position: absolute; transform: translate(-50%, -100%);
@@ -306,17 +269,11 @@
   <div id="canvas-wrap"></div>
   <div id="labels-layer"></div>
 
-  <!-- YouTube 同步投影劇院（支援 GitHub Pages https:// 網域全場同步播放 YouTube） -->
-  <div id="yt-floating-theater">
-    <button class="yt-close-theater" id="close-yt-theater">收起 YT 螢幕 ✕</button>
-    <iframe id="yt-iframe" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
-  </div>
-
   <div id="start-screen">
     <div class="holo-card">
       <div class="holo-badge" id="net-badge"><span class="pulse-dot warn"></span> 正在連接全球公共空間站...</div>
       <h1>星際泡泡空間站 3D</h1>
-      <p>支援 360° 原生 WebGL 環形巨幕、GitHub Pages 同步播放 YouTube 影片、中文防卡鍵移動與四大能量光圈！</p>
+      <p>所有影片與 YouTube 連結皆直接投影在 360° 環形巨幕上，不彈出多餘視窗，支援全場同步與四大能量光圈！</p>
 
       <label class="field-label" for="player-name">星際代號 / 名字</label>
       <input id="player-name" class="name-input" type="text" maxlength="12" value="星際小旅人" />
@@ -347,17 +304,17 @@
 
       <div class="field-label">一鍵切換 360° 環形螢幕全場同步頻道</div>
       <div class="preset-list">
-        <div class="preset-item" data-type="mp4" data-url="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" data-title="全息自然光影：綻放之花 (MDN CDN)">
-          <span>🌸 全息自然光影：綻放之花 (極速載入)</span><span>投影 ▶</span>
+        <div class="preset-item" data-type="mp4" data-url="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" data-title="全息自然光影：綻放之花">
+          <span>🌸 全息自然光影：綻放之花</span><span>投影 ▶</span>
         </div>
-        <div class="preset-item" data-type="mp4" data-url="https://media.w3.org/2010/05/sintel/trailer.mp4" data-title="奇幻動畫預告：Sintel 尋龍記 (W3C CDN)">
-          <span>🐉 奇幻動畫預告：Sintel 尋龍記</span><span>投影 ▶</span>
+        <div class="preset-item" data-type="mp4" data-url="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" data-title="星際爆破特效：For Bigger Blazes">
+          <span>🔥 星際爆破特效：For Bigger Blazes</span><span>投影 ▶</span>
         </div>
-        <div class="preset-item" data-type="mp4" data-url="https://media.w3.org/2010/05/bunny/trailer.mp4" data-title="3D 動畫劇場：Big Buck Bunny (W3C CDN)">
-          <span>🐰 3D 動畫劇場：Big Buck Bunny</span><span>投影 ▶</span>
+        <div class="preset-item" data-type="mp4" data-url="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4" data-title="荒野逃生劇場：For Bigger Escapes">
+          <span>🏜️ 荒野逃生劇場：For Bigger Escapes</span><span>投影 ▶</span>
         </div>
-        <div class="preset-item" data-type="yt" data-url="https://www.youtube.com/watch?v=jfKfPfyJRdk" data-title="YouTube 直播：Lofi Hip Hop Radio">
-          <span>🎧 YouTube 直播：Lofi Hip Hop Radio</span><span>投影 ▶</span>
+        <div class="preset-item" data-type="yt" data-url="https://www.youtube.com/watch?v=jfKfPfyJRdk" data-title="YouTube 頻道：Lofi Hip Hop Radio">
+          <span>🎧 YouTube 頻道：Lofi Hip Hop Radio</span><span>投影 ▶</span>
         </div>
       </div>
     </div>
@@ -461,7 +418,6 @@
       rimCyan.position.set(16, 8, 16);
       scene.add(rimCyan);
 
-      // 空間站金屬甲板
       const deck = new THREE.Mesh(
         new THREE.CylinderGeometry(33, 35.5, 1.8, 72),
         new THREE.MeshStandardMaterial({ color: '#091122', metalness: 0.68, roughness: 0.25 })
@@ -496,7 +452,6 @@
       outerGlowRing.position.y = 0.02;
       scene.add(outerGlowRing);
 
-      // 中央懸浮雙環反重力晶核
       const coreGroup = new THREE.Group();
       coreGroup.position.set(0, 4.2, 0);
       const coreCrystal = new THREE.Mesh(
@@ -520,7 +475,7 @@
       scene.add(coreGroup);
 
       // =========================================================================
-      // 原生 WebGL 360° 環形寬螢幕（永不黑屏、直接渲染影片畫素 + 動態全息光波備援）
+      // 360° 環形弧面巨幕：支援 MP4 影片畫素、本機影片、以及 YouTube 縮圖全息投影
       // =========================================================================
       const ringRadius = 35;
       const ringHeight = 14.5;
@@ -555,7 +510,6 @@
       topTicker.position.y = ringHeight + screenHalfH + 0.85;
       scene.add(ringFrameTop, ringFrameBot, topTicker);
 
-      // 建立高解析度 16:9 動態畫布貼圖（確保即使外部影片還在緩衝也永遠有炫麗畫面，影片就緒立刻無縫切換）
       const screenCanvas = document.createElement('canvas');
       screenCanvas.width = 1280;
       screenCanvas.height = 720;
@@ -573,9 +527,10 @@
       ringVideoEl.playsInline = true;
       ringVideoEl.preload = 'auto';
 
+      let ytThumbImg = null;
       let currentStreamType = 'mp4';
       let currentStreamUrl = 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4';
-      let currentStreamTitle = '全息自然光影：綻放之花 (MDN CDN)';
+      let currentStreamTitle = '全息自然光影：綻放之花';
       let screenMuted = true;
 
       function updateTickerCanvas() {
@@ -590,7 +545,6 @@
       }
       updateTickerCanvas();
 
-      // 在環形牆面建立 4 面 16:9 弧形巨幕
       const arcAngle = Math.PI / 2.7;
       for (let i = 0; i < 4; i++) {
         const thetaStart = i * (Math.PI / 2) - arcAngle / 2;
@@ -613,19 +567,27 @@
         scene.add(arcMesh);
       }
 
-      const ytTheater = document.getElementById('yt-floating-theater');
-      const ytIframe = document.getElementById('yt-iframe');
-      document.getElementById('close-yt-theater').onclick = function () {
-        ytTheater.style.display = 'none';
-        ytIframe.src = '';
-      };
-
       function extractYouTubeId(rawUrl) {
         if (!rawUrl) return null;
         const trimmed = rawUrl.trim();
         if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
         const m = trimmed.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
         return m ? m[1] : null;
+      }
+
+      function loadYouTubeThumbnailToScreen(ytId) {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = function () {
+          ytThumbImg = img;
+        };
+        img.onerror = function () {
+          const fallbackImg = new Image();
+          fallbackImg.crossOrigin = 'anonymous';
+          fallbackImg.onload = function () { ytThumbImg = fallbackImg; };
+          fallbackImg.src = 'https://img.youtube.com/vi/' + ytId + '/hqdefault.jpg';
+        };
+        img.src = 'https://img.youtube.com/vi/' + ytId + '/maxresdefault.jpg';
       }
 
       function applyMediaStream(type, url, titleText) {
@@ -636,16 +598,14 @@
 
         if (currentStreamType === 'yt') {
           const ytId = extractYouTubeId(url);
+          ringVideoEl.pause();
+          ringVideoEl.removeAttribute('src');
+          ytThumbImg = null;
           if (ytId) {
-            const originParam = window.location.origin && window.location.origin.startsWith('http')
-              ? '&origin=' + encodeURIComponent(window.location.origin)
-              : '';
-            ytIframe.src = 'https://www.youtube-nocookie.com/embed/' + ytId + '?autoplay=1&mute=' + (screenMuted ? '1' : '0') + '&playsinline=1&rel=0' + originParam;
-            ytTheater.style.display = 'block';
+            loadYouTubeThumbnailToScreen(ytId);
           }
         } else {
-          ytTheater.style.display = 'none';
-          ytIframe.src = '';
+          ytThumbImg = null;
           ringVideoEl.src = url;
           ringVideoEl.muted = screenMuted;
           ringVideoEl.play().catch(function () {});
@@ -659,14 +619,37 @@
         this.textContent = screenMuted ? '🔇 巨幕聲音：關' : '🔊 巨幕聲音：開';
         ringVideoEl.muted = screenMuted;
         ringVideoEl.play().catch(function () {});
-        if (currentStreamType === 'yt') {
-          applyMediaStream('yt', currentStreamUrl, currentStreamTitle);
+        if (!screenMuted && currentStreamType === 'yt') {
+          playTone(580, 0.12, 'sine');
         }
       };
 
       function drawScreenFrame(now) {
-        if (ringVideoEl.readyState >= 2 && !ringVideoEl.paused && ringVideoEl.videoWidth > 0) {
+        if (currentStreamType !== 'yt' && ringVideoEl.readyState >= 2 && !ringVideoEl.paused && ringVideoEl.videoWidth > 0) {
           screenCtx.drawImage(ringVideoEl, 0, 0, screenCanvas.width, screenCanvas.height);
+        } else if (currentStreamType === 'yt' && ytThumbImg && ytThumbImg.complete && ytThumbImg.naturalWidth > 0) {
+          screenCtx.fillStyle = '#020617';
+          screenCtx.fillRect(0, 0, 1280, 720);
+          const scale = Math.min(1280 / ytThumbImg.naturalWidth, 720 / ytThumbImg.naturalHeight);
+          const dw = ytThumbImg.naturalWidth * scale;
+          const dh = ytThumbImg.naturalHeight * scale;
+          const dx = (1280 - dw) / 2;
+          const dy = (720 - dh) / 2;
+          screenCtx.drawImage(ytThumbImg, dx, dy, dw, dh);
+
+          // 底部全息音浪條疊加在縮圖上
+          for (let i = 0; i < 40; i++) {
+            const h = 14 + Math.abs(Math.sin(now * 0.005 + i * 0.35)) * 75;
+            screenCtx.fillStyle = i % 2 === 0 ? 'rgba(56, 189, 248, 0.72)' : 'rgba(244, 114, 182, 0.72)';
+            screenCtx.fillRect(160 + i * 24, 690 - h, 14, h);
+          }
+
+          screenCtx.fillStyle = 'rgba(2, 6, 23, 0.78)';
+          screenCtx.fillRect(0, 0, 1280, 68);
+          screenCtx.fillStyle = '#38bdf8';
+          screenCtx.font = 'bold 28px sans-serif';
+          screenCtx.textAlign = 'center';
+          screenCtx.fillText('▶ YOUTUBE 同步投影：' + currentStreamTitle, 640, 43);
         } else {
           const grad = screenCtx.createLinearGradient(0, 0, 1280, 720);
           grad.addColorStop(0, '#071329');
@@ -675,7 +658,6 @@
           screenCtx.fillStyle = grad;
           screenCtx.fillRect(0, 0, 1280, 720);
 
-          // 動態音浪光條
           for (let i = 0; i < 48; i++) {
             const h = 60 + Math.abs(Math.sin(now * 0.004 + i * 0.35)) * 240;
             screenCtx.fillStyle = i % 2 === 0 ? 'rgba(56, 189, 248, 0.55)' : 'rgba(192, 132, 252, 0.55)';
@@ -692,7 +674,6 @@
         screenTexture.needsUpdate = true;
       }
 
-      // 場地邊緣：點播控制台
       const consolePos = { x: -11, z: 11, r: 3.4 };
       const consolePad = new THREE.Mesh(
         new THREE.CylinderGeometry(consolePos.r, consolePos.r, 0.08, 40),
@@ -719,7 +700,6 @@
       consoleTag.innerHTML = '<div class="zone-tag-title">🎬 環形螢幕點播控制台</div><div class="zone-tag-sub">靠近按 E 或點擊開啟選片台</div>';
       labelsLayer.appendChild(consoleTag);
 
-      // 星空與得分粒子
       const starGeo = new THREE.BufferGeometry();
       const starPos = new Float32Array(1100 * 3);
       for (let i = 0; i < 1100 * 3; i += 3) {
@@ -757,7 +737,6 @@
         }
       }
 
-      // 四大能量光圈
       const ZONES = [
         { id: 'crystal', name: '💎 能量晶核爭奪', sub: '搶奪懸浮光能晶核累積積分', x: 0, z: 13.5, r: 5.2, color: '#38bdf8' },
         { id: 'jump', name: '⚡ 脈衝光波跳躍', sub: '光波掃過腳下時跳躍閃避得分', x: 13.5, z: 0, r: 5.2, color: '#f472b6' },
@@ -836,7 +815,6 @@
         }
       }
 
-      // 南區星光許願樹
       const treeZone = ZONES[3];
       const wishTreeGroup = new THREE.Group();
       wishTreeGroup.position.set(treeZone.x, 0, treeZone.z);
@@ -1091,13 +1069,13 @@
       const seenMsgIds = new Set();
       let msgCounter = 0;
 
-      const ROOM_TOPIC = 'aether_orbit_3d/public_plaza/v6';
+      const ROOM_TOPIC = 'aether_orbit_3d/public_plaza/v7';
       let mqttClient = null;
       let cloudConnected = false;
       const netBadge = document.getElementById('net-badge');
 
       let bc = null;
-      try { bc = new BroadcastChannel('aether_orbit_bc_v10'); } catch (e) {}
+      try { bc = new BroadcastChannel('aether_orbit_bc_v11'); } catch (e) {}
 
       function connectCloudSync() {
         if (typeof mqtt === 'undefined') {
@@ -1301,7 +1279,6 @@
         if (e.target === ytModal) closeYtConsole();
       });
 
-      // 選取本機影片
       const localVideoInput = document.getElementById('local-video-input');
       document.getElementById('pick-local-video-btn').onclick = function () {
         localVideoInput.click();
@@ -1311,7 +1288,7 @@
         if (!file) return;
         const blobUrl = URL.createObjectURL(file);
         applyMediaStream('mp4', blobUrl, '本機影片：' + file.name);
-        appendChat('環形巨幕', '已投放本機影片至 360° 環形螢幕：' + file.name);
+        appendChat('環形巨幕', '已投影本機影片至 360° 環形螢幕：' + file.name);
         closeYtConsole();
       };
 
@@ -1320,16 +1297,16 @@
         if (!url) return;
         const ytId = extractYouTubeId(url);
         if (ytId) {
-          const title = 'YouTube 同步影片 (' + ytId + ')';
+          const title = 'YouTube 影片 (' + ytId + ')';
           applyMediaStream('yt', url, title);
           broadcast({ type: 'set_media', mediaType: 'yt', url: url, title: title, by: me ? me.name : '旅人' });
-          appendChat('環形巨幕', '已將 YouTube 影片同步投影至全場！');
+          appendChat('環形巨幕', '已將 YouTube 影片投影至 360° 環形螢幕！');
           closeYtConsole();
         } else if (/^https?:\/\//i.test(url)) {
           const title = '自訂串流影片';
           applyMediaStream('mp4', url, title);
           broadcast({ type: 'set_media', mediaType: 'mp4', url: url, title: title, by: me ? me.name : '旅人' });
-          appendChat('環形巨幕', '已將串流影片同步投影至 360° 環形螢幕！');
+          appendChat('環形巨幕', '已將串流影片投影至 360° 環形螢幕！');
           closeYtConsole();
         } else {
           alert('請貼上有效的 YouTube 連結或以 https:// 開頭的 MP4 影片網址');
@@ -1343,7 +1320,7 @@
           const title = el.getAttribute('data-title');
           applyMediaStream(mType, url, title);
           broadcast({ type: 'set_media', mediaType: mType, url: url, title: title, by: me ? me.name : '旅人' });
-          appendChat('環形巨幕', '已全場同步切換頻道：' + title);
+          appendChat('環形巨幕', '已全場同步投影至 360° 環形螢幕：' + title);
           closeYtConsole();
         };
       });
@@ -1835,4 +1812,3 @@
   </script>
 </body>
 </html>
-
