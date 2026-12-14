@@ -3,16 +3,67 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AETHER ORBIT 3D — 星際全息社交空間站</title>
+  <title>STARLIGHT CINEMA 3D — 多人沉浸式電影院</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
       width: 100%; height: 100%; overflow: hidden;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
-      background: #02050e; color: #f8fafc;
+      background: #05070d; color: #f8fafc;
     }
     #canvas-wrap { position: fixed; inset: 0; z-index: 1; }
     canvas { display: block; width: 100%; height: 100%; touch-action: none; outline: none; }
+
+    /* 前方超大螢幕的 YouTube 播放容器（無任何推薦連結按鈕） */
+    #cinema-screen-overlay {
+      position: fixed;
+      left: 50%;
+      top: 16%;
+      transform: translate(-50%, 0);
+      width: min(64vw, 920px);
+      aspect-ratio: 16 / 9;
+      background: #000000;
+      border: 3px solid #27272a;
+      border-radius: 10px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.95), 0 0 40px rgba(56, 189, 248, 0.16);
+      z-index: 4;
+      pointer-events: none;
+      overflow: hidden;
+      display: none;
+    }
+    #cinema-screen-overlay.interactive {
+      pointer-events: auto;
+    }
+    #cinema-yt-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background: #000000;
+    }
+    #screen-standby {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #18181b 0%, #09090b 80%);
+      color: #a1a1aa;
+      text-align: center;
+      padding: 24px;
+    }
+    #screen-standby .big-title {
+      font-size: clamp(20px, 2.6vw, 34px);
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      color: #f4f4f5;
+      margin-bottom: 10px;
+    }
+    #screen-standby .sub-tip {
+      font-size: clamp(12px, 1.2vw, 15px);
+      color: #71717a;
+    }
 
     #labels-layer { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
     .floating-tag {
@@ -20,339 +71,290 @@
       text-align: center; white-space: nowrap; pointer-events: none;
     }
     .name-tag {
-      font-size: 13px; font-weight: 800; color: #f0f9ff; letter-spacing: 0.05em;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.98), 0 0 14px rgba(56, 189, 248, 0.95);
+      font-size: 12.5px; font-weight: 800; color: #f8fafc; letter-spacing: 0.04em;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95), 0 0 12px rgba(0, 0, 0, 0.9);
     }
-    .zone-tag-title {
-      font-size: 15px; font-weight: 900; color: #ffffff; letter-spacing: 0.07em;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.98), 0 0 20px rgba(56, 189, 248, 0.95);
+    .sign-title {
+      font-size: 14px; font-weight: 900; color: #fef08a; letter-spacing: 0.06em;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.98);
     }
-    .zone-tag-sub {
-      font-size: 11px; font-weight: 700; color: #7dd3fc; margin-top: 2px;
+    .sign-sub {
+      font-size: 11px; font-weight: 700; color: #e2e8f0; margin-top: 2px;
       text-shadow: 0 2px 6px rgba(0, 0, 0, 0.98);
     }
     .bubble-tag {
-      margin-bottom: 6px; font-size: 12px; font-weight: 700; color: #e0f2fe;
-      background: rgba(10, 18, 36, 0.88); border: 1px solid rgba(56, 189, 248, 0.65);
-      padding: 4px 12px; border-radius: 999px;
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
+      margin-bottom: 5px; font-size: 12px; font-weight: 700; color: #ffffff;
+      background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(250, 204, 21, 0.65);
+      padding: 4px 11px; border-radius: 999px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
     }
 
+    /* 開頭輸入介面 */
     #start-screen {
       position: fixed; inset: 0; z-index: 30;
-      display: flex; align-items: center; justify-content: flex-start;
-      padding: 28px 6vw;
-      background: linear-gradient(90deg, rgba(2, 6, 18, 0.85) 0%, rgba(2, 6, 18, 0.36) 55%, rgba(2, 6, 18, 0.12) 100%);
-      pointer-events: auto;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+      background: radial-gradient(circle at 50% 35%, rgba(30, 27, 75, 0.72), rgba(5, 7, 13, 0.94));
     }
-    @media (max-width: 760px) {
-      #start-screen {
-        justify-content: center; align-items: flex-end; padding: 18px;
-        background: linear-gradient(0deg, rgba(2, 6, 18, 0.9) 0%, rgba(2, 6, 18, 0.25) 65%, transparent 100%);
-      }
+    .entry-card {
+      width: 100%; max-width: 420px;
+      background: rgba(15, 18, 28, 0.92);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(250, 204, 21, 0.42);
+      border-radius: 22px; padding: 28px 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
     }
-    .holo-card {
-      position: relative; width: 100%; max-width: 410px;
-      background: linear-gradient(160deg, rgba(12, 20, 40, 0.84), rgba(6, 11, 24, 0.92));
-      backdrop-filter: blur(18px);
-      border-radius: 26px; padding: 28px 26px;
-      border: 1px solid rgba(56, 189, 248, 0.55);
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78), inset 0 0 24px rgba(56, 189, 248, 0.14);
+    .entry-tag {
+      display: inline-block; font-size: 11px; font-weight: 900; letter-spacing: 0.14em;
+      color: #facc15; background: rgba(250, 204, 21, 0.14);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      padding: 4px 12px; border-radius: 999px; margin-bottom: 10px;
     }
-    .holo-badge {
-      display: inline-flex; align-items: center; gap: 6px;
-      font-size: 10px; font-weight: 900; letter-spacing: 0.16em;
-      color: #38bdf8; background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.42); padding: 4px 12px; border-radius: 999px;
-      margin-bottom: 10px;
-    }
-    .holo-card h1 {
-      font-size: 25px; font-weight: 900; letter-spacing: 0.04em;
-      background: linear-gradient(90deg, #ffffff, #7dd3fc, #c084fc);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      margin-bottom: 6px;
-    }
-    .holo-card p { font-size: 12.5px; color: #94a3b8; line-height: 1.55; margin-bottom: 18px; }
+    .entry-card h1 { font-size: 24px; font-weight: 900; color: #ffffff; margin-bottom: 6px; }
+    .entry-card p { font-size: 12.5px; color: #94a3b8; line-height: 1.6; margin-bottom: 18px; }
     .field-label {
-      display: block; font-size: 11.5px; font-weight: 800; letter-spacing: 0.1em;
-      color: #7dd3fc; margin-bottom: 8px;
+      display: block; font-size: 11.5px; font-weight: 800; color: #e2e8f0;
+      letter-spacing: 0.08em; margin-bottom: 8px;
     }
     .name-input {
-      width: 100%; padding: 12px 16px; border-radius: 14px;
-      border: 1px solid rgba(56, 189, 248, 0.48);
-      background: rgba(2, 6, 23, 0.82); color: #ffffff;
+      width: 100%; padding: 12px 15px; border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(9, 11, 18, 0.9); color: #ffffff;
       font-size: 15px; font-weight: 700; outline: none; margin-bottom: 16px;
       user-select: text; -webkit-user-select: text;
     }
+    .name-input:focus { border-color: #facc15; }
     .picker-row { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
     .color-dot {
-      width: 34px; height: 34px; border-radius: 50%;
-      border: 2px solid rgba(255, 255, 255, 0.55); cursor: pointer; transition: transform 0.15s;
+      width: 32px; height: 32px; border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.5); cursor: pointer; transition: transform 0.15s;
     }
-    .color-dot.active { transform: scale(1.18); border-color: #ffffff; box-shadow: 0 0 18px currentColor; }
+    .color-dot.active { transform: scale(1.16); border-color: #ffffff; box-shadow: 0 0 14px currentColor; }
     .hat-btn {
-      flex: 1; min-width: 76px; padding: 9px 10px; border-radius: 12px;
-      border: 1px solid rgba(148, 163, 184, 0.32); background: rgba(15, 23, 42, 0.78);
+      flex: 1; min-width: 74px; padding: 8px 10px; border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.28); background: rgba(24, 28, 42, 0.85);
       color: #cbd5e1; font-size: 12px; font-weight: 800; cursor: pointer;
     }
-    .hat-btn.active { border-color: #38bdf8; background: rgba(56, 189, 248, 0.26); color: #ffffff; }
+    .hat-btn.active { border-color: #facc15; background: rgba(250, 204, 21, 0.2); color: #ffffff; }
     .enter-btn {
-      width: 100%; padding: 14px; border: none; border-radius: 16px;
-      background: linear-gradient(90deg, #0284c7, #6366f1, #a855f7);
+      width: 100%; padding: 14px; border: none; border-radius: 14px;
+      background: linear-gradient(90deg, #dc2626, #eab308);
       color: #ffffff; font-size: 15px; font-weight: 900; letter-spacing: 0.08em;
-      cursor: pointer; box-shadow: 0 10px 30px rgba(56, 189, 248, 0.48);
+      cursor: pointer; box-shadow: 0 10px 28px rgba(220, 38, 38, 0.4);
     }
 
+    /* 遊戲內 HUD */
     #hud { position: fixed; inset: 0; z-index: 10; pointer-events: none; display: none; }
     .top-bar {
       position: absolute; top: 14px; left: 14px; right: 14px;
       display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
     }
+    .top-left-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .hud-pill {
       pointer-events: auto;
-      background: rgba(8, 15, 32, 0.78); backdrop-filter: blur(14px);
-      border: 1px solid rgba(56, 189, 248, 0.42);
-      padding: 8px 15px; border-radius: 999px;
-      font-size: 12px; font-weight: 800; color: #e0f2fe;
+      background: rgba(15, 18, 28, 0.84); backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      padding: 8px 14px; border-radius: 999px;
+      font-size: 12px; font-weight: 800; color: #f8fafc;
       display: inline-flex; align-items: center; gap: 7px;
     }
     .hud-btn { cursor: pointer; transition: all 0.15s; }
-    .hud-btn:hover { border-color: #7dd3fc; background: rgba(15, 28, 54, 0.92); }
-    .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 10px #34d399; }
-    .pulse-dot.warn { background: #fbbf24; box-shadow: 0 0 10px #fbbf24; }
+    .hud-btn:hover { border-color: #facc15; background: rgba(30, 35, 52, 0.95); }
+    .dot-live { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+    .dot-wait { width: 8px; height: 8px; border-radius: 50%; background: #eab308; }
 
-    .leaderboard-panel {
-      pointer-events: auto; width: 225px;
-      background: linear-gradient(160deg, rgba(10, 18, 38, 0.84), rgba(15, 23, 42, 0.76));
-      backdrop-filter: blur(16px); border: 1px solid rgba(56, 189, 248, 0.45);
-      border-radius: 18px; padding: 12px 14px;
+    .lb-box {
+      pointer-events: auto; width: 215px;
+      background: rgba(15, 18, 28, 0.86); backdrop-filter: blur(12px);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      border-radius: 16px; padding: 11px 13px;
     }
-    .lb-header {
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 11px; font-weight: 900; letter-spacing: 0.12em; color: #7dd3fc;
-      padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+    .lb-title {
+      display: flex; justify-content: space-between; font-size: 11px; font-weight: 900;
+      color: #facc15; padding-bottom: 6px; margin-bottom: 7px;
+      border-bottom: 1px solid rgba(250, 204, 21, 0.2);
     }
-    .lb-list { display: flex; flex-direction: column; gap: 6px; max-height: 180px; overflow-y: auto; }
+    .lb-list { display: flex; flex-direction: column; gap: 5px; max-height: 140px; overflow-y: auto; }
     .lb-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 6px 9px; border-radius: 10px; background: rgba(30, 41, 59, 0.48);
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 5px 8px; border-radius: 8px; background: rgba(30, 41, 59, 0.55);
       font-size: 12px; font-weight: 800; color: #e2e8f0;
     }
-    .lb-row.me {
-      background: linear-gradient(90deg, rgba(14, 165, 233, 0.32), rgba(168, 85, 247, 0.26));
-      border: 1px solid rgba(125, 211, 252, 0.55); color: #ffffff;
-    }
-    .lb-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
-    .lb-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
-    .lb-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .lb-score { color: #fde047; font-variant-numeric: tabular-nums; }
+    .lb-row.me { background: rgba(234, 179, 8, 0.22); border: 1px solid rgba(250, 204, 21, 0.5); color: #fff; }
+    .lb-pts { color: #fde047; }
 
-    #game-banner {
-      position: absolute; top: 64px; left: 50%; transform: translateX(-50%);
-      background: linear-gradient(90deg, rgba(14, 165, 233, 0.3), rgba(168, 85, 247, 0.3));
-      border: 1px solid rgba(125, 211, 252, 0.65); backdrop-filter: blur(12px);
-      color: #ffffff; padding: 8px 20px; border-radius: 999px;
-      font-size: 13px; font-weight: 800; letter-spacing: 0.04em;
-      display: none; white-space: nowrap; z-index: 7;
+    #status-banner {
+      position: absolute; top: 62px; left: 50%; transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(250, 204, 21, 0.6);
+      color: #fef9c3; padding: 7px 18px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 800; display: none; white-space: nowrap;
     }
 
+    /* 二樓主控室 YT 連結輸入視窗 */
     #yt-modal {
       position: fixed; inset: 0; z-index: 25;
       display: none; align-items: center; justify-content: center;
-      background: rgba(2, 6, 23, 0.72); backdrop-filter: blur(8px);
+      background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(6px);
       pointer-events: auto; padding: 16px;
     }
-    .yt-console-card {
-      width: 100%; max-width: 470px;
-      background: linear-gradient(160deg, rgba(12, 22, 44, 0.96), rgba(6, 12, 28, 0.98));
-      border: 1px solid rgba(56, 189, 248, 0.65);
-      border-radius: 22px; padding: 22px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 30px rgba(56, 189, 248, 0.25);
+    .yt-card {
+      width: 100%; max-width: 440px;
+      background: #111522; border: 1px solid rgba(250, 204, 21, 0.55);
+      border-radius: 20px; padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
     }
-    .yt-console-header {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 12px;
+    .yt-head {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;
     }
-    .yt-console-header h2 { font-size: 17px; font-weight: 900; color: #e0f2fe; }
-    .close-modal-btn {
-      background: rgba(30, 41, 59, 0.8); border: 1px solid rgba(148, 163, 184, 0.4);
-      color: #cbd5e1; width: 30px; height: 30px; border-radius: 50%;
-      cursor: pointer; font-weight: 900;
+    .yt-head h2 { font-size: 17px; font-weight: 900; color: #fef08a; }
+    .close-x {
+      width: 30px; height: 30px; border-radius: 50%;
+      border: 1px solid rgba(148, 163, 184, 0.35); background: rgba(30, 41, 59, 0.8);
+      color: #f8fafc; font-weight: 900; cursor: pointer;
     }
-    .yt-input-row { display: flex; gap: 8px; margin-bottom: 12px; }
-    .yt-url-input {
-      flex: 1; padding: 10px 14px; border-radius: 12px;
-      border: 1px solid rgba(56, 189, 248, 0.5);
-      background: rgba(2, 6, 23, 0.85); color: #ffffff;
+    .yt-row { display: flex; gap: 8px; }
+    .yt-input {
+      flex: 1; padding: 11px 14px; border-radius: 12px;
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      background: #090c14; color: #ffffff;
       font-size: 13px; font-weight: 700; outline: none;
       user-select: text; -webkit-user-select: text;
     }
-    .yt-play-btn {
-      padding: 10px 16px; border-radius: 12px; border: none;
-      background: linear-gradient(90deg, #0284c7, #a855f7);
+    .yt-submit {
+      padding: 11px 16px; border-radius: 12px; border: none;
+      background: linear-gradient(90deg, #dc2626, #eab308);
       color: #ffffff; font-size: 13px; font-weight: 900; cursor: pointer;
     }
-    .local-file-btn {
-      width: 100%; padding: 10px 14px; margin-bottom: 12px;
-      border-radius: 12px; border: 1px dashed rgba(56, 189, 248, 0.65);
-      background: rgba(14, 165, 233, 0.16); color: #7dd3fc;
-      font-size: 13px; font-weight: 900; cursor: pointer; text-align: center;
-    }
-    .preset-list { display: flex; flex-direction: column; gap: 8px; }
-    .preset-item {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 14px; border-radius: 12px;
-      background: rgba(30, 41, 59, 0.65); border: 1px solid rgba(56, 189, 248, 0.25);
-      color: #e2e8f0; font-size: 12.5px; font-weight: 800; cursor: pointer;
-    }
-    .preset-item:hover { border-color: #38bdf8; background: rgba(14, 165, 233, 0.25); color: #ffffff; }
 
+    /* 聊天室 */
     .chat-box {
-      position: absolute; bottom: 14px; left: 14px; width: 310px; max-width: calc(100vw - 28px);
+      position: absolute; bottom: 14px; left: 14px; width: 300px; max-width: calc(100vw - 28px);
       pointer-events: auto; display: flex; flex-direction: column; gap: 6px;
     }
     .chat-log {
-      max-height: 115px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px;
+      max-height: 110px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px;
       font-size: 12px; font-weight: 700;
     }
     .chat-line {
-      background: rgba(8, 15, 32, 0.78); border: 1px solid rgba(56, 189, 248, 0.28);
-      backdrop-filter: blur(8px); padding: 5px 11px; border-radius: 10px; color: #e2e8f0; width: fit-content;
+      background: rgba(15, 18, 28, 0.82); border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 5px 10px; border-radius: 10px; color: #e2e8f0; width: fit-content;
     }
     .chat-form { display: flex; gap: 6px; }
     .chat-input {
-      flex: 1; padding: 8px 14px; border-radius: 999px;
-      border: 1px solid rgba(56, 189, 248, 0.42); background: rgba(8, 15, 32, 0.84);
+      flex: 1; padding: 8px 13px; border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.35); background: rgba(15, 18, 28, 0.88);
       color: #ffffff; font-size: 12px; font-weight: 700; outline: none;
       user-select: text; -webkit-user-select: text;
     }
     .send-btn {
-      padding: 8px 15px; border-radius: 999px; border: none;
-      background: linear-gradient(90deg, #0284c7, #6366f1); color: #ffffff;
-      font-size: 12px; font-weight: 800; cursor: pointer;
+      padding: 8px 14px; border-radius: 999px; border: none;
+      background: #eab308; color: #090d16; font-size: 12px; font-weight: 900; cursor: pointer;
     }
 
-    .action-bar {
+    /* 右下操作列 */
+    .bottom-actions {
       position: absolute; bottom: 14px; right: 14px; pointer-events: auto;
       display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end;
     }
-    .orb-btn {
-      padding: 10px 16px; border-radius: 999px;
-      border: 1px solid rgba(110, 231, 183, 0.75);
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.92), rgba(2, 132, 199, 0.92));
+    .ctx-btn {
+      padding: 10px 15px; border-radius: 999px;
+      border: 1px solid rgba(250, 204, 21, 0.8);
+      background: linear-gradient(135deg, #d97706, #dc2626);
       color: #ffffff; font-size: 12.5px; font-weight: 900; cursor: pointer;
       display: none;
     }
-    .console-btn {
-      padding: 10px 16px; border-radius: 999px;
-      border: 1px solid rgba(244, 114, 182, 0.75);
-      background: linear-gradient(135deg, rgba(219, 39, 119, 0.9), rgba(99, 102, 241, 0.9));
-      color: #ffffff; font-size: 12.5px; font-weight: 900; cursor: pointer;
-    }
     .jump-btn {
-      padding: 10px 16px; border-radius: 999px;
-      border: 1px solid rgba(56, 189, 248, 0.7);
-      background: linear-gradient(135deg, rgba(14, 165, 233, 0.9), rgba(99, 102, 241, 0.9));
-      color: #ffffff; font-size: 12.5px; font-weight: 900; cursor: pointer;
+      padding: 10px 15px; border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      background: rgba(30, 41, 59, 0.9); color: #ffffff;
+      font-size: 12.5px; font-weight: 800; cursor: pointer;
     }
-    .hint-text {
-      background: rgba(8, 15, 32, 0.76); border: 1px solid rgba(148, 163, 184, 0.28);
-      padding: 8px 13px; border-radius: 999px; font-size: 11px; font-weight: 700; color: #94a3b8;
+    .help-hint {
+      background: rgba(15, 18, 28, 0.8); border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 8px 12px; border-radius: 999px; font-size: 11px; font-weight: 700; color: #94a3b8;
     }
-    @media (max-width: 720px) {
-      .hint-text { display: none; }
-      .leaderboard-panel { width: 180px; padding: 9px 11px; }
+    @media (max-width: 740px) {
+      .help-hint { display: none; }
+      .lb-box { width: 170px; }
     }
   </style>
 </head>
 <body>
   <div id="canvas-wrap"></div>
+
+  <!-- 前方超大電影院螢幕（純粹播放 YT 連結，無任何推薦連結按鈕） -->
+  <div id="cinema-screen-overlay">
+    <iframe id="cinema-yt-frame" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+    <div id="screen-standby">
+      <div class="big-title">STARLIGHT CINEMA</div>
+      <div class="sub-tip">前往後方二樓主控室輸入 YouTube 連結即可投放到超大螢幕</div>
+    </div>
+  </div>
+
   <div id="labels-layer"></div>
 
+  <!-- 開頭輸入介面 -->
   <div id="start-screen">
-    <div class="holo-card">
-      <div class="holo-badge" id="net-badge"><span class="pulse-dot warn"></span> 正在連接全球公共空間站...</div>
-      <h1>星際泡泡空間站 3D</h1>
-      <p>所有影片與 YouTube 連結皆直接投影在 360° 環形巨幕上，不彈出多餘視窗，支援全場同步與四大能量光圈！</p>
+    <div class="entry-card">
+      <div class="entry-tag" id="conn-badge"><span class="dot-wait"></span> 正在連接多人電影院頻道...</div>
+      <h1>星光多人電影院</h1>
+      <p>擁有超大巨幕、多排電影院座椅、燈光開關、後方爆米花機、多人小遊戲與二樓 YT 主控室。</p>
 
-      <label class="field-label" for="player-name">星際代號 / 名字</label>
-      <input id="player-name" class="name-input" type="text" maxlength="12" value="星際小旅人" />
+      <label class="field-label" for="nick-input">你的暱稱</label>
+      <input id="nick-input" class="name-input" type="text" maxlength="12" value="影院觀眾" />
 
-      <label class="field-label">全息能量配色</label>
-      <div class="picker-row" id="color-picker"></div>
+      <label class="field-label">角色顏色</label>
+      <div class="picker-row" id="color-row"></div>
 
-      <label class="field-label">Q 版頭飾模組</label>
-      <div class="picker-row" id="hat-picker"></div>
+      <label class="field-label">頭飾造型</label>
+      <div class="picker-row" id="hat-row"></div>
 
-      <button class="enter-btn" id="enter-btn">啟動連線 · 進入線上空間站</button>
+      <button class="enter-btn" id="enter-btn">進入電影院</button>
     </div>
   </div>
 
+  <!-- 二樓主控室 YT 連結輸入視窗 -->
   <div id="yt-modal">
-    <div class="yt-console-card">
-      <div class="yt-console-header">
-        <h2>🎬 環形巨幕 · 全場同步點播控制台</h2>
-        <button class="close-modal-btn" id="close-yt-modal">✕</button>
+    <div class="yt-card">
+      <div class="yt-head">
+        <h2>🎛️ 二樓主控室 · 投放 YouTube 至大螢幕</h2>
+        <button class="close-x" id="close-yt-modal">✕</button>
       </div>
-      <div class="yt-input-row">
-        <input id="yt-url-input" class="yt-url-input" type="text" placeholder="貼上 YouTube 網址 或 公開 MP4 影片連結..." />
-        <button id="yt-play-btn" class="yt-play-btn">全場投影</button>
-      </div>
-
-      <input type="file" id="local-video-input" accept="video/*" style="display:none;" />
-      <button type="button" class="local-file-btn" id="pick-local-video-btn">📂 選擇電腦本機 MP4 影片投影到 360° 環形螢幕</button>
-
-      <div class="field-label">一鍵切換 360° 環形螢幕全場同步頻道</div>
-      <div class="preset-list">
-        <div class="preset-item" data-type="mp4" data-url="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" data-title="全息自然光影：綻放之花">
-          <span>🌸 全息自然光影：綻放之花</span><span>投影 ▶</span>
-        </div>
-        <div class="preset-item" data-type="mp4" data-url="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" data-title="星際爆破特效：For Bigger Blazes">
-          <span>🔥 星際爆破特效：For Bigger Blazes</span><span>投影 ▶</span>
-        </div>
-        <div class="preset-item" data-type="mp4" data-url="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4" data-title="荒野逃生劇場：For Bigger Escapes">
-          <span>🏜️ 荒野逃生劇場：For Bigger Escapes</span><span>投影 ▶</span>
-        </div>
-        <div class="preset-item" data-type="yt" data-url="https://www.youtube.com/watch?v=jfKfPfyJRdk" data-title="YouTube 頻道：Lofi Hip Hop Radio">
-          <span>🎧 YouTube 頻道：Lofi Hip Hop Radio</span><span>投影 ▶</span>
-        </div>
+      <div class="yt-row">
+        <input id="yt-link-input" class="yt-input" type="text" placeholder="貼上 YouTube 影片網址或 ID..." />
+        <button id="yt-cast-btn" class="yt-submit">投放大螢幕</button>
       </div>
     </div>
   </div>
 
+  <!-- 遊戲內 HUD -->
   <div id="hud">
     <div class="top-bar">
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <div class="hud-pill" id="online-pill"><span class="pulse-dot"></span>公共頻道線上：1</div>
-        <button class="hud-pill hud-btn" id="sound-toggle-btn">🔇 巨幕聲音：關</button>
-        <button class="hud-pill hud-btn" id="ai-toggle-btn">🛸 AI 星際夥伴：關</button>
-        <button class="hud-pill hud-btn" id="copy-link-btn">🔗 複製邀請連結</button>
+      <div class="top-left-group">
+        <div class="hud-pill" id="online-pill"><span class="dot-live"></span> 影院人數：1</div>
+        <button class="hud-pill hud-btn" id="light-toggle-btn">💡 電影院燈：開</button>
+        <button class="hud-pill hud-btn" id="copy-invite-btn">🔗 複製邀請連結</button>
       </div>
-
-      <div class="leaderboard-panel">
-        <div class="lb-header">
-          <span>🏆 星際積分排行</span>
-          <span>LIVE</span>
-        </div>
+      <div class="lb-box">
+        <div class="lb-title"><span>🏆 小遊戲積分榜</span><span>LIVE</span></div>
         <div class="lb-list" id="lb-list"></div>
       </div>
     </div>
 
-    <div id="game-banner"></div>
+    <div id="status-banner"></div>
 
     <div class="chat-box">
       <div class="chat-log" id="chat-log"></div>
       <form class="chat-form" id="chat-form">
-        <input class="chat-input" id="chat-input" type="text" maxlength="40" placeholder="發送全息訊息..." />
-        <button class="send-btn" type="submit">發送</button>
+        <input id="chat-input" class="chat-input" type="text" maxlength="40" placeholder="說點什麼..." />
+        <button class="send-btn" type="submit">送出</button>
       </form>
     </div>
 
-    <div class="action-bar">
-      <span class="hint-text">WASD / 方向鍵移動 · E 放球 / 開控制台 · 空白鍵跳躍 · 拖曳轉視角</span>
-      <button class="orb-btn" id="place-orb-btn">🔮 放上能量球</button>
-      <button class="console-btn" id="open-console-btn">🎬 環形螢幕控制台</button>
-      <button class="jump-btn" id="jump-btn">反重力跳躍</button>
+    <div class="bottom-actions">
+      <span class="help-hint">WASD / 方向鍵走動 · 空白鍵跳躍 · E 互動 · 拖曳轉視角</span>
+      <button class="ctx-btn" id="popcorn-btn">🍿 拿取爆米花</button>
+      <button class="ctx-btn" id="booth-btn">🎛️ 開啟 YT 主控</button>
+      <button class="jump-btn" id="jump-btn">跳躍</button>
     </div>
   </div>
 
@@ -360,626 +362,396 @@
   <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
   <script>
     (function () {
-      const COLORS = ['#38bdf8', '#f472b6', '#a78bfa', '#34d399', '#fbbf24', '#fb7185'];
+      const COLORS = ['#38bdf8', '#f472b6', '#facc15', '#34d399', '#a78bfa', '#fb7185'];
       const HATS = [
-        { id: 'halo', label: '💫 能量光環' },
-        { id: 'bunny', label: '🐰 星際兔耳' },
-        { id: 'bear', label: '🐻 機械熊耳' },
-        { id: 'crown', label: '👑 光能皇冠' }
+        { id: 'cap', label: '🎬 導演帽' },
+        { id: 'halo', label: '✨ 光環' },
+        { id: 'bunny', label: '🐰 兔耳' },
+        { id: 'crown', label: '👑 皇冠' }
       ];
 
       let chosenColor = COLORS[0];
-      let chosenHat = 'halo';
+      let chosenHat = 'cap';
       let entered = false;
+      let lightsOn = true;
 
-      let audioCtx = null;
-      function playTone(freq, dur, type) {
-        try {
-          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = type || 'sine';
-          osc.frequency.setValueAtTime(freq || 520, audioCtx.currentTime);
-          osc.frequency.exponentialRampToValueAtTime((freq || 520) * 1.35, audioCtx.currentTime + (dur || 0.09));
-          gain.gain.setValueAtTime(0.055, audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (dur || 0.09));
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start();
-          osc.stop(audioCtx.currentTime + (dur || 0.09));
-        } catch (e) {}
+      // 空間座標定義（前方 z = -22 為超大螢幕，後方 z > 4 為小遊戲、爆米花與二樓主控室）
+      // 劇院尺寸：寬 X [-18, 18]，長 Z [-24, 24]
+      const HALF_W = 17.5;
+      const MIN_Z = -23.0;
+      const MAX_Z = 23.0;
+
+      // 二樓主控平台：位於後方 z = 14..22.5, x = -7..7, y = 4.2
+      // 兩側樓梯從 z = 8 爬到 z = 14，高度從 0 升到 4.2
+      const DECK2_Y = 4.2;
+      const DECK2_X_MIN = -6.5;
+      const DECK2_X_MAX = 6.5;
+      const DECK2_Z_MIN = 13.5;
+      const DECK2_Z_MAX = 22.5;
+      const STAIR_Z_START = 8.0;
+      const STAIR_Z_END = 13.5;
+      const STAIR_X_LEFT = -8.5;
+      const STAIR_X_RIGHT = 8.5;
+
+      // 爆米花機位置（後方左側）
+      const POPCORN_POS = { x: -13.5, z: 14.5, r: 2.8 };
+      // 二樓主控台位置（二樓平台中央）
+      const BOOTH_POS = { x: 0, y: DECK2_Y, z: 16.2, r: 3.0 };
+
+      // 後方多人小遊戲區域
+      const GAMES = [
+        { id: 'gem', name: '💎 搶晶核', sub: '撿取光晶核 +2 分', x: -11.0, z: 7.5, r: 4.0, color: '#38bdf8' },
+        { id: 'jump', name: '⚡ 跳光波', sub: '光波掃過時跳躍 +2 分', x: 0.0, z: 7.5, r: 4.0, color: '#f472b6' },
+        { id: 'tile', name: '🎨 踩色塊', sub: '踩亮地板色塊 +1 分', x: 11.0, z: 7.5, r: 4.0, color: '#34d399' }
+      ];
+
+      function getFloorHeightAt(x, z) {
+        // 左右樓梯斜坡（z 從 8.0 到 13.5，高度 0 -> 4.2）
+        if (z >= STAIR_Z_START && z <= STAIR_Z_END) {
+          if (Math.abs(x - STAIR_X_LEFT) <= 1.4 || Math.abs(x - STAIR_X_RIGHT) <= 1.4) {
+            const t = (z - STAIR_Z_START) / (STAIR_Z_END - STAIR_Z_START);
+            return t * DECK2_Y;
+          }
+        }
+        // 二樓主控平台
+        if (x >= DECK2_X_MIN && x <= DECK2_X_MAX && z >= DECK2_Z_MIN && z <= DECK2_Z_MAX) {
+          return DECK2_Y;
+        }
+        return 0;
       }
 
+      // Three.js 初始化
       const wrap = document.getElementById('canvas-wrap');
       const labelsLayer = document.getElementById('labels-layer');
-
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color('#02050e');
-      scene.fog = new THREE.FogExp2('#02050e', 0.009);
+      scene.background = new THREE.Color('#090d16');
+      scene.fog = new THREE.FogExp2('#090d16', 0.012);
 
-      const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 300);
-
+      const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 200);
       const renderer = new THREE.WebGLRenderer({ antialias: true });
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.domElement.tabIndex = 0;
       wrap.appendChild(renderer.domElement);
 
-      scene.add(new THREE.HemisphereLight('#93c5fd', '#1e1b4b', 1.3));
-      const keyLight = new THREE.DirectionalLight('#f0f9ff', 1.45);
-      keyLight.position.set(16, 30, 16);
-      scene.add(keyLight);
+      // 電影院燈光系統（可開關）
+      const hemiLight = new THREE.HemisphereLight('#cbd5e1', '#1e1b4b', 1.15);
+      scene.add(hemiLight);
 
-      const rimPurple = new THREE.PointLight('#a855f7', 2.4, 55);
-      rimPurple.position.set(-16, 10, -16);
-      scene.add(rimPurple);
+      const dirLight = new THREE.DirectionalLight('#fffbeb', 1.1);
+      dirLight.position.set(12, 24, 10);
+      scene.add(dirLight);
 
-      const rimCyan = new THREE.PointLight('#38bdf8', 2.2, 55);
-      rimCyan.position.set(16, 8, 16);
-      scene.add(rimCyan);
+      const theaterSpotL = new THREE.PointLight('#fde68a', 1.6, 36);
+      theaterSpotL.position.set(-10, 11, -4);
+      const theaterSpotR = new THREE.PointLight('#fde68a', 1.6, 36);
+      theaterSpotR.position.set(10, 11, -4);
+      const rearGameLight = new THREE.PointLight('#93c5fd', 1.4, 34);
+      rearGameLight.position.set(0, 9.5, 11);
+      scene.add(theaterSpotL, theaterSpotR, rearGameLight);
 
-      const deck = new THREE.Mesh(
-        new THREE.CylinderGeometry(33, 35.5, 1.8, 72),
-        new THREE.MeshStandardMaterial({ color: '#091122', metalness: 0.68, roughness: 0.25 })
+      // 電影院地板、側牆、背牆與天花板
+      const floorMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(HALF_W * 2 + 2, 0.6, MAX_Z - MIN_Z + 4),
+        new THREE.MeshStandardMaterial({ color: '#18181b', roughness: 0.75, metalness: 0.15 })
       );
-      deck.position.y = -0.9;
-      scene.add(deck);
+      floorMesh.position.set(0, -0.3, 0);
+      scene.add(floorMesh);
 
-      const innerStage = new THREE.Mesh(
-        new THREE.CylinderGeometry(4.4, 4.8, 0.2, 48),
-        new THREE.MeshStandardMaterial({ color: '#172554', metalness: 0.72, roughness: 0.22 })
+      // 中央紅毯走道
+      const carpetMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(3.2, 0.03, 18),
+        new THREE.MeshStandardMaterial({ color: '#7f1d1d', roughness: 0.85 })
       );
-      innerStage.position.y = 0.1;
-      scene.add(innerStage);
+      carpetMesh.position.set(0, 0.015, -9);
+      scene.add(carpetMesh);
 
-      const stageGlow = new THREE.Mesh(
-        new THREE.RingGeometry(4.75, 4.95, 48),
-        new THREE.MeshBasicMaterial({ color: '#38bdf8', side: THREE.DoubleSide })
-      );
-      stageGlow.rotation.x = -Math.PI / 2;
-      stageGlow.position.y = 0.02;
-      scene.add(stageGlow);
+      const wallMat = new THREE.MeshStandardMaterial({ color: '#11131a', roughness: 0.85 });
+      const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.8, 14, MAX_Z - MIN_Z + 4), wallMat);
+      leftWall.position.set(-HALF_W - 0.8, 7, 0);
+      const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.8, 14, MAX_Z - MIN_Z + 4), wallMat);
+      rightWall.position.set(HALF_W + 0.8, 7, 0);
+      const backWall = new THREE.Mesh(new THREE.BoxGeometry(HALF_W * 2 + 2.4, 14, 0.8), wallMat);
+      backWall.position.set(0, 7, MAX_Z + 0.8);
+      const frontWall = new THREE.Mesh(new THREE.BoxGeometry(HALF_W * 2 + 2.4, 14, 0.8), wallMat);
+      frontWall.position.set(0, 7, MIN_Z - 1.2);
+      const ceiling = new THREE.Mesh(new THREE.BoxGeometry(HALF_W * 2 + 2.4, 0.8, MAX_Z - MIN_Z + 4), wallMat);
+      ceiling.position.set(0, 14.2, 0);
+      scene.add(leftWall, rightWall, backWall, frontWall, ceiling);
 
-      const gridHelper = new THREE.GridHelper(56, 28, '#38bdf8', '#172554');
-      gridHelper.position.y = 0.01;
-      scene.add(gridHelper);
-
-      const outerGlowRing = new THREE.Mesh(
-        new THREE.RingGeometry(32.1, 32.9, 72),
-        new THREE.MeshBasicMaterial({ color: '#38bdf8', side: THREE.DoubleSide })
-      );
-      outerGlowRing.rotation.x = -Math.PI / 2;
-      outerGlowRing.position.y = 0.02;
-      scene.add(outerGlowRing);
-
-      const coreGroup = new THREE.Group();
-      coreGroup.position.set(0, 4.2, 0);
-      const coreCrystal = new THREE.Mesh(
-        new THREE.OctahedronGeometry(0.95, 0),
-        new THREE.MeshStandardMaterial({
-          color: '#7dd3fc', emissive: '#0284c7', emissiveIntensity: 0.85,
-          metalness: 0.35, roughness: 0.15
-        })
-      );
-      const coreOrbit1 = new THREE.Mesh(
-        new THREE.TorusGeometry(1.55, 0.045, 12, 56),
-        new THREE.MeshBasicMaterial({ color: '#c084fc' })
-      );
-      coreOrbit1.rotation.x = Math.PI / 3;
-      const coreOrbit2 = new THREE.Mesh(
-        new THREE.TorusGeometry(1.92, 0.035, 12, 56),
-        new THREE.MeshBasicMaterial({ color: '#38bdf8' })
-      );
-      coreOrbit2.rotation.y = Math.PI / 3;
-      coreGroup.add(coreCrystal, coreOrbit1, coreOrbit2);
-      scene.add(coreGroup);
-
-      // =========================================================================
-      // 360° 環形弧面巨幕：支援 MP4 影片畫素、本機影片、以及 YouTube 縮圖全息投影
-      // =========================================================================
-      const ringRadius = 35;
-      const ringHeight = 14.5;
-      const screenHalfH = 5.8;
-
-      const ringFrameTop = new THREE.Mesh(
-        new THREE.TorusGeometry(ringRadius, 0.25, 12, 96),
-        new THREE.MeshBasicMaterial({ color: '#38bdf8' })
-      );
-      ringFrameTop.rotation.x = Math.PI / 2;
-      ringFrameTop.position.y = ringHeight + screenHalfH;
-
-      const ringFrameBot = new THREE.Mesh(
-        new THREE.TorusGeometry(ringRadius, 0.25, 12, 96),
-        new THREE.MeshBasicMaterial({ color: '#a855f7' })
-      );
-      ringFrameBot.rotation.x = Math.PI / 2;
-      ringFrameBot.position.y = ringHeight - screenHalfH;
-
-      const bannerCanvas = document.createElement('canvas');
-      bannerCanvas.width = 2048;
-      bannerCanvas.height = 128;
-      const bannerCtx = bannerCanvas.getContext('2d');
-      const bannerTex = new THREE.CanvasTexture(bannerCanvas);
-      bannerTex.wrapS = THREE.RepeatWrapping;
-      bannerTex.repeat.set(-4, 1);
-
-      const topTicker = new THREE.Mesh(
-        new THREE.CylinderGeometry(ringRadius - 0.1, ringRadius - 0.1, 1.3, 80, 1, true),
-        new THREE.MeshBasicMaterial({ map: bannerTex, side: THREE.BackSide, transparent: true })
-      );
-      topTicker.position.y = ringHeight + screenHalfH + 0.85;
-      scene.add(ringFrameTop, ringFrameBot, topTicker);
-
-      const screenCanvas = document.createElement('canvas');
-      screenCanvas.width = 1280;
-      screenCanvas.height = 720;
-      const screenCtx = screenCanvas.getContext('2d');
-      const screenTexture = new THREE.CanvasTexture(screenCanvas);
-      screenTexture.minFilter = THREE.LinearFilter;
-      screenTexture.magFilter = THREE.LinearFilter;
-      screenTexture.wrapS = THREE.RepeatWrapping;
-      screenTexture.repeat.set(-1, 1);
-
-      const ringVideoEl = document.createElement('video');
-      ringVideoEl.crossOrigin = 'anonymous';
-      ringVideoEl.loop = true;
-      ringVideoEl.muted = true;
-      ringVideoEl.playsInline = true;
-      ringVideoEl.preload = 'auto';
-
-      let ytThumbImg = null;
-      let currentStreamType = 'mp4';
-      let currentStreamUrl = 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4';
-      let currentStreamTitle = '全息自然光影：綻放之花';
-      let screenMuted = true;
-
-      function updateTickerCanvas() {
-        bannerCtx.fillStyle = '#061226';
-        bannerCtx.fillRect(0, 0, 2048, 128);
-        bannerCtx.fillStyle = '#38bdf8';
-        bannerCtx.font = 'bold 46px sans-serif';
-        bannerCtx.textAlign = 'center';
-        bannerCtx.textBaseline = 'middle';
-        bannerCtx.fillText('✦ 正在播放：' + currentStreamTitle + ' ✦', 1024, 64);
-        bannerTex.needsUpdate = true;
-      }
-      updateTickerCanvas();
-
-      const arcAngle = Math.PI / 2.7;
-      for (let i = 0; i < 4; i++) {
-        const thetaStart = i * (Math.PI / 2) - arcAngle / 2;
-        const arcGeo = new THREE.CylinderGeometry(
-          ringRadius - 0.3,
-          ringRadius - 0.3,
-          screenHalfH * 2,
-          36,
-          1,
-          true,
-          thetaStart,
-          arcAngle
-        );
-        const arcMat = new THREE.MeshBasicMaterial({
-          map: screenTexture,
-          side: THREE.BackSide
+      // 側牆壁燈（隨燈光開關亮暗）
+      const sconceBulbs = [];
+      const sconceMat = new THREE.MeshBasicMaterial({ color: '#fef08a' });
+      [-14, -6, 2, 10, 18].forEach(function (wz) {
+        [-HALF_W - 0.35, HALF_W + 0.35].forEach(function (wx) {
+          const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.26, 12, 12), sconceMat.clone());
+          bulb.position.set(wx, 5.2, wz);
+          scene.add(bulb);
+          sconceBulbs.push(bulb);
         });
-        const arcMesh = new THREE.Mesh(arcGeo, arcMat);
-        arcMesh.position.y = ringHeight;
-        scene.add(arcMesh);
+      });
+
+      // 前方超大電影院螢幕框架（3D 幕布框 + 對齊的 2D YouTube 畫面）
+      const screenFrame = new THREE.Mesh(
+        new THREE.BoxGeometry(22.6, 12.8, 0.45),
+        new THREE.MeshStandardMaterial({ color: '#09090b', roughness: 0.4, metalness: 0.6 })
+      );
+      screenFrame.position.set(0, 7.2, MIN_Z + 0.2);
+
+      const screenBacking = new THREE.Mesh(
+        new THREE.PlaneGeometry(21.6, 12.0),
+        new THREE.MeshBasicMaterial({ color: '#02040a' })
+      );
+      screenBacking.position.set(0, 7.2, MIN_Z + 0.45);
+      scene.add(screenFrame, screenBacking);
+
+      // 大量電影院座椅（4 排 x 左右各 7 張 = 56 張電影院椅子）
+      const seatCushionMat = new THREE.MeshStandardMaterial({ color: '#991b1b', roughness: 0.7 });
+      const seatFrameMat = new THREE.MeshStandardMaterial({ color: '#27272a', roughness: 0.5, metalness: 0.4 });
+      const chairColliders = [];
+
+      function createCinemaChair(x, z) {
+        const g = new THREE.Group();
+        const base = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.16, 0.85), seatFrameMat);
+        base.position.y = 0.08;
+        const cushion = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.18, 0.75), seatCushionMat);
+        cushion.position.set(0, 0.48, 0.04);
+        const back = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.78, 0.18), seatCushionMat);
+        back.position.set(0, 0.88, 0.34);
+        const armL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.28, 0.78), seatFrameMat);
+        armL.position.set(-0.46, 0.62, 0.05);
+        const armR = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.28, 0.78), seatFrameMat);
+        armR.position.set(0.46, 0.62, 0.05);
+        g.add(base, cushion, back, armL, armR);
+        g.position.set(x, 0, z);
+        scene.add(g);
+        chairColliders.push({ x: x, z: z, r: 0.52 });
       }
 
-      function extractYouTubeId(rawUrl) {
-        if (!rawUrl) return null;
-        const trimmed = rawUrl.trim();
-        if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
-        const m = trimmed.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-        return m ? m[1] : null;
-      }
-
-      function loadYouTubeThumbnailToScreen(ytId) {
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.onload = function () {
-          ytThumbImg = img;
-        };
-        img.onerror = function () {
-          const fallbackImg = new Image();
-          fallbackImg.crossOrigin = 'anonymous';
-          fallbackImg.onload = function () { ytThumbImg = fallbackImg; };
-          fallbackImg.src = 'https://img.youtube.com/vi/' + ytId + '/hqdefault.jpg';
-        };
-        img.src = 'https://img.youtube.com/vi/' + ytId + '/maxresdefault.jpg';
-      }
-
-      function applyMediaStream(type, url, titleText) {
-        currentStreamType = type || 'mp4';
-        currentStreamUrl = url;
-        currentStreamTitle = titleText || '全息同步影片';
-        updateTickerCanvas();
-
-        if (currentStreamType === 'yt') {
-          const ytId = extractYouTubeId(url);
-          ringVideoEl.pause();
-          ringVideoEl.removeAttribute('src');
-          ytThumbImg = null;
-          if (ytId) {
-            loadYouTubeThumbnailToScreen(ytId);
-          }
-        } else {
-          ytThumbImg = null;
-          ringVideoEl.src = url;
-          ringVideoEl.muted = screenMuted;
-          ringVideoEl.play().catch(function () {});
+      for (let row = 0; row < 4; row++) {
+        const zPos = -14.5 + row * 2.3;
+        for (let i = 0; i < 7; i++) {
+          createCinemaChair(-13.5 + i * 1.45, zPos);
+          createCinemaChair(4.8 + i * 1.45, zPos);
         }
       }
 
-      ringVideoEl.src = currentStreamUrl;
-
-      document.getElementById('sound-toggle-btn').onclick = function () {
-        screenMuted = !screenMuted;
-        this.textContent = screenMuted ? '🔇 巨幕聲音：關' : '🔊 巨幕聲音：開';
-        ringVideoEl.muted = screenMuted;
-        ringVideoEl.play().catch(function () {});
-        if (!screenMuted && currentStreamType === 'yt') {
-          playTone(580, 0.12, 'sine');
-        }
-      };
-
-      function drawScreenFrame(now) {
-        if (currentStreamType !== 'yt' && ringVideoEl.readyState >= 2 && !ringVideoEl.paused && ringVideoEl.videoWidth > 0) {
-          screenCtx.drawImage(ringVideoEl, 0, 0, screenCanvas.width, screenCanvas.height);
-        } else if (currentStreamType === 'yt' && ytThumbImg && ytThumbImg.complete && ytThumbImg.naturalWidth > 0) {
-          screenCtx.fillStyle = '#020617';
-          screenCtx.fillRect(0, 0, 1280, 720);
-          const scale = Math.min(1280 / ytThumbImg.naturalWidth, 720 / ytThumbImg.naturalHeight);
-          const dw = ytThumbImg.naturalWidth * scale;
-          const dh = ytThumbImg.naturalHeight * scale;
-          const dx = (1280 - dw) / 2;
-          const dy = (720 - dh) / 2;
-          screenCtx.drawImage(ytThumbImg, dx, dy, dw, dh);
-
-          // 底部全息音浪條疊加在縮圖上
-          for (let i = 0; i < 40; i++) {
-            const h = 14 + Math.abs(Math.sin(now * 0.005 + i * 0.35)) * 75;
-            screenCtx.fillStyle = i % 2 === 0 ? 'rgba(56, 189, 248, 0.72)' : 'rgba(244, 114, 182, 0.72)';
-            screenCtx.fillRect(160 + i * 24, 690 - h, 14, h);
-          }
-
-          screenCtx.fillStyle = 'rgba(2, 6, 23, 0.78)';
-          screenCtx.fillRect(0, 0, 1280, 68);
-          screenCtx.fillStyle = '#38bdf8';
-          screenCtx.font = 'bold 28px sans-serif';
-          screenCtx.textAlign = 'center';
-          screenCtx.fillText('▶ YOUTUBE 同步投影：' + currentStreamTitle, 640, 43);
-        } else {
-          const grad = screenCtx.createLinearGradient(0, 0, 1280, 720);
-          grad.addColorStop(0, '#071329');
-          grad.addColorStop(0.5, '#1e1b4b');
-          grad.addColorStop(1, '#091a38');
-          screenCtx.fillStyle = grad;
-          screenCtx.fillRect(0, 0, 1280, 720);
-
-          for (let i = 0; i < 48; i++) {
-            const h = 60 + Math.abs(Math.sin(now * 0.004 + i * 0.35)) * 240;
-            screenCtx.fillStyle = i % 2 === 0 ? 'rgba(56, 189, 248, 0.55)' : 'rgba(192, 132, 252, 0.55)';
-            screenCtx.fillRect(80 + i * 24, 360 - h / 2, 14, h);
-          }
-          screenCtx.fillStyle = '#e0f2fe';
-          screenCtx.font = 'bold 42px sans-serif';
-          screenCtx.textAlign = 'center';
-          screenCtx.fillText(currentStreamTitle, 640, 140);
-          screenCtx.fillStyle = '#7dd3fc';
-          screenCtx.font = 'bold 26px sans-serif';
-          screenCtx.fillText('AETHER ORBIT 360° HOLOGRAPHIC THEATER', 640, 610);
-        }
-        screenTexture.needsUpdate = true;
-      }
-
-      const consolePos = { x: -11, z: 11, r: 3.4 };
-      const consolePad = new THREE.Mesh(
-        new THREE.CylinderGeometry(consolePos.r, consolePos.r, 0.08, 40),
-        new THREE.MeshBasicMaterial({ color: '#f472b6', transparent: true, opacity: 0.25 })
+      // 後方爆米花機台
+      const popcornGroup = new THREE.Group();
+      popcornGroup.position.set(POPCORN_POS.x, 0, POPCORN_POS.z);
+      const cartBody = new THREE.Mesh(
+        new THREE.BoxGeometry(1.5, 1.1, 1.2),
+        new THREE.MeshStandardMaterial({ color: '#b91c1c', roughness: 0.5 })
       );
-      consolePad.position.set(consolePos.x, 0.04, consolePos.z);
-
-      const consolePillar = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.45, 0.65, 1.5, 12),
-        new THREE.MeshStandardMaterial({ color: '#1e293b', metalness: 0.8, roughness: 0.2 })
+      cartBody.position.y = 0.55;
+      const glassCase = new THREE.Mesh(
+        new THREE.BoxGeometry(1.25, 1.05, 1.0),
+        new THREE.MeshPhysicalMaterial({ color: '#fef08a', transparent: true, opacity: 0.45, roughness: 0.1 })
       );
-      consolePillar.position.set(consolePos.x, 0.75, consolePos.z);
-
-      const consoleHolo = new THREE.Mesh(
-        new THREE.BoxGeometry(1.5, 0.85, 0.12),
-        new THREE.MeshBasicMaterial({ color: '#38bdf8', transparent: true, opacity: 0.75 })
+      glassCase.position.y = 1.62;
+      const cartRoof = new THREE.Mesh(
+        new THREE.ConeGeometry(1.05, 0.55, 4),
+        new THREE.MeshStandardMaterial({ color: '#dc2626', roughness: 0.5 })
       );
-      consoleHolo.position.set(consolePos.x, 1.85, consolePos.z);
-      consoleHolo.rotation.y = Math.PI / 4;
-      scene.add(consolePad, consolePillar, consoleHolo);
+      cartRoof.rotation.y = Math.PI / 4;
+      cartRoof.position.y = 2.42;
+      popcornGroup.add(cartBody, glassCase, cartRoof);
+      scene.add(popcornGroup);
 
-      const consoleTag = document.createElement('div');
-      consoleTag.className = 'floating-tag';
-      consoleTag.innerHTML = '<div class="zone-tag-title">🎬 環形螢幕點播控制台</div><div class="zone-tag-sub">靠近按 E 或點擊開啟選片台</div>';
-      labelsLayer.appendChild(consoleTag);
+      const popcornTag = document.createElement('div');
+      popcornTag.className = 'floating-tag';
+      popcornTag.innerHTML = '<div class="sign-title">🍿 爆米花機</div><div class="sign-sub">靠近按 E 拿取爆米花</div>';
+      labelsLayer.appendChild(popcornTag);
 
-      const starGeo = new THREE.BufferGeometry();
-      const starPos = new Float32Array(1100 * 3);
-      for (let i = 0; i < 1100 * 3; i += 3) {
-        const r = 52 + Math.random() * 95;
-        const theta = Math.random() * Math.PI * 2;
-        const phi = Math.acos(2 * Math.random() - 1);
-        starPos[i] = r * Math.sin(phi) * Math.cos(theta);
-        starPos[i + 1] = Math.abs(r * Math.cos(phi)) + 4;
-        starPos[i + 2] = r * Math.sin(phi) * Math.sin(theta);
-      }
-      starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-      const stars = new THREE.Points(
-        starGeo,
-        new THREE.PointsMaterial({ color: '#bae6fd', size: 0.48, transparent: true, opacity: 0.9 })
+      // 二樓主控平台與左右樓梯
+      const deck2Mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(DECK2_X_MAX - DECK2_X_MIN, 0.4, DECK2_Z_MAX - DECK2_Z_MIN),
+        new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.6, metalness: 0.3 })
       );
-      scene.add(stars);
+      deck2Mesh.position.set((DECK2_X_MIN + DECK2_X_MAX) / 2, DECK2_Y - 0.2, (DECK2_Z_MIN + DECK2_Z_MAX) / 2);
+      scene.add(deck2Mesh);
 
-      const sparkles = [];
-      function spawnSparkle(x, y, z, color) {
-        for (let i = 0; i < 8; i++) {
-          const m = new THREE.Mesh(
-            new THREE.OctahedronGeometry(0.12, 0),
-            new THREE.MeshBasicMaterial({ color: color })
-          );
-          m.position.set(x, y + 0.8, z);
-          scene.add(m);
-          const ang = (i / 8) * Math.PI * 2;
-          sparkles.push({
-            mesh: m,
-            vx: Math.cos(ang) * 2.4,
-            vy: 3.2 + Math.random() * 1.5,
-            vz: Math.sin(ang) * 2.4,
-            life: 0.55
-          });
-        }
-      }
-
-      const ZONES = [
-        { id: 'crystal', name: '💎 能量晶核爭奪', sub: '搶奪懸浮光能晶核累積積分', x: 0, z: 13.5, r: 5.2, color: '#38bdf8' },
-        { id: 'jump', name: '⚡ 脈衝光波跳躍', sub: '光波掃過腳下時跳躍閃避得分', x: 13.5, z: 0, r: 5.2, color: '#f472b6' },
-        { id: 'turf', name: '💠 全息矩陣塗色', sub: '踩踏能量板點亮你的專屬色', x: -13.5, z: 0, r: 5.2, color: '#34d399' },
-        { id: 'tree', name: '🌳 星光許願樹放球', sub: '按 E 或點「放上能量球」點亮樹枝', x: 0, z: -13.5, r: 5.5, color: '#a78bfa' }
-      ];
-
-      ZONES.forEach(function (z) {
-        const pad = new THREE.Mesh(
-          new THREE.CylinderGeometry(z.r, z.r, 0.06, 56),
-          new THREE.MeshBasicMaterial({ color: z.color, transparent: true, opacity: 0.22 })
+      const stairLen = Math.hypot(STAIR_Z_END - STAIR_Z_START, DECK2_Y);
+      const stairAngle = Math.atan2(DECK2_Y, STAIR_Z_END - STAIR_Z_START);
+      [STAIR_X_LEFT, STAIR_X_RIGHT].forEach(function (sx) {
+        const ramp = new THREE.Mesh(
+          new THREE.BoxGeometry(2.8, 0.25, stairLen),
+          new THREE.MeshStandardMaterial({ color: '#334155', roughness: 0.7 })
         );
-        pad.position.set(z.x, 0.03, z.z);
-        scene.add(pad);
+        ramp.position.set(sx, DECK2_Y / 2 - 0.05, (STAIR_Z_START + STAIR_Z_END) / 2);
+        ramp.rotation.x = -stairAngle;
+        scene.add(ramp);
+      });
 
-        const border = new THREE.Mesh(
-          new THREE.RingGeometry(z.r - 0.16, z.r, 56),
-          new THREE.MeshBasicMaterial({ color: z.color, side: THREE.DoubleSide })
+      // 二樓主控台
+      const boothDesk = new THREE.Mesh(
+        new THREE.BoxGeometry(2.2, 1.1, 1.0),
+        new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.4, metalness: 0.6 })
+      );
+      boothDesk.position.set(BOOTH_POS.x, DECK2_Y + 0.55, BOOTH_POS.z);
+      const boothScreen = new THREE.Mesh(
+        new THREE.BoxGeometry(1.1, 0.65, 0.08),
+        new THREE.MeshBasicMaterial({ color: '#facc15' })
+      );
+      boothScreen.position.set(BOOTH_POS.x, DECK2_Y + 1.35, BOOTH_POS.z);
+      scene.add(boothDesk, boothScreen);
+
+      const boothTag = document.createElement('div');
+      boothTag.className = 'floating-tag';
+      boothTag.innerHTML = '<div class="sign-title">🎛️ 二樓主控室</div><div class="sign-sub">按 E 輸入 YouTube 連結投放大螢幕</div>';
+      labelsLayer.appendChild(boothTag);
+
+      // 後方多人小遊戲區域
+      GAMES.forEach(function (g) {
+        const ring = new THREE.Mesh(
+          new THREE.RingGeometry(g.r - 0.14, g.r, 40),
+          new THREE.MeshBasicMaterial({ color: g.color, side: THREE.DoubleSide })
         );
-        border.rotation.x = -Math.PI / 2;
-        border.position.set(z.x, 0.05, z.z);
-        scene.add(border);
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.set(g.x, 0.02, g.z);
+        scene.add(ring);
 
         const tag = document.createElement('div');
         tag.className = 'floating-tag';
-        tag.innerHTML = '<div class="zone-tag-title">' + z.name + '</div><div class="zone-tag-sub">' + z.sub + '</div>';
+        tag.innerHTML = '<div class="sign-title">' + g.name + '</div><div class="sign-sub">' + g.sub + '</div>';
         labelsLayer.appendChild(tag);
-        z.tagEl = tag;
+        g.tagEl = tag;
       });
 
+      // 小遊戲 1：搶晶核
       const gems = [];
-      const initialGemOffsets = [[-2.2, -2.0], [2.4, -1.8], [0, 0.2], [-2.0, 2.3], [2.3, 2.1]];
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < 4; i++) {
         const gem = new THREE.Mesh(
-          new THREE.OctahedronGeometry(0.36, 0),
-          new THREE.MeshStandardMaterial({ color: '#7dd3fc', emissive: '#0ea5e9', emissiveIntensity: 0.85 })
+          new THREE.OctahedronGeometry(0.32, 0),
+          new THREE.MeshStandardMaterial({ color: '#7dd3fc', emissive: '#0284c7', emissiveIntensity: 0.7 })
         );
-        gem.position.set(ZONES[0].x + initialGemOffsets[i][0], 0.65, ZONES[0].z + initialGemOffsets[i][1]);
+        gem.position.set(GAMES[0].x + (i - 1.5) * 1.1, 0.65, GAMES[0].z);
         scene.add(gem);
         gems.push(gem);
       }
 
-      const waveRing = new THREE.Mesh(
-        new THREE.TorusGeometry(4.9, 0.12, 12, 56),
+      // 小遊戲 2：跳光波
+      const pulseWave = new THREE.Mesh(
+        new THREE.TorusGeometry(GAMES[1].r - 0.2, 0.1, 10, 44),
         new THREE.MeshBasicMaterial({ color: '#f472b6' })
       );
-      waveRing.rotation.x = Math.PI / 2;
-      waveRing.position.set(ZONES[1].x, 0.25, ZONES[1].z);
-      scene.add(waveRing);
+      pulseWave.rotation.x = Math.PI / 2;
+      pulseWave.position.set(GAMES[1].x, 0.22, GAMES[1].z);
+      scene.add(pulseWave);
 
-      const tiles = [];
-      const tileColors = [];
+      // 小遊戲 3：踩色塊（3x3）
+      const colorTiles = [];
+      const colorTileHexes = [];
       for (let gx = -1; gx <= 1; gx++) {
         for (let gz = -1; gz <= 1; gz++) {
           const tile = new THREE.Mesh(
-            new THREE.BoxGeometry(2.1, 0.1, 2.1),
-            new THREE.MeshStandardMaterial({ color: '#1e293b', metalness: 0.45, roughness: 0.28 })
+            new THREE.BoxGeometry(1.75, 0.08, 1.75),
+            new THREE.MeshStandardMaterial({ color: '#27272a', roughness: 0.5 })
           );
-          tile.position.set(ZONES[2].x + gx * 2.3, 0.06, ZONES[2].z + gz * 2.3);
+          tile.position.set(GAMES[2].x + gx * 1.9, 0.04, GAMES[2].z + gz * 1.9);
           scene.add(tile);
-          tiles.push(tile);
-          tileColors.push('#1e293b');
+          colorTiles.push(tile);
+          colorTileHexes.push('#27272a');
         }
       }
 
-      function applyTileColor(idx, hex) {
-        if (!tiles[idx] || !hex) return;
-        tileColors[idx] = hex;
-        tiles[idx].material.color.set(hex);
-        if (hex === '#1e293b') {
-          tiles[idx].material.emissive.set('#000000');
-          tiles[idx].material.emissiveIntensity = 0;
-        } else {
-          tiles[idx].material.emissive.set(hex);
-          tiles[idx].material.emissiveIntensity = 0.35;
-        }
+      function paintTile(idx, hex) {
+        if (!colorTiles[idx]) return;
+        colorTileHexes[idx] = hex;
+        colorTiles[idx].material.color.set(hex);
       }
 
-      const treeZone = ZONES[3];
-      const wishTreeGroup = new THREE.Group();
-      wishTreeGroup.position.set(treeZone.x, 0, treeZone.z);
-
-      const trunkMat = new THREE.MeshStandardMaterial({ color: '#5c3a21', roughness: 0.75 });
-      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.72, 3.6, 14), trunkMat);
-      trunk.position.y = 1.8;
-      wishTreeGroup.add(trunk);
-
-      [0, 1.57, 3.14, 4.71].forEach(function (ang, idx) {
-        const br = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.2, 1.9, 10), trunkMat);
-        br.position.set(Math.cos(ang) * 0.7, 3.1 + (idx % 2) * 0.3, Math.sin(ang) * 0.7);
-        br.rotation.z = -Math.cos(ang) * 0.65;
-        br.rotation.x = Math.sin(ang) * 0.65;
-        wishTreeGroup.add(br);
-      });
-
-      const treeFoliageMat = new THREE.MeshStandardMaterial({
-        color: '#10b981', emissive: '#059669', emissiveIntensity: 0.4, roughness: 0.4
-      });
-      const crownMain = new THREE.Mesh(new THREE.IcosahedronGeometry(2.1, 1), treeFoliageMat);
-      crownMain.position.set(0, 4.8, 0);
-      const crownSub1 = new THREE.Mesh(new THREE.IcosahedronGeometry(1.45, 1), treeFoliageMat);
-      crownSub1.position.set(-1.15, 4.1, 0.5);
-      const crownSub2 = new THREE.Mesh(new THREE.IcosahedronGeometry(1.4, 1), treeFoliageMat);
-      crownSub2.position.set(1.15, 4.2, -0.45);
-      wishTreeGroup.add(crownMain, crownSub1, crownSub2);
-
-      const treeOrbsGroup = new THREE.Group();
-      wishTreeGroup.add(treeOrbsGroup);
-      scene.add(wishTreeGroup);
-
-      const placedTreeOrbs = [];
-      function addOrbToWishTree(orbData) {
-        if (!orbData || !orbData.id) return;
-        if (placedTreeOrbs.some(function (o) { return o.id === orbData.id; })) return;
-
-        const col = orbData.color || '#38bdf8';
-        const mesh = new THREE.Mesh(
-          new THREE.SphereGeometry(0.28, 16, 16),
-          new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.85, roughness: 0.2 })
-        );
-        const angle = orbData.angle != null ? orbData.angle : Math.random() * Math.PI * 2;
-        const radius = orbData.radius != null ? orbData.radius : 1.35 + (placedTreeOrbs.length % 4) * 0.36;
-        const height = orbData.height != null ? orbData.height : 2.9 + (placedTreeOrbs.length % 5) * 0.52;
-
-        mesh.position.set(Math.cos(angle) * radius, height, Math.sin(angle) * radius);
-        treeOrbsGroup.add(mesh);
-
-        placedTreeOrbs.push({
-          id: orbData.id, mesh: mesh, ownerName: orbData.ownerName || '旅人',
-          color: col, angle: angle, radius: radius, height: height
-        });
-        treeFoliageMat.emissiveIntensity = Math.min(1.4, 0.4 + placedTreeOrbs.length * 0.045);
-      }
-
-      function makeCapsule(radius, length, mat) {
+      // 角色建立（Q版觀眾＋手持爆米花桶狀態）
+      function makeCapsule(r, len, mat) {
         const g = new THREE.Group();
-        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, length, 20), mat);
-        const top = new THREE.Mesh(new THREE.SphereGeometry(radius, 20, 14), mat);
-        const bot = new THREE.Mesh(new THREE.SphereGeometry(radius, 20, 14), mat);
-        top.position.y = length * 0.5;
-        bot.position.y = -length * 0.5;
+        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 18), mat);
+        const top = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 12), mat);
+        const bot = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 12), mat);
+        top.position.y = len * 0.5;
+        bot.position.y = -len * 0.5;
         g.add(cyl, top, bot);
         return g;
       }
 
-      function createCuteCharacter(name, color, hatId, hideTag) {
+      function createCharacter(name, color, hatId, hideTag) {
         const root = new THREE.Group();
         const rig = new THREE.Group();
         root.add(rig);
 
-        const footRing = new THREE.Mesh(
-          new THREE.RingGeometry(0.46, 0.56, 32),
-          new THREE.MeshBasicMaterial({ color: color, side: THREE.DoubleSide, transparent: true, opacity: 0.7 })
-        );
-        footRing.rotation.x = -Math.PI / 2;
-        footRing.position.y = 0.03;
-        root.add(footRing);
-
-        const bodyMat = new THREE.MeshStandardMaterial({ color: color, roughness: 0.32, metalness: 0.18 });
-        const body = makeCapsule(0.44, 0.42, bodyMat);
-        body.position.y = 0.92;
+        const bodyMat = new THREE.MeshStandardMaterial({ color: color, roughness: 0.4 });
+        const body = makeCapsule(0.38, 0.36, bodyMat);
+        body.position.y = 0.82;
         rig.add(body);
 
-        const pack = new THREE.Mesh(
-          new THREE.BoxGeometry(0.42, 0.44, 0.22),
-          new THREE.MeshStandardMaterial({ color: '#1e293b', metalness: 0.6, roughness: 0.3 })
-        );
-        pack.position.set(0, 0.96, -0.44);
-        const packCore = new THREE.Mesh(
-          new THREE.SphereGeometry(0.1, 10, 10),
-          new THREE.MeshBasicMaterial({ color: color })
-        );
-        packCore.position.set(0, 0.96, -0.55);
-        rig.add(pack, packCore);
-
-        const handL = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), bodyMat);
-        const handR = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), bodyMat);
-        handL.position.set(-0.56, 0.92, 0.06);
-        handR.position.set(0.56, 0.92, 0.06);
+        const handL = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 12), bodyMat);
+        const handR = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 12), bodyMat);
+        handL.position.set(-0.48, 0.82, 0.05);
+        handR.position.set(0.48, 0.82, 0.05);
         rig.add(handL, handR);
 
-        const footMat = new THREE.MeshStandardMaterial({ color: '#e2e8f0', roughness: 0.4 });
-        const footL = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), footMat);
-        const footR = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), footMat);
-        footL.position.set(-0.22, 0.18, 0.08);
-        footR.position.set(0.22, 0.18, 0.08);
+        // 拿取爆米花後手上的爆米花桶
+        const bucketGroup = new THREE.Group();
+        bucketGroup.visible = false;
+        const cup = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.18, 0.13, 0.28, 14),
+          new THREE.MeshStandardMaterial({ color: '#ef4444', roughness: 0.6 })
+        );
+        const puff = new THREE.Mesh(
+          new THREE.SphereGeometry(0.17, 12, 12),
+          new THREE.MeshStandardMaterial({ color: '#fef08a', roughness: 0.8 })
+        );
+        puff.position.y = 0.16;
+        bucketGroup.add(cup, puff);
+        bucketGroup.position.set(0.46, 0.96, 0.28);
+        rig.add(bucketGroup);
+
+        const footMat = new THREE.MeshStandardMaterial({ color: '#e2e8f0', roughness: 0.5 });
+        const footL = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), footMat);
+        const footR = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), footMat);
+        footL.position.set(-0.2, 0.15, 0.06);
+        footR.position.set(0.2, 0.15, 0.06);
         rig.add(footL, footR);
 
         const head = new THREE.Mesh(
-          new THREE.SphereGeometry(0.54, 24, 24),
-          new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.38 })
+          new THREE.SphereGeometry(0.48, 22, 22),
+          new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.4 })
         );
-        head.position.y = 1.75;
+        head.position.y = 1.56;
         rig.add(head);
 
         const eyeMat = new THREE.MeshBasicMaterial({ color: '#0f172a' });
-        const glintMat = new THREE.MeshBasicMaterial({ color: '#ffffff' });
-        const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.068, 12, 12), eyeMat);
-        const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.068, 12, 12), eyeMat);
-        eyeL.position.set(-0.18, 1.79, 0.48);
-        eyeR.position.set(0.18, 1.79, 0.48);
+        const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 10), eyeMat);
+        const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 10), eyeMat);
+        eyeL.position.set(-0.16, 1.6, 0.43);
+        eyeR.position.set(0.16, 1.6, 0.43);
+        rig.add(eyeL, eyeR);
 
-        const glintL = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), glintMat);
-        const glintR = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), glintMat);
-        glintL.position.set(-0.16, 1.81, 0.535);
-        glintR.position.set(0.20, 1.81, 0.535);
-        rig.add(eyeL, eyeR, glintL, glintR);
-
-        const cheekMat = new THREE.MeshBasicMaterial({ color: '#fb7185' });
-        const cheekL = new THREE.Mesh(new THREE.SphereGeometry(0.058, 10, 10), cheekMat);
-        const cheekR = new THREE.Mesh(new THREE.SphereGeometry(0.058, 10, 10), cheekMat);
-        cheekL.position.set(-0.28, 1.69, 0.45);
-        cheekR.position.set(0.28, 1.69, 0.45);
-        rig.add(cheekL, cheekR);
-
-        const hatGroup = new THREE.Group();
-        const hatMat = new THREE.MeshStandardMaterial({ color: color, emissive: color, emissiveIntensity: 0.35 });
-        if (hatId === 'halo') {
-          const halo = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.045, 10, 32), new THREE.MeshBasicMaterial({ color: color }));
+        const hatMat = new THREE.MeshStandardMaterial({ color: color, emissive: color, emissiveIntensity: 0.25 });
+        if (hatId === 'cap') {
+          const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.48, 0.18, 18), hatMat);
+          cap.position.set(0, 2.02, 0);
+          const brim = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.05, 0.34), hatMat);
+          brim.position.set(0, 1.96, 0.38);
+          rig.add(cap, brim);
+        } else if (hatId === 'halo') {
+          const halo = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.04, 10, 28), new THREE.MeshBasicMaterial({ color: '#facc15' }));
           halo.rotation.x = Math.PI / 2;
-          halo.position.set(0, 2.42, 0);
-          hatGroup.add(halo);
+          halo.position.set(0, 2.22, 0);
+          rig.add(halo);
         } else if (hatId === 'bunny') {
-          const earL = makeCapsule(0.095, 0.34, hatMat);
-          const earR = makeCapsule(0.095, 0.34, hatMat);
-          earL.position.set(-0.2, 2.38, 0);
-          earR.position.set(0.2, 2.38, 0);
-          hatGroup.add(earL, earR);
-        } else if (hatId === 'bear') {
-          const earL = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), hatMat);
-          const earR = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), hatMat);
-          earL.position.set(-0.36, 2.19, 0);
-          earR.position.set(0.36, 2.19, 0);
-          hatGroup.add(earL, earR);
+          const earL = makeCapsule(0.08, 0.3, hatMat);
+          const earR = makeCapsule(0.08, 0.3, hatMat);
+          earL.position.set(-0.18, 2.15, 0);
+          earR.position.set(0.18, 2.15, 0);
+          rig.add(earL, earR);
         } else if (hatId === 'crown') {
           const crown = new THREE.Mesh(
-            new THREE.CylinderGeometry(0.24, 0.2, 0.24, 6),
-            new THREE.MeshStandardMaterial({ color: '#facc15', emissive: '#eab308', emissiveIntensity: 0.45 })
+            new THREE.CylinderGeometry(0.22, 0.18, 0.22, 6),
+            new THREE.MeshStandardMaterial({ color: '#facc15', emissive: '#ca8a04', emissiveIntensity: 0.35 })
           );
-          crown.position.set(0, 2.32, 0);
-          hatGroup.add(crown);
+          crown.position.set(0, 2.12, 0);
+          rig.add(crown);
         }
-        rig.add(hatGroup);
 
         let tagEl = null;
         if (!hideTag) {
@@ -991,139 +763,158 @@
 
         return {
           group: root, rig: rig, handL: handL, handR: handR, footL: footL, footR: footR,
-          hatGroup: hatGroup, tagEl: tagEl,
+          bucketGroup: bucketGroup, hasPopcorn: false,
+          tagEl: tagEl,
           bubbleEl: tagEl ? tagEl.querySelector('.bubble-tag') : null,
           nameEl: tagEl ? tagEl.querySelector('.name-tag') : null,
           bubbleTimer: 0, walkPhase: 0, isMoving: false,
-          name: name, color: color, score: 0, lastStateTs: 0
+          name: name, color: color, score: 0, lastSeen: performance.now(), lastTs: 0
         };
       }
 
-      function animateCharacterLimbs(char, dt, now) {
+      function animateWalk(char, dt, now) {
+        char.bucketGroup.visible = Boolean(char.hasPopcorn);
         if (char.isMoving) {
-          char.walkPhase += dt * 13;
-          const swing = Math.sin(char.walkPhase);
-          char.handL.position.z = 0.06 + swing * 0.18;
-          char.handR.position.z = 0.06 - swing * 0.18;
-          char.footL.position.z = 0.08 - swing * 0.2;
-          char.footR.position.z = 0.08 + swing * 0.2;
-          char.rig.position.y = Math.abs(Math.cos(char.walkPhase)) * 0.08;
+          char.walkPhase += dt * 12;
+          const s = Math.sin(char.walkPhase);
+          char.handL.position.z = 0.05 + s * 0.16;
+          char.handR.position.z = char.hasPopcorn ? 0.25 : (0.05 - s * 0.16);
+          char.footL.position.z = 0.06 - s * 0.18;
+          char.footR.position.z = 0.06 + s * 0.18;
+          char.rig.position.y = Math.abs(Math.cos(char.walkPhase)) * 0.06;
         } else {
-          char.rig.position.y = Math.sin(now * 0.004) * 0.03;
-          char.handL.position.z = 0.06;
-          char.handR.position.z = 0.06;
-          char.footL.position.z = 0.08;
-          char.footR.position.z = 0.08;
+          char.rig.position.y = Math.sin(now * 0.004) * 0.025;
+          char.handL.position.z = 0.05;
+          char.handR.position.z = char.hasPopcorn ? 0.25 : 0.05;
+          char.footL.position.z = 0.06;
+          char.footR.position.z = 0.06;
         }
-        char.hatGroup.position.y = Math.sin(now * 0.005) * 0.03;
       }
 
-      let previewChar = createCuteCharacter('', chosenColor, chosenHat, true);
-      previewChar.group.position.set(1.4, 0.2, 0);
+      // 開頭介面選擇器
+      let previewChar = createCharacter('', chosenColor, chosenHat, true);
+      previewChar.group.position.set(0, 0, -16.5);
       scene.add(previewChar.group);
 
       function rebuildPreview() {
         if (!previewChar) return;
         scene.remove(previewChar.group);
-        previewChar = createCuteCharacter('', chosenColor, chosenHat, true);
-        previewChar.group.position.set(1.4, 0.2, 0);
+        previewChar = createCharacter('', chosenColor, chosenHat, true);
+        previewChar.group.position.set(0, 0, -16.5);
         scene.add(previewChar.group);
       }
 
-      const colorPicker = document.getElementById('color-picker');
+      const colorRow = document.getElementById('color-row');
       COLORS.forEach(function (hex, idx) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'color-dot' + (idx === 0 ? ' active' : '');
-        btn.style.background = hex;
-        btn.style.color = hex;
-        btn.onclick = function () {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'color-dot' + (idx === 0 ? ' active' : '');
+        b.style.background = hex;
+        b.style.color = hex;
+        b.onclick = function () {
           document.querySelectorAll('.color-dot').forEach(function (el) { el.classList.remove('active'); });
-          btn.classList.add('active');
+          b.classList.add('active');
           chosenColor = hex;
-          playTone(540, 0.07, 'sine');
           rebuildPreview();
         };
-        colorPicker.appendChild(btn);
+        colorRow.appendChild(b);
       });
 
-      const hatPicker = document.getElementById('hat-picker');
+      const hatRow = document.getElementById('hat-row');
       HATS.forEach(function (h, idx) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'hat-btn' + (idx === 0 ? ' active' : '');
-        btn.textContent = h.label;
-        btn.onclick = function () {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'hat-btn' + (idx === 0 ? ' active' : '');
+        b.textContent = h.label;
+        b.onclick = function () {
           document.querySelectorAll('.hat-btn').forEach(function (el) { el.classList.remove('active'); });
-          btn.classList.add('active');
+          b.classList.add('active');
           chosenHat = h.id;
-          playTone(620, 0.07, 'triangle');
           rebuildPreview();
         };
-        hatPicker.appendChild(btn);
+        hatRow.appendChild(b);
       });
 
-      const myId = 'u_' + Math.random().toString(36).slice(2, 8);
-      let me = null;
-      const remotePlayers = new Map();
-      const seenMsgIds = new Set();
-      let msgCounter = 0;
+      // 電影院燈光開關
+      const lightBtn = document.getElementById('light-toggle-btn');
+      function applyTheaterLights() {
+        if (lightsOn) {
+          scene.background = new THREE.Color('#0f172a');
+          scene.fog = new THREE.FogExp2('#0f172a', 0.01);
+          hemiLight.intensity = 1.25;
+          dirLight.intensity = 1.15;
+          theaterSpotL.intensity = 1.7;
+          theaterSpotR.intensity = 1.7;
+          rearGameLight.intensity = 1.5;
+          sconceBulbs.forEach(function (b) { b.material.color.set('#fef08a'); });
+          lightBtn.textContent = '💡 電影院燈：開';
+        } else {
+          scene.background = new THREE.Color('#030408');
+          scene.fog = new THREE.FogExp2('#030408', 0.014);
+          hemiLight.intensity = 0.25;
+          dirLight.intensity = 0.15;
+          theaterSpotL.intensity = 0.1;
+          theaterSpotR.intensity = 0.1;
+          rearGameLight.intensity = 0.35;
+          sconceBulbs.forEach(function (b) { b.material.color.set('#334155'); });
+          lightBtn.textContent = '🌑 電影院燈：關';
+        }
+      }
+      lightBtn.onclick = function () {
+        lightsOn = !lightsOn;
+        applyTheaterLights();
+      };
 
-      const ROOM_TOPIC = 'aether_orbit_3d/public_plaza/v7';
+      // 超大螢幕 YouTube 播放（無其他推薦連結按鈕）
+      const screenOverlay = document.getElementById('cinema-screen-overlay');
+      const ytFrame = document.getElementById('cinema-yt-frame');
+      const screenStandby = document.getElementById('screen-standby');
+      let currentYtId = '';
+
+      function parseYouTubeId(input) {
+        if (!input) return '';
+        const s = input.trim();
+        if (/^[a-zA-Z0-9_-]{11}$/.test(s)) return s;
+        const m = s.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+        return m ? m[1] : '';
+      }
+
+      function castYouTubeToScreen(rawUrl) {
+        const vid = parseYouTubeId(rawUrl);
+        if (!vid) return false;
+        currentYtId = vid;
+        screenStandby.style.display = 'none';
+        ytFrame.src = 'https://www.youtube-nocookie.com/embed/' + vid + '?autoplay=1&rel=0&modestbranding=1';
+        return true;
+      }
+
+      // 連線同步（MQTT + BroadcastChannel）
+      const myId = 'c_' + Math.random().toString(36).slice(2, 8);
+      let me = null;
+      const peers = new Map();
+      const seenIds = new Set();
+      let seq = 0;
+      const TOPIC = 'starlight_cinema_3d/hall_1/v1';
       let mqttClient = null;
-      let cloudConnected = false;
-      const netBadge = document.getElementById('net-badge');
+      let mqttReady = false;
+      const connBadge = document.getElementById('conn-badge');
 
       let bc = null;
-      try { bc = new BroadcastChannel('aether_orbit_bc_v11'); } catch (e) {}
-
-      function connectCloudSync() {
-        if (typeof mqtt === 'undefined') {
-          netBadge.innerHTML = '<span class="pulse-dot"></span> 同機多分頁即時同步已就緒';
-          return;
-        }
-        try {
-          mqttClient = mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
-            clientId: 'ao_' + myId + '_' + Math.random().toString(36).slice(2, 5),
-            clean: true,
-            connectTimeout: 6000,
-            reconnectPeriod: 3000
-          });
-          mqttClient.on('connect', function () {
-            cloudConnected = true;
-            netBadge.innerHTML = '<span class="pulse-dot"></span> 雲端跨機連線已就緒 · 全球同步';
-            mqttClient.subscribe(ROOM_TOPIC, { qos: 0 });
-            broadcast({ type: 'hello' });
-          });
-          mqttClient.on('message', function (_topic, payload) {
-            try { handleSyncMessage(JSON.parse(payload.toString())); } catch (e) {}
-          });
-          mqttClient.on('error', function () { cloudConnected = false; });
-        } catch (e) {}
-      }
-      connectCloudSync();
+      try { bc = new BroadcastChannel('starlight_cinema_bc_v1'); } catch (e) {}
 
       function broadcast(payload) {
-        msgCounter += 1;
-        const msg = Object.assign({
-          senderId: myId,
-          msgId: myId + '_' + msgCounter,
-          ts: Date.now()
-        }, payload);
-        const raw = JSON.stringify(msg);
-        if (mqttClient && cloudConnected) {
-          try { mqttClient.publish(ROOM_TOPIC, raw, { qos: 0 }); } catch (e) {}
+        seq += 1;
+        const msg = Object.assign({ senderId: myId, msgId: myId + '_' + seq, ts: Date.now() }, payload);
+        const str = JSON.stringify(msg);
+        if (mqttClient && mqttReady) {
+          try { mqttClient.publish(TOPIC, str, { qos: 0 }); } catch (e) {}
         }
         if (bc) {
           try { bc.postMessage(msg); } catch (e) {}
         }
       }
 
-      if (bc) {
-        bc.onmessage = function (ev) { handleSyncMessage(ev.data); };
-      }
-
-      function sendMySnapshot() {
+      function sendState() {
         if (!entered || !me) return;
         broadcast({
           type: 'state',
@@ -1134,360 +925,268 @@
           y: Number(me.group.position.y.toFixed(2)),
           z: Number(me.group.position.z.toFixed(2)),
           rot: Number(me.group.rotation.y.toFixed(2)),
+          moving: me.isMoving,
           score: me.score,
-          moving: me.isMoving
-        });
-        broadcast({
-          type: 'world_sync',
-          tiles: tileColors,
-          gems: gems.map(function (g) { return [Number(g.position.x.toFixed(2)), Number(g.position.z.toFixed(2))]; }),
-          treeOrbs: placedTreeOrbs.map(function (o) {
-            return { id: o.id, ownerName: o.ownerName, color: o.color, angle: o.angle, radius: o.radius, height: o.height };
-          }),
-          media: currentStreamUrl.startsWith('blob:') ? null : {
-            mediaType: currentStreamType,
-            url: currentStreamUrl,
-            title: currentStreamTitle
-          }
+          popcorn: me.hasPopcorn
         });
       }
 
-      function removeRemotePlayer(id, reason) {
-        const p = remotePlayers.get(id);
+      function sendWorldSnapshot() {
+        if (!entered) return;
+        sendState();
+        broadcast({
+          type: 'world',
+          ytId: currentYtId,
+          tiles: colorTileHexes,
+          gems: gems.map(function (g) { return [Number(g.position.x.toFixed(2)), Number(g.position.z.toFixed(2))]; })
+        });
+      }
+
+      function removePeer(id, text) {
+        const p = peers.get(id);
         if (!p) return;
-        const leftName = p.name || '星際旅人';
+        const n = p.name;
         scene.remove(p.group);
         if (p.tagEl) p.tagEl.remove();
-        remotePlayers.delete(id);
-        if (entered) {
-          appendChat('空間站系統', leftName + (reason || ' 離開了空間站。'));
-        }
+        peers.delete(id);
+        if (entered) addChat('影院系統', n + text);
       }
 
-      function handleSyncMessage(msg) {
+      function handleMsg(msg) {
         if (!msg || msg.senderId === myId) return;
-
         if (msg.msgId && msg.type !== 'state') {
-          if (seenMsgIds.has(msg.msgId)) return;
-          seenMsgIds.add(msg.msgId);
-          if (seenMsgIds.size > 400) {
-            seenMsgIds.delete(seenMsgIds.values().next().value);
-          }
+          if (seenIds.has(msg.msgId)) return;
+          seenIds.add(msg.msgId);
+          if (seenIds.size > 300) seenIds.delete(seenIds.values().next().value);
         }
 
         if (msg.type === 'hello') {
-          sendMySnapshot();
+          sendWorldSnapshot();
         } else if (msg.type === 'state') {
-          upsertRemote(msg);
+          if (!entered) return;
+          let p = peers.get(msg.senderId);
+          if (!p) {
+            p = createCharacter(msg.name || '觀眾', msg.color || '#38bdf8', msg.hat || 'cap', false);
+            p.group.position.set(msg.x || 0, msg.y || 0, msg.z || 0);
+            scene.add(p.group);
+            peers.set(msg.senderId, p);
+            addChat('影院系統', (msg.name || '觀眾') + ' 走進了電影院。');
+          }
+          if (msg.ts && p.lastTs && msg.ts < p.lastTs) return;
+          p.lastTs = msg.ts || Date.now();
+          p.name = msg.name || '觀眾';
+          p.color = msg.color || '#38bdf8';
+          p.targetPos = new THREE.Vector3(msg.x || 0, msg.y || 0, msg.z || 0);
+          p.targetRot = msg.rot || 0;
+          p.isMoving = Boolean(msg.moving);
+          p.score = msg.score || 0;
+          p.hasPopcorn = Boolean(msg.popcorn);
+          p.lastSeen = performance.now();
+          if (p.nameEl) p.nameEl.textContent = p.name + (p.score > 0 ? ' · ' + p.score + '分' : '');
+        } else if (msg.type === 'cast_yt') {
+          if (msg.ytId && msg.ytId !== currentYtId) {
+            castYouTubeToScreen(msg.ytId);
+            if (entered) addChat('主控室', (msg.by || '觀眾') + ' 在大螢幕播放了 YouTube 影片');
+          }
         } else if (msg.type === 'tile') {
-          applyTileColor(msg.idx, msg.color);
-          spawnSparkle(tiles[msg.idx].position.x, 0.2, tiles[msg.idx].position.z, msg.color);
+          paintTile(msg.idx, msg.color);
         } else if (msg.type === 'gem') {
-          if (gems[msg.idx]) {
-            spawnSparkle(gems[msg.idx].position.x, 0.6, gems[msg.idx].position.z, '#38bdf8');
-            gems[msg.idx].position.set(msg.x, 0.65, msg.z);
-          }
-        } else if (msg.type === 'place_orb') {
-          addOrbToWishTree(msg.orb);
-        } else if (msg.type === 'set_media') {
-          if (msg.url && msg.url !== currentStreamUrl) {
-            applyMediaStream(msg.mediaType, msg.url, msg.title);
-            if (entered) appendChat('環形巨幕', (msg.by || '旅人') + ' 切換了頻道：' + (msg.title || msg.url));
-          }
-        } else if (msg.type === 'world_sync') {
+          if (gems[msg.idx]) gems[msg.idx].position.set(msg.x, 0.65, msg.z);
+        } else if (msg.type === 'world') {
+          if (msg.ytId && msg.ytId !== currentYtId) castYouTubeToScreen(msg.ytId);
           if (Array.isArray(msg.tiles)) {
-            msg.tiles.forEach(function (hex, idx) {
-              if (hex && hex !== '#1e293b') applyTileColor(idx, hex);
-            });
+            msg.tiles.forEach(function (hex, i) { if (hex && hex !== '#27272a') paintTile(i, hex); });
           }
           if (Array.isArray(msg.gems)) {
-            msg.gems.forEach(function (pos, idx) {
-              if (gems[idx] && Array.isArray(pos)) gems[idx].position.set(pos[0], 0.65, pos[1]);
-            });
-          }
-          if (Array.isArray(msg.treeOrbs)) {
-            msg.treeOrbs.forEach(addOrbToWishTree);
-          }
-          if (msg.media && msg.media.url && msg.media.url !== currentStreamUrl) {
-            applyMediaStream(msg.media.mediaType, msg.media.url, msg.media.title);
+            msg.gems.forEach(function (pos, i) { if (gems[i] && Array.isArray(pos)) gems[i].position.set(pos[0], 0.65, pos[1]); });
           }
         } else if (msg.type === 'chat') {
           if (!entered) return;
-          appendChat(msg.name, msg.text);
-          const p = remotePlayers.get(msg.senderId);
+          addChat(msg.name, msg.text);
+          const p = peers.get(msg.senderId);
           if (p && p.bubbleEl) {
             p.bubbleEl.textContent = msg.text;
             p.bubbleEl.style.display = 'block';
             p.bubbleTimer = 3.5;
           }
         } else if (msg.type === 'bye') {
-          removeRemotePlayer(msg.senderId, ' 離開了空間站。');
+          removePeer(msg.senderId, ' 離開了電影院。');
         }
       }
 
-      function upsertRemote(data) {
-        if (!entered || data.senderId === myId) return;
-        let p = remotePlayers.get(data.senderId);
-        if (!p) {
-          p = createCuteCharacter(data.name || '星際旅人', data.color || '#38bdf8', data.hat || 'halo', false);
-          p.group.position.set(data.x || 0, data.y || 0, data.z || 0);
-          scene.add(p.group);
-          remotePlayers.set(data.senderId, p);
-          appendChat('空間站系統', (data.name || '星際旅人') + ' 加入了空間站！');
-        }
-        if (data.ts && p.lastStateTs && data.ts < p.lastStateTs) return;
-        p.lastStateTs = data.ts || Date.now();
-        p.name = data.name || '星際旅人';
-        p.color = data.color || '#38bdf8';
-        p.targetPos = new THREE.Vector3(data.x, data.y, data.z);
-        p.targetRot = data.rot || 0;
-        p.isMoving = Boolean(data.moving);
-        p.lastSeen = performance.now();
-        p.score = data.score || 0;
-        if (p.nameEl) p.nameEl.textContent = p.name + (p.score > 0 ? ' ✦' + p.score : '');
+      if (bc) bc.onmessage = function (ev) { handleMsg(ev.data); };
+
+      if (typeof mqtt !== 'undefined') {
+        try {
+          mqttClient = mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
+            clientId: 'sc_' + myId + '_' + Math.random().toString(36).slice(2, 5),
+            clean: true,
+            connectTimeout: 5000,
+            reconnectPeriod: 3000
+          });
+          mqttClient.on('connect', function () {
+            mqttReady = true;
+            connBadge.innerHTML = '<span class="dot-live"></span> 多人連線已就緒';
+            mqttClient.subscribe(TOPIC, { qos: 0 });
+            broadcast({ type: 'hello' });
+          });
+          mqttClient.on('message', function (_t, buf) {
+            try { handleMsg(JSON.parse(buf.toString())); } catch (e) {}
+          });
+        } catch (e) {}
+      } else {
+        connBadge.innerHTML = '<span class="dot-live"></span> 本機多分頁連線就緒';
       }
 
-      function placeOrbOnTree() {
-        if (!entered || !me) return;
-        const orbData = {
-          id: myId + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-          ownerName: me.name,
-          color: me.color,
-          angle: Math.random() * Math.PI * 2,
-          radius: 1.35 + (placedTreeOrbs.length % 4) * 0.36,
-          height: 2.9 + (placedTreeOrbs.length % 5) * 0.52
-        };
-        addOrbToWishTree(orbData);
-        addScore(me, 1, me.color);
-        broadcast({ type: 'place_orb', orb: orbData });
-      }
-      document.getElementById('place-orb-btn').onclick = placeOrbOnTree;
-
+      // 爆米花與二樓主控互動
       const ytModal = document.getElementById('yt-modal');
-      function openYtConsole() {
+      function openYtModal() {
         ytModal.style.display = 'flex';
-        activeCodes.clear();
+        keys.clear();
+        document.getElementById('yt-link-input').focus();
       }
-      function closeYtConsole() {
+      function closeYtModal() {
         ytModal.style.display = 'none';
         renderer.domElement.focus();
       }
+      document.getElementById('close-yt-modal').onclick = closeYtModal;
+      ytModal.addEventListener('click', function (e) { if (e.target === ytModal) closeYtModal(); });
 
-      document.getElementById('open-console-btn').onclick = openYtConsole;
-      document.getElementById('close-yt-modal').onclick = closeYtConsole;
-      ytModal.addEventListener('click', function (e) {
-        if (e.target === ytModal) closeYtConsole();
-      });
-
-      const localVideoInput = document.getElementById('local-video-input');
-      document.getElementById('pick-local-video-btn').onclick = function () {
-        localVideoInput.click();
-      };
-      localVideoInput.onchange = function (e) {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const blobUrl = URL.createObjectURL(file);
-        applyMediaStream('mp4', blobUrl, '本機影片：' + file.name);
-        appendChat('環形巨幕', '已投影本機影片至 360° 環形螢幕：' + file.name);
-        closeYtConsole();
-      };
-
-      document.getElementById('yt-play-btn').onclick = function () {
-        const url = document.getElementById('yt-url-input').value.trim();
-        if (!url) return;
-        const ytId = extractYouTubeId(url);
-        if (ytId) {
-          const title = 'YouTube 影片 (' + ytId + ')';
-          applyMediaStream('yt', url, title);
-          broadcast({ type: 'set_media', mediaType: 'yt', url: url, title: title, by: me ? me.name : '旅人' });
-          appendChat('環形巨幕', '已將 YouTube 影片投影至 360° 環形螢幕！');
-          closeYtConsole();
-        } else if (/^https?:\/\//i.test(url)) {
-          const title = '自訂串流影片';
-          applyMediaStream('mp4', url, title);
-          broadcast({ type: 'set_media', mediaType: 'mp4', url: url, title: title, by: me ? me.name : '旅人' });
-          appendChat('環形巨幕', '已將串流影片投影至 360° 環形螢幕！');
-          closeYtConsole();
-        } else {
-          alert('請貼上有效的 YouTube 連結或以 https:// 開頭的 MP4 影片網址');
+      document.getElementById('yt-cast-btn').onclick = function () {
+        const raw = document.getElementById('yt-link-input').value;
+        if (!castYouTubeToScreen(raw)) {
+          alert('請輸入有效的 YouTube 網址或 11 碼影片 ID');
+          return;
         }
+        document.getElementById('yt-link-input').value = '';
+        broadcast({ type: 'cast_yt', ytId: currentYtId, by: me ? me.name : '觀眾' });
+        addChat('主控室', '已將 YouTube 影片投放到前方超大螢幕！');
+        closeYtModal();
       };
 
-      document.querySelectorAll('.preset-item').forEach(function (el) {
-        el.onclick = function () {
-          const mType = el.getAttribute('data-type');
-          const url = el.getAttribute('data-url');
-          const title = el.getAttribute('data-title');
-          applyMediaStream(mType, url, title);
-          broadcast({ type: 'set_media', mediaType: mType, url: url, title: title, by: me ? me.name : '旅人' });
-          appendChat('環形巨幕', '已全場同步投影至 360° 環形螢幕：' + title);
-          closeYtConsole();
-        };
-      });
-
-      let aiEnabled = false;
-      let aiChar = null;
-      let aiTargetZoneIdx = 0;
-      let aiTimer = 0;
-
-      document.getElementById('ai-toggle-btn').onclick = function () {
-        aiEnabled = !aiEnabled;
-        document.getElementById('ai-toggle-btn').textContent = '🛸 AI 星際夥伴：' + (aiEnabled ? '開' : '關');
-        if (aiEnabled && !aiChar) {
-          aiChar = createCuteCharacter('星靈領航員', '#f472b6', 'bunny', false);
-          aiChar.group.position.set(2.5, 0, 2.5);
-          scene.add(aiChar.group);
-        } else if (!aiEnabled && aiChar) {
-          scene.remove(aiChar.group);
-          if (aiChar.tagEl) aiChar.tagEl.remove();
-          aiChar = null;
-        }
-      };
-
-      const lbListEl = document.getElementById('lb-list');
-      let lastLbHtml = '';
-      function renderLeaderboard() {
+      function takePopcorn() {
         if (!me) return;
-        const entries = [{ id: myId, name: me.name, color: me.color, score: me.score, isMe: true }];
-        remotePlayers.forEach(function (p, id) {
-          entries.push({ id: id, name: p.name, color: p.color, score: p.score, isMe: false });
-        });
-        if (aiEnabled && aiChar) {
-          entries.push({ id: 'ai_bot', name: aiChar.name, color: aiChar.color, score: aiChar.score, isMe: false });
-        }
-        entries.sort(function (a, b) { return b.score - a.score; });
+        me.hasPopcorn = true;
+        addChat('爆米花機', me.name + ' 拿了一桶香噴噴的爆米花！');
+        sendState();
+      }
+      document.getElementById('popcorn-btn').onclick = takePopcorn;
+      document.getElementById('booth-btn').onclick = openYtModal;
 
-        const medals = ['🥇', '🥈', '🥉'];
-        const html = entries.map(function (item, idx) {
-          const rankStr = medals[idx] || '#' + (idx + 1);
+      // 排行榜與聊天
+      const lbList = document.getElementById('lb-list');
+      let lastLb = '';
+      function updateLeaderboard() {
+        if (!me) return;
+        const list = [{ name: me.name, color: me.color, score: me.score, isMe: true }];
+        peers.forEach(function (p) { list.push({ name: p.name, color: p.color, score: p.score, isMe: false }); });
+        list.sort(function (a, b) { return b.score - a.score; });
+        const html = list.map(function (item, idx) {
           return '<div class="lb-row ' + (item.isMe ? 'me' : '') + '">' +
-            '<div class="lb-left">' +
-              '<span>' + rankStr + '</span>' +
-              '<span class="lb-dot" style="background:' + item.color + ';"></span>' +
-              '<span class="lb-name">' + item.name + '</span>' +
-            '</div>' +
-            '<span class="lb-score">✦ ' + item.score + '</span>' +
+            '<span>#' + (idx + 1) + ' ' + item.name + '</span>' +
+            '<span class="lb-pts">' + item.score + '</span>' +
           '</div>';
         }).join('');
-
-        if (html !== lastLbHtml) {
-          lbListEl.innerHTML = html;
-          lastLbHtml = html;
+        if (html !== lastLb) {
+          lbList.innerHTML = html;
+          lastLb = html;
         }
       }
 
-      document.getElementById('enter-btn').onclick = function () {
-        const rawName = document.getElementById('player-name').value.trim() || '星際小旅人';
-        if (previewChar) {
-          scene.remove(previewChar.group);
-          previewChar = null;
-        }
-        me = createCuteCharacter(rawName, chosenColor, chosenHat, false);
-        me.velY = 0;
-        me.onGround = true;
-        const spawnAng = Math.random() * Math.PI * 2;
-        const sx = Number((Math.cos(spawnAng) * 2.2).toFixed(2));
-        const sz = Number((Math.sin(spawnAng) * 2.2).toFixed(2));
-        me.group.position.set(sx, 0, sz);
-        me.group.rotation.y = Math.atan2(-sx, -sz);
-        scene.add(me.group);
-
-        entered = true;
-        playTone(640, 0.14, 'triangle');
-        document.getElementById('start-screen').style.display = 'none';
-        document.getElementById('hud').style.display = 'block';
-        renderer.domElement.focus();
-
-        ringVideoEl.play().catch(function () {});
-
-        appendChat('空間站系統', '歡迎 ' + rawName + ' 連入公共頻道！四大能量圈與 360° 環形巨幕已就緒。');
-        renderLeaderboard();
-        broadcast({ type: 'hello' });
-        sendMySnapshot();
-      };
-
-      document.getElementById('copy-link-btn').onclick = function () {
-        if (navigator.clipboard) {
-          navigator.clipboard.writeText(window.location.href).catch(function () {});
-        }
-        appendChat('空間站系統', '已複製目前網址！傳給朋友或開新分頁即可即時同場遊玩。');
-      };
-
       const chatLog = document.getElementById('chat-log');
-      function appendChat(who, text) {
-        const line = document.createElement('div');
-        line.className = 'chat-line';
-        line.textContent = who + '：' + text;
-        chatLog.appendChild(line);
+      function addChat(who, text) {
+        const el = document.createElement('div');
+        el.className = 'chat-line';
+        el.textContent = who + '：' + text;
+        chatLog.appendChild(el);
         chatLog.scrollTop = chatLog.scrollHeight;
       }
 
       document.getElementById('chat-form').onsubmit = function (e) {
         e.preventDefault();
-        const input = document.getElementById('chat-input');
-        const text = input.value.trim();
-        if (!text || !me) return;
-        input.value = '';
-        input.blur();
+        const inp = document.getElementById('chat-input');
+        const txt = inp.value.trim();
+        if (!txt || !me) return;
+        inp.value = '';
+        inp.blur();
         renderer.domElement.focus();
-        appendChat(me.name, text);
+        addChat(me.name, txt);
         if (me.bubbleEl) {
-          me.bubbleEl.textContent = text;
+          me.bubbleEl.textContent = txt;
           me.bubbleEl.style.display = 'block';
           me.bubbleTimer = 3.5;
         }
-        broadcast({ type: 'chat', name: me.name, text: text });
+        broadcast({ type: 'chat', name: me.name, text: txt });
       };
 
-      const activeCodes = new Set();
-      let nearConsole = false;
-      let nearTree = false;
+      // 進入電影院
+      document.getElementById('enter-btn').onclick = function () {
+        const nick = document.getElementById('nick-input').value.trim() || '影院觀眾';
+        if (previewChar) {
+          scene.remove(previewChar.group);
+          previewChar = null;
+        }
+        me = createCharacter(nick, chosenColor, chosenHat, false);
+        me.velY = 0;
+        me.onGround = true;
+        me.group.position.set(0, 0, 1.5);
+        me.group.rotation.y = Math.PI; // 面向前方超大螢幕
+        scene.add(me.group);
+
+        entered = true;
+        document.getElementById('start-screen').style.display = 'none';
+        document.getElementById('hud').style.display = 'block';
+        screenOverlay.style.display = 'block';
+        renderer.domElement.focus();
+
+        addChat('影院系統', '歡迎 ' + nick + '！可坐椅子看片、去後方拿爆米花與玩小遊戲，或上二樓主控室放 YT。');
+        updateLeaderboard();
+        broadcast({ type: 'hello' });
+        sendState();
+      };
+
+      document.getElementById('copy-invite-btn').onclick = function () {
+        if (navigator.clipboard) navigator.clipboard.writeText(window.location.href).catch(function () {});
+        addChat('影院系統', '已複製邀請連結，分享給朋友即可一起進電影院！');
+      };
+
+      // 鍵盤與滑鼠控制（確保走路方向與碰撞正常）
+      const keys = new Set();
+      let nearPopcorn = false;
+      let nearBooth = false;
 
       window.addEventListener('keydown', function (e) {
         if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
-        const code = e.code;
-        if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(code)) {
+        const c = e.code;
+        if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(c)) {
           e.preventDefault();
-          activeCodes.add(code);
+          keys.add(c);
         }
-        if (code === 'KeyE') {
-          if (nearConsole) openYtConsole();
-          else if (nearTree) placeOrbOnTree();
+        if (c === 'KeyE' && entered && me) {
+          if (nearBooth) openYtModal();
+          else if (nearPopcorn) takePopcorn();
         }
-        if (code === 'Space' && me && me.onGround) {
-          me.velY = 8.4;
+        if (c === 'Space' && entered && me && me.onGround) {
+          me.velY = 8.0;
           me.onGround = false;
-          playTone(460, 0.1, 'sine');
         }
       }, { passive: false });
 
-      window.addEventListener('keyup', function (e) {
-        activeCodes.delete(e.code);
-      });
-      window.addEventListener('blur', function () {
-        activeCodes.clear();
-        dragging = false;
-      });
-      document.addEventListener('visibilitychange', function () {
-        if (document.hidden) {
-          activeCodes.clear();
-          dragging = false;
-        }
-      });
+      window.addEventListener('keyup', function (e) { keys.delete(e.code); });
+      window.addEventListener('blur', function () { keys.clear(); dragging = false; });
 
       document.getElementById('jump-btn').onclick = function () {
-        if (me && me.onGround) {
-          me.velY = 8.4;
+        if (entered && me && me.onGround) {
+          me.velY = 8.0;
           me.onGround = false;
-          playTone(460, 0.1, 'sine');
         }
       };
 
-      let camYaw = 0;
-      let camPitch = 0.26;
-      let camDist = 6.2;
+      let camYaw = Math.PI; // 預設從觀眾後方看向前方超大螢幕
+      let camPitch = 0.24;
+      let camDist = 6.5;
       let dragging = false;
-      let lastX = 0, lastY = 0;
+      let px = 0, py = 0;
 
       renderer.domElement.addEventListener('pointerdown', function (e) {
         if (document.activeElement && document.activeElement.tagName === 'INPUT') {
@@ -1495,19 +1194,19 @@
         }
         renderer.domElement.focus();
         dragging = true;
-        lastX = e.clientX;
-        lastY = e.clientY;
+        px = e.clientX;
+        py = e.clientY;
       });
       window.addEventListener('pointerup', function () { dragging = false; });
       window.addEventListener('pointermove', function (e) {
         if (!dragging) return;
-        camYaw -= (e.clientX - lastX) * 0.007;
-        camPitch = Math.max(0.08, Math.min(1.05, camPitch + (e.clientY - lastY) * 0.006));
-        lastX = e.clientX;
-        lastY = e.clientY;
+        camYaw -= (e.clientX - px) * 0.0065;
+        camPitch = Math.max(0.06, Math.min(0.95, camPitch + (e.clientY - py) * 0.0055));
+        px = e.clientX;
+        py = e.clientY;
       });
       renderer.domElement.addEventListener('wheel', function (e) {
-        camDist = Math.max(3.5, Math.min(16, camDist + e.deltaY * 0.005));
+        camDist = Math.max(3.5, Math.min(14, camDist + e.deltaY * 0.004));
       }, { passive: true });
 
       window.addEventListener('resize', function () {
@@ -1516,298 +1215,264 @@
         renderer.setSize(window.innerWidth, window.innerHeight);
       });
       window.addEventListener('beforeunload', function () { if (entered) broadcast({ type: 'bye' }); });
-      window.addEventListener('pagehide', function () { if (entered) broadcast({ type: 'bye' }); });
 
-      let lastTime = performance.now();
-      let syncAcc = 0;
-      let waveScoredThisCycle = false;
-      const banner = document.getElementById('game-banner');
-      const onlinePill = document.getElementById('online-pill');
-      const placeOrbBtn = document.getElementById('place-orb-btn');
+      // 同步 2D YouTube 螢幕位置至 3D 幕布框
+      const screenCornerTL = new THREE.Vector3(-10.8, 13.2, MIN_Z + 0.48);
+      const screenCornerBR = new THREE.Vector3(10.8, 1.2, MIN_Z + 0.48);
 
-      function updateTagPos(obj3d, tagEl, yOffset) {
-        if (!tagEl) return;
-        const v = new THREE.Vector3(obj3d.position.x, obj3d.position.y + (yOffset || 2.72), obj3d.position.z);
-        v.project(camera);
-        if (v.z > 1) {
-          tagEl.style.display = 'none';
+      function syncOverlayTo3DScreen() {
+        if (!entered) {
+          screenOverlay.style.display = 'none';
           return;
         }
-        tagEl.style.display = 'block';
-        tagEl.style.left = ((v.x * 0.5 + 0.5) * window.innerWidth) + 'px';
-        tagEl.style.top = ((-v.y * 0.5 + 0.5) * window.innerHeight) + 'px';
+        const tl = screenCornerTL.clone().project(camera);
+        const br = screenCornerBR.clone().project(camera);
+        if (tl.z > 1 || br.z > 1) {
+          screenOverlay.style.display = 'none';
+          return;
+        }
+        const x1 = (tl.x * 0.5 + 0.5) * window.innerWidth;
+        const y1 = (-tl.y * 0.5 + 0.5) * window.innerHeight;
+        const x2 = (br.x * 0.5 + 0.5) * window.innerWidth;
+        const y2 = (-br.y * 0.5 + 0.5) * window.innerHeight;
+        const w = x2 - x1;
+        const h = y2 - y1;
+        if (w < 40 || h < 24) {
+          screenOverlay.style.display = 'none';
+          return;
+        }
+        screenOverlay.style.display = 'block';
+        screenOverlay.style.left = x1 + 'px';
+        screenOverlay.style.top = y1 + 'px';
+        screenOverlay.style.width = w + 'px';
+        screenOverlay.style.height = h + 'px';
+        screenOverlay.style.transform = 'none';
       }
 
-      function addScore(char, pts, sparkleColor) {
-        char.score += pts;
-        spawnSparkle(char.group.position.x, char.group.position.y, char.group.position.z, sparkleColor || char.color);
-        if (char === me) playTone(680, 0.09, 'triangle');
+      function placeLabel(worldVec, el) {
+        if (!el || !entered) {
+          if (el) el.style.display = 'none';
+          return;
+        }
+        const p = worldVec.clone().project(camera);
+        if (p.z > 1) {
+          el.style.display = 'none';
+          return;
+        }
+        el.style.display = 'block';
+        el.style.left = ((p.x * 0.5 + 0.5) * window.innerWidth) + 'px';
+        el.style.top = ((-p.y * 0.5 + 0.5) * window.innerHeight) + 'px';
       }
 
-      function animate(now) {
-        requestAnimationFrame(animate);
-        const dt = Math.min(0.05, (now - lastTime) / 1000);
-        lastTime = now;
+      let lastT = performance.now();
+      let syncTimer = 0;
+      let waveScored = false;
+      const statusBanner = document.getElementById('status-banner');
+      const onlinePill = document.getElementById('online-pill');
+      const popcornBtn = document.getElementById('popcorn-btn');
+      const boothBtn = document.getElementById('booth-btn');
 
-        drawScreenFrame(now);
-        bannerTex.offset.x -= dt * 0.04;
+      function loop(now) {
+        requestAnimationFrame(loop);
+        const dt = Math.min(0.05, (now - lastT) / 1000);
+        lastT = now;
 
-        coreCrystal.rotation.y += dt * 1.4;
-        coreCrystal.position.y = Math.sin(now * 0.0025) * 0.25;
-        coreOrbit1.rotation.z += dt * 1.8;
-        coreOrbit2.rotation.x -= dt * 1.4;
-        stars.rotation.y += dt * 0.012;
-        consoleHolo.rotation.y += dt * 1.2;
-
-        placedTreeOrbs.forEach(function (orb, idx) {
-          orb.mesh.position.y = orb.height + Math.sin(now * 0.003 + idx) * 0.12;
+        // 動畫物件
+        gems.forEach(function (g, i) {
+          g.rotation.y += dt * 2.4;
+          g.position.y = 0.65 + Math.sin(now * 0.004 + i) * 0.14;
         });
 
-        for (let i = sparkles.length - 1; i >= 0; i--) {
-          const s = sparkles[i];
-          s.life -= dt;
-          s.mesh.position.x += s.vx * dt;
-          s.mesh.position.y += s.vy * dt;
-          s.mesh.position.z += s.vz * dt;
-          s.vy -= 9.8 * dt;
-          s.mesh.scale.setScalar(Math.max(0.01, s.life / 0.55));
-          if (s.life <= 0) {
-            scene.remove(s.mesh);
-            sparkles.splice(i, 1);
-          }
-        }
-
-        ZONES.forEach(function (z) {
-          if (!entered) {
-            z.tagEl.style.display = 'none';
-            return;
-          }
-          const yOff = z.id === 'tree' ? 6.6 : 1.45;
-          const v = new THREE.Vector3(z.x, yOff, z.z);
-          v.project(camera);
-          if (v.z > 1) {
-            z.tagEl.style.display = 'none';
-          } else {
-            z.tagEl.style.display = 'block';
-            z.tagEl.style.left = ((v.x * 0.5 + 0.5) * window.innerWidth) + 'px';
-            z.tagEl.style.top = ((-v.y * 0.5 + 0.5) * window.innerHeight) + 'px';
-          }
-        });
-
-        if (!entered) {
-          consoleTag.style.display = 'none';
-        } else {
-          const vc = new THREE.Vector3(consolePos.x, 2.8, consolePos.z);
-          vc.project(camera);
-          if (vc.z > 1) {
-            consoleTag.style.display = 'none';
-          } else {
-            consoleTag.style.display = 'block';
-            consoleTag.style.left = ((vc.x * 0.5 + 0.5) * window.innerWidth) + 'px';
-            consoleTag.style.top = ((-vc.y * 0.5 + 0.5) * window.innerHeight) + 'px';
-          }
-        }
-
-        gems.forEach(function (g, idx) {
-          g.rotation.y += dt * 2.6;
-          g.position.y = 0.6 + Math.sin(now * 0.004 + idx) * 0.16;
-        });
-
-        const waveProgress = (now * 0.00045) % 1;
-        if (waveProgress < 0.08) waveScoredThisCycle = false;
-        const currentWaveRadius = 0.5 + waveProgress * 4.5;
-        const waveScale = currentWaveRadius / 4.9;
-        waveRing.scale.set(waveScale, waveScale, 1);
+        const waveProg = (now * 0.00045) % 1;
+        if (waveProg < 0.08) waveScored = false;
+        const waveR = 0.5 + waveProg * (GAMES[1].r - 0.5);
+        const waveScale = waveR / (GAMES[1].r - 0.2);
+        pulseWave.scale.set(waveScale, waveScale, 1);
 
         if (entered && me) {
-          if (!document.hasFocus()) activeCodes.clear();
+          if (!document.hasFocus()) keys.clear();
 
-          let moveF = 0, moveR = 0;
-          if (activeCodes.has('KeyW') || activeCodes.has('ArrowUp')) moveF += 1;
-          if (activeCodes.has('KeyS') || activeCodes.has('ArrowDown')) moveF -= 1;
-          if (activeCodes.has('KeyD') || activeCodes.has('ArrowRight')) moveR += 1;
-          if (activeCodes.has('KeyA') || activeCodes.has('ArrowLeft')) moveR -= 1;
+          // 水平移動計算（W/上 為畫面/相機前方，D/右 為畫面/相機右側）
+          let fwd = 0;
+          let right = 0;
+          if (keys.has('KeyW') || keys.has('ArrowUp')) fwd += 1;
+          if (keys.has('KeyS') || keys.has('ArrowDown')) fwd -= 1;
+          if (keys.has('KeyD') || keys.has('ArrowRight')) right += 1;
+          if (keys.has('KeyA') || keys.has('ArrowLeft')) right -= 1;
 
-          me.isMoving = (moveF !== 0 || moveR !== 0);
+          me.isMoving = (fwd !== 0 || right !== 0);
           if (me.isMoving) {
-            const forward = new THREE.Vector3(-Math.sin(camYaw), 0, -Math.cos(camYaw));
-            const right = new THREE.Vector3(Math.cos(camYaw), 0, -Math.sin(camYaw));
-            const dir = new THREE.Vector3()
-              .addScaledVector(forward, moveF)
-              .addScaledVector(right, moveR)
-              .normalize();
-            me.group.position.x += dir.x * 7.0 * dt;
-            me.group.position.z += dir.z * 7.0 * dt;
-            me.group.rotation.y = Math.atan2(dir.x, dir.z);
+            const camFwdX = -Math.sin(camYaw);
+            const camFwdZ = -Math.cos(camYaw);
+            const camRightX = Math.cos(camYaw);
+            const camRightZ = -Math.sin(camYaw);
+
+            let vx = camFwdX * fwd + camRightX * right;
+            let vz = camFwdZ * fwd + camRightZ * right;
+            const len = Math.hypot(vx, vz) || 1;
+            vx /= len;
+            vz /= len;
+
+            const speed = 6.8;
+            let nextX = me.group.position.x + vx * speed * dt;
+            let nextZ = me.group.position.z + vz * speed * dt;
+
+            // 影院邊界限制
+            nextX = Math.max(-HALF_W + 0.6, Math.min(HALF_W - 0.6, nextX));
+            nextZ = Math.max(MIN_Z + 1.2, Math.min(MAX_Z - 0.6, nextZ));
+
+            // 椅子碰撞推開
+            for (let i = 0; i < chairColliders.length; i++) {
+              const c = chairColliders[i];
+              const dx = nextX - c.x;
+              const dz = nextZ - c.z;
+              const d = Math.hypot(dx, dz);
+              const minD = 0.85;
+              if (d < minD && d > 0.0001) {
+                nextX = c.x + (dx / d) * minD;
+                nextZ = c.z + (dz / d) * minD;
+              }
+            }
+
+            me.group.position.x = nextX;
+            me.group.position.z = nextZ;
+            me.group.rotation.y = Math.atan2(vx, vz);
           }
 
-          const distToTreeTrunk = Math.hypot(me.group.position.x - treeZone.x, me.group.position.z - treeZone.z);
-          if (distToTreeTrunk < 1.1 && distToTreeTrunk > 0.001) {
-            const push = 1.1 / distToTreeTrunk;
-            me.group.position.x = treeZone.x + (me.group.position.x - treeZone.x) * push;
-            me.group.position.z = treeZone.z + (me.group.position.z - treeZone.z) * push;
-          }
-
-          const rDist = Math.hypot(me.group.position.x, me.group.position.z);
-          if (rDist > 31) {
-            me.group.position.x *= 31 / rDist;
-            me.group.position.z *= 31 / rDist;
-          }
-
-          me.velY -= 22 * dt;
+          // 地面與二樓階梯高度
+          const groundY = getFloorHeightAt(me.group.position.x, me.group.position.z);
+          me.velY -= 21 * dt;
           me.group.position.y += me.velY * dt;
-          if (me.group.position.y <= 0) {
-            me.group.position.y = 0;
+          if (me.group.position.y <= groundY) {
+            me.group.position.y = groundY;
             me.velY = 0;
             me.onGround = true;
           }
 
-          animateCharacterLimbs(me, dt, now);
+          animateWalk(me, dt, now);
 
-          nearConsole = Math.hypot(me.group.position.x - consolePos.x, me.group.position.z - consolePos.z) <= consolePos.r;
-          nearTree = distToTreeTrunk <= treeZone.r;
-          placeOrbBtn.style.display = nearTree ? 'inline-block' : 'none';
+          // 互動偵測：爆米花機 & 二樓主控室
+          nearPopcorn = Math.hypot(me.group.position.x - POPCORN_POS.x, me.group.position.z - POPCORN_POS.z) <= POPCORN_POS.r;
+          nearBooth = Math.hypot(me.group.position.x - BOOTH_POS.x, me.group.position.z - BOOTH_POS.z) <= BOOTH_POS.r &&
+                      Math.abs(me.group.position.y - DECK2_Y) < 1.2;
 
-          let activeZone = null;
-          for (let i = 0; i < ZONES.length; i++) {
-            const z = ZONES[i];
-            if (Math.hypot(me.group.position.x - z.x, me.group.position.z - z.z) <= z.r) {
-              activeZone = z;
+          popcornBtn.style.display = nearPopcorn ? 'inline-block' : 'none';
+          boothBtn.style.display = nearBooth ? 'inline-block' : 'none';
+
+          // 後方多人小遊戲判定
+          let activeGame = null;
+          for (let i = 0; i < GAMES.length; i++) {
+            const g = GAMES[i];
+            if (Math.hypot(me.group.position.x - g.x, me.group.position.z - g.z) <= g.r && me.group.position.y < 1.0) {
+              activeGame = g;
               break;
             }
           }
 
-          if (activeZone) {
-            banner.style.display = 'block';
-            if (activeZone.id === 'crystal') {
-              gems.forEach(function (g, gIdx) {
-                if (Math.hypot(me.group.position.x - g.position.x, me.group.position.z - g.position.z) < 1.05) {
-                  addScore(me, 2, '#38bdf8');
-                  const nx = Number((ZONES[0].x + (Math.random() - 0.5) * 6.5).toFixed(2));
-                  const nz = Number((ZONES[0].z + (Math.random() - 0.5) * 6.5).toFixed(2));
-                  g.position.set(nx, 0.65, nz);
-                  broadcast({ type: 'gem', idx: gIdx, x: nx, z: nz });
+          if (activeGame) {
+            statusBanner.style.display = 'block';
+            if (activeGame.id === 'gem') {
+              gems.forEach(function (gem, gi) {
+                if (Math.hypot(me.group.position.x - gem.position.x, me.group.position.z - gem.position.z) < 0.95) {
+                  me.score += 2;
+                  const nx = Number((GAMES[0].x + (Math.random() - 0.5) * 4.5).toFixed(2));
+                  const nz = Number((GAMES[0].z + (Math.random() - 0.5) * 4.5).toFixed(2));
+                  gem.position.set(nx, 0.65, nz);
+                  broadcast({ type: 'gem', idx: gi, x: nx, z: nz });
                 }
               });
-              banner.textContent = '💎 能量晶核爭奪中 · 每次 +2 分 · 目前積分：' + me.score;
-            } else if (activeZone.id === 'jump') {
-              banner.textContent = '⚡ 脈衝光波跳躍 · 光波經過腳下時跳過 +2 分 · 目前積分：' + me.score;
-              const distFromWaveCenter = Math.hypot(me.group.position.x - ZONES[1].x, me.group.position.z - ZONES[1].z);
-              if (!me.onGround && me.group.position.y > 0.35 && !waveScoredThisCycle && Math.abs(distFromWaveCenter - currentWaveRadius) < 0.75) {
-                addScore(me, 2, '#f472b6');
-                waveScoredThisCycle = true;
+              statusBanner.textContent = '💎 搶晶核 · 碰到晶核 +2 分 · 目前積分：' + me.score;
+            } else if (activeGame.id === 'jump') {
+              statusBanner.textContent = '⚡ 跳光波 · 光波經過時跳起 +2 分 · 目前積分：' + me.score;
+              const dCenter = Math.hypot(me.group.position.x - GAMES[1].x, me.group.position.z - GAMES[1].z);
+              if (!me.onGround && me.group.position.y > 0.35 && !waveScored && Math.abs(dCenter - waveR) < 0.7) {
+                me.score += 2;
+                waveScored = true;
               }
-            } else if (activeZone.id === 'turf') {
-              tiles.forEach(function (t, tIdx) {
-                if (Math.hypot(me.group.position.x - t.position.x, me.group.position.z - t.position.z) < 1.45) {
-                  if (tileColors[tIdx].toLowerCase() !== me.color.toLowerCase()) {
-                    applyTileColor(tIdx, me.color);
-                    addScore(me, 1, me.color);
-                    broadcast({ type: 'tile', idx: tIdx, color: me.color });
+            } else if (activeGame.id === 'tile') {
+              colorTiles.forEach(function (t, ti) {
+                if (Math.hypot(me.group.position.x - t.position.x, me.group.position.z - t.position.z) < 1.25) {
+                  if (colorTileHexes[ti] !== me.color) {
+                    paintTile(ti, me.color);
+                    me.score += 1;
+                    broadcast({ type: 'tile', idx: ti, color: me.color });
                   }
                 }
               });
-              banner.textContent = '💠 全息矩陣塗色 · 點亮光能板 +1 分 · 目前積分：' + me.score;
-            } else if (activeZone.id === 'tree') {
-              banner.textContent = '🌳 星光許願樹 · 樹上共 ' + placedTreeOrbs.length + ' 顆光球 · 按 E 或點「放上能量球」+1 分';
+              statusBanner.textContent = '🎨 踩色塊 · 踩亮色塊 +1 分 · 目前積分：' + me.score;
             }
-          } else if (nearConsole) {
-            banner.style.display = 'block';
-            banner.textContent = '🎬 環形螢幕點播控制台 · 按 E 或點右下角按鈕切換全場同步頻道';
+          } else if (nearPopcorn) {
+            statusBanner.style.display = 'block';
+            statusBanner.textContent = '🍿 靠近爆米花機 · 按 E 或點右下角「拿取爆米花」';
+          } else if (nearBooth) {
+            statusBanner.style.display = 'block';
+            statusBanner.textContent = '🎛️ 二樓主控室 · 按 E 或點右下角「開啟 YT 主控」投放大螢幕';
           } else {
-            banner.style.display = 'none';
+            statusBanner.style.display = 'none';
           }
 
           if (me.bubbleTimer > 0) {
             me.bubbleTimer -= dt;
             if (me.bubbleTimer <= 0 && me.bubbleEl) me.bubbleEl.style.display = 'none';
           }
-          if (me.nameEl) me.nameEl.textContent = me.name + (me.score > 0 ? ' ✦' + me.score : '');
-          updateTagPos(me.group, me.tagEl);
+          if (me.nameEl) me.nameEl.textContent = me.name + (me.score > 0 ? ' · ' + me.score + '分' : '');
+          placeLabel(new THREE.Vector3(me.group.position.x, me.group.position.y + 2.45, me.group.position.z), me.tagEl);
 
-          if (aiEnabled && aiChar) {
-            aiTimer += dt;
-            if (aiTimer > 4.5) {
-              aiTimer = 0;
-              aiTargetZoneIdx = (aiTargetZoneIdx + 1) % ZONES.length;
-              addScore(aiChar, 1, aiChar.color);
-            }
-            const tz = ZONES[aiTargetZoneIdx];
-            const tx = tz.x + Math.sin(now * 0.0016) * 2.3;
-            const tzPos = tz.z + Math.cos(now * 0.0016) * 2.3;
-            const dx = tx - aiChar.group.position.x;
-            const dz = tzPos - aiChar.group.position.z;
-            const dist = Math.hypot(dx, dz);
-            aiChar.isMoving = dist > 0.2;
-            if (aiChar.isMoving) {
-              aiChar.group.position.x += (dx / dist) * 3.8 * dt;
-              aiChar.group.position.z += (dz / dist) * 3.8 * dt;
-              aiChar.group.rotation.y = Math.atan2(dx, dz);
-            }
-            animateCharacterLimbs(aiChar, dt, now);
-            if (aiChar.nameEl) aiChar.nameEl.textContent = aiChar.name + (aiChar.score > 0 ? ' ✦' + aiChar.score : '');
-            updateTagPos(aiChar.group, aiChar.tagEl);
-          }
-
-          remotePlayers.forEach(function (p, id) {
-            if (now - p.lastSeen > 9000) {
-              removeRemotePlayer(id, ' 斷線離開了空間站。');
+          // 遠端玩家更新
+          peers.forEach(function (p, id) {
+            if (now - p.lastSeen > 10000) {
+              removePeer(id, ' 離開了電影院。');
               return;
             }
             if (p.targetPos) {
               p.group.position.lerp(p.targetPos, Math.min(1, dt * 14));
               p.group.rotation.y = p.targetRot;
             }
-            animateCharacterLimbs(p, dt, now);
+            animateWalk(p, dt, now);
             if (p.bubbleTimer > 0) {
               p.bubbleTimer -= dt;
               if (p.bubbleTimer <= 0 && p.bubbleEl) p.bubbleEl.style.display = 'none';
             }
-            updateTagPos(p.group, p.tagEl);
+            placeLabel(new THREE.Vector3(p.group.position.x, p.group.position.y + 2.45, p.group.position.z), p.tagEl);
           });
 
-          const totalOnline = 1 + remotePlayers.size + (aiEnabled && aiChar ? 1 : 0);
-          onlinePill.innerHTML = '<span class="pulse-dot"></span>' + (cloudConnected ? '全球雲端線上：' : '公共頻道線上：') + totalOnline;
-          renderLeaderboard();
+          onlinePill.innerHTML = '<span class="dot-live"></span> 影院人數：' + (1 + peers.size);
+          updateLeaderboard();
 
-          syncAcc += dt;
-          if (syncAcc >= 0.08) {
-            syncAcc = 0;
-            broadcast({
-              type: 'state',
-              name: me.name,
-              color: me.color,
-              hat: chosenHat,
-              x: Number(me.group.position.x.toFixed(2)),
-              y: Number(me.group.position.y.toFixed(2)),
-              z: Number(me.group.position.z.toFixed(2)),
-              rot: Number(me.group.rotation.y.toFixed(2)),
-              score: me.score,
-              moving: me.isMoving
-            });
+          syncTimer += dt;
+          if (syncTimer >= 0.08) {
+            syncTimer = 0;
+            sendState();
           }
 
-          const target = new THREE.Vector3(me.group.position.x, me.group.position.y + 1.5, me.group.position.z);
-          const desiredCam = new THREE.Vector3(
-            target.x + Math.sin(camYaw) * Math.cos(camPitch) * camDist,
-            target.y + Math.sin(camPitch) * camDist,
-            target.z + Math.cos(camYaw) * Math.cos(camPitch) * camDist
-          );
-          camera.position.lerp(desiredCam, Math.min(1, dt * 12));
-          camera.lookAt(target);
+          // 相機跟隨
+          const lookAtTarget = new THREE.Vector3(me.group.position.x, me.group.position.y + 1.45, me.group.position.z);
+          const camX = lookAtTarget.x + Math.sin(camYaw) * Math.cos(camPitch) * camDist;
+          const camY = Math.max(0.8, lookAtTarget.y + Math.sin(camPitch) * camDist);
+          const camZ = lookAtTarget.z + Math.cos(camYaw) * Math.cos(camPitch) * camDist;
+          camera.position.lerp(new THREE.Vector3(camX, camY, camZ), Math.min(1, dt * 12));
+          camera.lookAt(lookAtTarget);
+
+          // 場景指標標籤
+          placeLabel(new THREE.Vector3(POPCORN_POS.x, 3.0, POPCORN_POS.z), popcornTag);
+          placeLabel(new THREE.Vector3(BOOTH_POS.x, DECK2_Y + 2.2, BOOTH_POS.z), boothTag);
+          GAMES.forEach(function (g) {
+            placeLabel(new THREE.Vector3(g.x, 1.35, g.z), g.tagEl);
+          });
         } else {
           if (previewChar) {
-            previewChar.group.rotation.y = Math.sin(now * 0.0012) * 0.65;
-            animateCharacterLimbs(previewChar, dt, now);
+            previewChar.group.rotation.y = Math.PI + Math.sin(now * 0.001) * 0.4;
+            animateWalk(previewChar, dt, now);
           }
-          camera.position.set(0.3, 2.3, 5.2);
-          camera.lookAt(0.4, 1.35, 0);
+          camera.position.set(0, 2.4, -11.5);
+          camera.lookAt(0, 3.6, -22);
         }
 
         renderer.render(scene, camera);
+        syncOverlayTo3DScreen();
       }
 
-      requestAnimationFrame(animate);
+      requestAnimationFrame(loop);
     })();
   </script>
 </body>
