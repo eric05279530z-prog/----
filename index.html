@@ -1,0 +1,1720 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AETHER ORBIT 3D — 星際全息社交空間站</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      background: #02050e; color: #f8fafc;
+    }
+    #canvas-wrap { position: fixed; inset: 0; z-index: 1; }
+    #css3d-wrap { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; outline: none; }
+
+    #labels-layer { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
+    .floating-tag {
+      position: absolute; transform: translate(-50%, -100%);
+      text-align: center; white-space: nowrap; pointer-events: none;
+    }
+    .name-tag {
+      font-size: 13px; font-weight: 800; color: #f0f9ff; letter-spacing: 0.05em;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.98), 0 0 14px rgba(56, 189, 248, 0.95);
+    }
+    .zone-tag-title {
+      font-size: 15px; font-weight: 900; color: #ffffff; letter-spacing: 0.07em;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.98), 0 0 20px rgba(56, 189, 248, 0.95);
+    }
+    .zone-tag-sub {
+      font-size: 11px; font-weight: 700; color: #7dd3fc; margin-top: 2px;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.98);
+    }
+    .bubble-tag {
+      margin-bottom: 6px; font-size: 12px; font-weight: 700; color: #e0f2fe;
+      background: rgba(10, 18, 36, 0.88); border: 1px solid rgba(56, 189, 248, 0.65);
+      padding: 4px 12px; border-radius: 999px;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
+    }
+
+    /* 16:9 環形寬螢幕（pointer-events: none 防止吃掉滑鼠與鍵盤焦點） */
+    .ring-screen-panel {
+      width: 960px;
+      height: 540px;
+      background: #020617;
+      border: 6px solid #38bdf8;
+      border-radius: 20px;
+      box-shadow: 0 0 50px rgba(56, 189, 248, 0.85), inset 0 0 24px rgba(56, 189, 248, 0.4);
+      overflow: hidden;
+      position: relative;
+      pointer-events: none;
+    }
+    .ring-screen-panel video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      background: #000;
+    }
+
+    #start-screen {
+      position: fixed; inset: 0; z-index: 30;
+      display: flex; align-items: center; justify-content: flex-start;
+      padding: 28px 6vw;
+      background: linear-gradient(90deg, rgba(2, 6, 18, 0.85) 0%, rgba(2, 6, 18, 0.36) 55%, rgba(2, 6, 18, 0.12) 100%);
+      pointer-events: auto;
+    }
+    @media (max-width: 760px) {
+      #start-screen {
+        justify-content: center; align-items: flex-end; padding: 18px;
+        background: linear-gradient(0deg, rgba(2, 6, 18, 0.9) 0%, rgba(2, 6, 18, 0.25) 65%, transparent 100%);
+      }
+    }
+    .holo-card {
+      position: relative; width: 100%; max-width: 410px;
+      background: linear-gradient(160deg, rgba(12, 20, 40, 0.84), rgba(6, 11, 24, 0.92));
+      backdrop-filter: blur(18px);
+      border-radius: 26px; padding: 28px 26px;
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78), inset 0 0 24px rgba(56, 189, 248, 0.14);
+    }
+    .holo-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 10px; font-weight: 900; letter-spacing: 0.16em;
+      color: #38bdf8; background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.42); padding: 4px 12px; border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .holo-card h1 {
+      font-size: 25px; font-weight: 900; letter-spacing: 0.04em;
+      background: linear-gradient(90deg, #ffffff, #7dd3fc, #c084fc);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+    .holo-card p { font-size: 12.5px; color: #94a3b8; line-height: 1.55; margin-bottom: 18px; }
+    .field-label {
+      display: block; font-size: 11.5px; font-weight: 800; letter-spacing: 0.1em;
+      color: #7dd3fc; margin-bottom: 8px;
+    }
+    .name-input {
+      width: 100%; padding: 12px 16px; border-radius: 14px;
+      border: 1px solid rgba(56, 189, 248, 0.48);
+      background: rgba(2, 6, 23, 0.82); color: #ffffff;
+      font-size: 15px; font-weight: 700; outline: none; margin-bottom: 16px;
+      user-select: text; -webkit-user-select: text;
+    }
+    .picker-row { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+    .color-dot {
+      width: 34px; height: 34px; border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.55); cursor: pointer; transition: transform 0.15s;
+    }
+    .color-dot.active { transform: scale(1.18); border-color: #ffffff; box-shadow: 0 0 18px currentColor; }
+    .hat-btn {
+      flex: 1; min-width: 76px; padding: 9px 10px; border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.32); background: rgba(15, 23, 42, 0.78);
+      color: #cbd5e1; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .hat-btn.active { border-color: #38bdf8; background: rgba(56, 189, 248, 0.26); color: #ffffff; }
+    .enter-btn {
+      width: 100%; padding: 14px; border: none; border-radius: 16px;
+      background: linear-gradient(90deg, #0284c7, #6366f1, #a855f7);
+      color: #ffffff; font-size: 15px; font-weight: 900; letter-spacing: 0.08em;
+      cursor: pointer; box-shadow: 0 10px 30px rgba(56, 189, 248, 0.48);
+    }
+
+    #hud { position: fixed; inset: 0; z-index: 10; pointer-events: none; display: none; }
+    .top-bar {
+      position: absolute; top: 14px; left: 14px; right: 14px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    }
+    .hud-pill {
+      pointer-events: auto;
+      background: rgba(8, 15, 32, 0.78); backdrop-filter: blur(14px);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      padding: 8px 15px; border-radius: 999px;
+      font-size: 12px; font-weight: 800; color: #e0f2fe;
+      display: inline-flex; align-items: center; gap: 7px;
+    }
+    .hud-btn { cursor: pointer; transition: all 0.15s; }
+    .hud-btn:hover { border-color: #7dd3fc; background: rgba(15, 28, 54, 0.92); }
+    .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 10px #34d399; }
+    .pulse-dot.warn { background: #fbbf24; box-shadow: 0 0 10px #fbbf24; }
+
+    .leaderboard-panel {
+      pointer-events: auto; width: 225px;
+      background: linear-gradient(160deg, rgba(10, 18, 38, 0.84), rgba(15, 23, 42, 0.76));
+      backdrop-filter: blur(16px); border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 18px; padding: 12px 14px;
+    }
+    .lb-header {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px; font-weight: 900; letter-spacing: 0.12em; color: #7dd3fc;
+      padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+    }
+    .lb-list { display: flex; flex-direction: column; gap: 6px; max-height: 180px; overflow-y: auto; }
+    .lb-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 9px; border-radius: 10px; background: rgba(30, 41, 59, 0.48);
+      font-size: 12px; font-weight: 800; color: #e2e8f0;
+    }
+    .lb-row.me {
+      background: linear-gradient(90deg, rgba(14, 165, 233, 0.32), rgba(168, 85, 247, 0.26));
+      border: 1px solid rgba(125, 211, 252, 0.55); color: #ffffff;
+    }
+    .lb-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .lb-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .lb-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lb-score { color: #fde047; font-variant-numeric: tabular-nums; }
+
+    #game-banner {
+      position: absolute; top: 64px; left: 50%; transform: translateX(-50%);
+      background: linear-gradient(90deg, rgba(14, 165, 233, 0.3), rgba(168, 85, 247, 0.3));
+      border: 1px solid rgba(125, 211, 252, 0.65); backdrop-filter: blur(12px);
+      color: #ffffff; padding: 8px 20px; border-radius: 999px;
+      font-size: 13px; font-weight: 800; letter-spacing: 0.04em;
+      display: none; white-space: nowrap;
+    }
+
+    #yt-modal {
+      position: fixed; inset: 0; z-index: 25;
+      display: none; align-items: center; justify-content: center;
+      background: rgba(2, 6, 23, 0.72); backdrop-filter: blur(8px);
+      pointer-events: auto; padding: 16px;
+    }
+    .yt-console-card {
+      width: 100%; max-width: 460px;
+      background: linear-gradient(160deg, rgba(12, 22, 44, 0.96), rgba(6, 12, 28, 0.98));
+      border: 1px solid rgba(56, 189, 248, 0.65);
+      border-radius: 22px; padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 30px rgba(56, 189, 248, 0.25);
+    }
+    .yt-console-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 12px;
+    }
+    .yt-console-header h2 { font-size: 17px; font-weight: 900; color: #e0f2fe; }
+    .close-modal-btn {
+      background: rgba(30, 41, 59, 0.8); border: 1px solid rgba(148, 163, 184, 0.4);
+      color: #cbd5e1; width: 30px; height: 30px; border-radius: 50%;
+      cursor: pointer; font-weight: 900;
+    }
+    .yt-input-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .yt-url-input {
+      flex: 1; padding: 10px 14px; border-radius: 12px;
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      background: rgba(2, 6, 23, 0.85); color: #ffffff;
+      font-size: 13px; font-weight: 700; outline: none;
+      user-select: text; -webkit-user-select: text;
+    }
+    .yt-play-btn {
+      padding: 10px 16px; border-radius: 12px; border: none;
+      background: linear-gradient(90deg, #0284c7, #a855f7);
+      color: #ffffff; font-size: 13px; font-weight: 900; cursor: pointer;
+    }
+    .preset-list { display: flex; flex-direction: column; gap: 8px; }
+    .preset-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px; border-radius: 12px;
+      background: rgba(30, 41, 59, 0.65); border: 1px solid rgba(56, 189, 248, 0.25);
+      color: #e2e8f0; font-size: 12.5px; font-weight: 800; cursor: pointer;
+    }
+    .preset-item:hover { border-color: #38bdf8; background: rgba(14, 165, 233, 0.25); color: #ffffff; }
+
+    .chat-box {
+      position: absolute; bottom: 14px; left: 14px; width: 310px; max-width: calc(100vw - 28px);
+      pointer-events: auto; display: flex; flex-direction: column; gap: 6px;
+    }
+    .chat-log {
+      max-height: 115px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px;
+      font-size: 12px; font-weight: 700;
+    }
+    .chat-line {
+      background: rgba(8, 15, 32, 0.78); border: 1px solid rgba(56, 189, 248, 0.28);
+      backdrop-filter: blur(8px); padding: 5px 11px; border-radius: 10px; color: #e2e8f0; width: fit-content;
+    }
+    .chat-form { display: flex; gap: 6px; }
+    .chat-input {
+      flex: 1; padding: 8px 14px; border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.42); background: rgba(8, 15, 32, 0.84);
+      color: #ffffff; font-size: 12px; font-weight: 700; outline: none;
+      user-select: text; -webkit-user-select: text;
+    }
+    .send-btn {
+      padding: 8px 15px; border-radius: 999px; border: none;
+      background: linear-gradient(90deg, #0284c7, #6366f1); color: #ffffff;
+      font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+
+    .action-bar {
+      position: absolute; bottom: 14px; right: 14px; pointer-events: auto;
+      display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end;
+    }
+    .orb-btn {
+      padding: 10px 16px; border-radius: 999px;
+      border: 1px solid rgba(110, 231, 183, 0.75);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.92), rgba(2, 132, 199, 0.92));
+      color: #ffffff; font-size: 12.5px; font-weight: 900; cursor: pointer;
+      display: none;
+    }
+    .console-btn {
+      padding: 10px 16px; border-radius: 999px;
+      border: 1px solid rgba(244, 114, 182, 0.75);
+      background: linear-gradient(135deg, rgba(219, 39, 119, 0.9), rgba(99, 102, 241, 0.9));
+      color: #ffffff; font-size: 12.5px; font-weight: 900; cursor: pointer;
+    }
+    .jump-btn {
+      padding: 10px 16px; border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.7);
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.9), rgba(99, 102, 241, 0.9));
+      color: #ffffff; font-size: 12.5px; font-weight: 900; cursor: pointer;
+    }
+    .hint-text {
+      background: rgba(8, 15, 32, 0.76); border: 1px solid rgba(148, 163, 184, 0.28);
+      padding: 8px 13px; border-radius: 999px; font-size: 11px; font-weight: 700; color: #94a3b8;
+    }
+    @media (max-width: 720px) {
+      .hint-text { display: none; }
+      .leaderboard-panel { width: 180px; padding: 9px 11px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-wrap"></div>
+  <div id="css3d-wrap"></div>
+  <div id="labels-layer"></div>
+
+  <div id="start-screen">
+    <div class="holo-card">
+      <div class="holo-badge" id="net-badge"><span class="pulse-dot warn"></span> 正在連接全球公共空間站...</div>
+      <h1>星際泡泡空間站 3D</h1>
+      <p>支援中文輸入法防卡鍵移動、全分頁即時同步、四大能量光圈，以及 360° 環形 16:9 同步巨幕！</p>
+
+      <label class="field-label" for="player-name">星際代號 / 名字</label>
+      <input id="player-name" class="name-input" type="text" maxlength="12" value="星際小旅人" />
+
+      <label class="field-label">全息能量配色</label>
+      <div class="picker-row" id="color-picker"></div>
+
+      <label class="field-label">Q 版頭飾模組</label>
+      <div class="picker-row" id="hat-picker"></div>
+
+      <button class="enter-btn" id="enter-btn">啟動連線 · 進入線上空間站</button>
+    </div>
+  </div>
+
+  <div id="yt-modal">
+    <div class="yt-console-card">
+      <div class="yt-console-header">
+        <h2>🎬 環形巨幕 · 全場同步點播控制台</h2>
+        <button class="close-modal-btn" id="close-yt-modal">✕</button>
+      </div>
+      <div class="yt-input-row">
+        <input id="yt-url-input" class="yt-url-input" type="text" placeholder="貼上公開 MP4 影片網址或頻道名稱..." />
+        <button id="yt-play-btn" class="yt-play-btn">全場投影</button>
+      </div>
+      <div class="field-label">快速點播全息串流頻道（免伺服器、全裝置全場同步播放）</div>
+      <div class="preset-list">
+        <div class="preset-item" data-url="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4" data-title="科幻電影：Tears of Steel 鋼鐵之淚">
+          <span>🤖 科幻電影：Tears of Steel 鋼鐵之淚</span><span>投影 ▶</span>
+        </div>
+        <div class="preset-item" data-url="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" data-title="3D 動畫劇場：Big Buck Bunny">
+          <span>🐰 3D 動畫劇場：Big Buck Bunny</span><span>投影 ▶</span>
+        </div>
+        <div class="preset-item" data-url="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4" data-title="奇幻冒險短片：Sintel 尋龍記">
+          <span>🐉 奇幻冒險短片：Sintel 尋龍記</span><span>投影 ▶</span>
+        </div>
+        <div class="preset-item" data-url="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4" data-title="超現實機械世界：Elephants Dream">
+          <span>⚙️ 超現實機械世界：Elephants Dream</span><span>投影 ▶</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="hud">
+    <div class="top-bar">
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <div class="hud-pill" id="online-pill"><span class="pulse-dot"></span>公共頻道線上：1</div>
+        <button class="hud-pill hud-btn" id="sound-toggle-btn">🔇 巨幕聲音：關</button>
+        <button class="hud-pill hud-btn" id="ai-toggle-btn">🛸 AI 星際夥伴：關</button>
+        <button class="hud-pill hud-btn" id="copy-link-btn">🔗 複製邀請連結</button>
+      </div>
+
+      <div class="leaderboard-panel">
+        <div class="lb-header">
+          <span>🏆 星際積分排行</span>
+          <span>LIVE</span>
+        </div>
+        <div class="lb-list" id="lb-list"></div>
+      </div>
+    </div>
+
+    <div id="game-banner"></div>
+
+    <div class="chat-box">
+      <div class="chat-log" id="chat-log"></div>
+      <form class="chat-form" id="chat-form">
+        <input class="chat-input" id="chat-input" type="text" maxlength="40" placeholder="發送全息訊息..." />
+        <button class="send-btn" type="submit">發送</button>
+      </form>
+    </div>
+
+    <div class="action-bar">
+      <span class="hint-text">WASD / 方向鍵移動 · E 放球 / 開控制台 · 空白鍵跳躍 · 拖曳轉視角</span>
+      <button class="orb-btn" id="place-orb-btn">🔮 放上能量球</button>
+      <button class="console-btn" id="open-console-btn">🎬 環形螢幕控制台</button>
+      <button class="jump-btn" id="jump-btn">反重力跳躍</button>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/renderers/CSS3DRenderer.js"></script>
+  <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+  <script>
+    (function () {
+      const COLORS = ['#38bdf8', '#f472b6', '#a78bfa', '#34d399', '#fbbf24', '#fb7185'];
+      const HATS = [
+        { id: 'halo', label: '💫 能量光環' },
+        { id: 'bunny', label: '🐰 星際兔耳' },
+        { id: 'bear', label: '🐻 機械熊耳' },
+        { id: 'crown', label: '👑 光能皇冠' }
+      ];
+
+      let chosenColor = COLORS[0];
+      let chosenHat = 'halo';
+      let entered = false;
+
+      let audioCtx = null;
+      function playTone(freq, dur, type) {
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq || 520, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime((freq || 520) * 1.35, audioCtx.currentTime + (dur || 0.09));
+          gain.gain.setValueAtTime(0.055, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (dur || 0.09));
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + (dur || 0.09));
+        } catch (e) {}
+      }
+
+      const wrap = document.getElementById('canvas-wrap');
+      const css3dWrap = document.getElementById('css3d-wrap');
+      const labelsLayer = document.getElementById('labels-layer');
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color('#02050e');
+      scene.fog = new THREE.FogExp2('#02050e', 0.009);
+
+      const cssScene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 300);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.domElement.tabIndex = 0;
+      wrap.appendChild(renderer.domElement);
+
+      const cssRenderer = new THREE.CSS3DRenderer();
+      cssRenderer.setSize(window.innerWidth, window.innerHeight);
+      css3dWrap.appendChild(cssRenderer.domElement);
+
+      scene.add(new THREE.HemisphereLight('#93c5fd', '#1e1b4b', 1.3));
+      const keyLight = new THREE.DirectionalLight('#f0f9ff', 1.45);
+      keyLight.position.set(16, 30, 16);
+      scene.add(keyLight);
+
+      const rimPurple = new THREE.PointLight('#a855f7', 2.4, 55);
+      rimPurple.position.set(-16, 10, -16);
+      scene.add(rimPurple);
+
+      const rimCyan = new THREE.PointLight('#38bdf8', 2.2, 55);
+      rimCyan.position.set(16, 8, 16);
+      scene.add(rimCyan);
+
+      // 空間站金屬甲板
+      const deck = new THREE.Mesh(
+        new THREE.CylinderGeometry(33, 35.5, 1.8, 72),
+        new THREE.MeshStandardMaterial({ color: '#091122', metalness: 0.68, roughness: 0.25 })
+      );
+      deck.position.y = -0.9;
+      scene.add(deck);
+
+      const innerStage = new THREE.Mesh(
+        new THREE.CylinderGeometry(4.4, 4.8, 0.2, 48),
+        new THREE.MeshStandardMaterial({ color: '#172554', metalness: 0.72, roughness: 0.22 })
+      );
+      innerStage.position.y = 0.1;
+      scene.add(innerStage);
+
+      const stageGlow = new THREE.Mesh(
+        new THREE.RingGeometry(4.75, 4.95, 48),
+        new THREE.MeshBasicMaterial({ color: '#38bdf8', side: THREE.DoubleSide })
+      );
+      stageGlow.rotation.x = -Math.PI / 2;
+      stageGlow.position.y = 0.02;
+      scene.add(stageGlow);
+
+      const gridHelper = new THREE.GridHelper(56, 28, '#38bdf8', '#172554');
+      gridHelper.position.y = 0.01;
+      scene.add(gridHelper);
+
+      const outerGlowRing = new THREE.Mesh(
+        new THREE.RingGeometry(32.1, 32.9, 72),
+        new THREE.MeshBasicMaterial({ color: '#38bdf8', side: THREE.DoubleSide })
+      );
+      outerGlowRing.rotation.x = -Math.PI / 2;
+      outerGlowRing.position.y = 0.02;
+      scene.add(outerGlowRing);
+
+      // 中央懸浮雙環反重力晶核
+      const coreGroup = new THREE.Group();
+      coreGroup.position.set(0, 4.2, 0);
+      const coreCrystal = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.95, 0),
+        new THREE.MeshStandardMaterial({
+          color: '#7dd3fc', emissive: '#0284c7', emissiveIntensity: 0.85,
+          metalness: 0.35, roughness: 0.15
+        })
+      );
+      const coreOrbit1 = new THREE.Mesh(
+        new THREE.TorusGeometry(1.55, 0.045, 12, 56),
+        new THREE.MeshBasicMaterial({ color: '#c084fc' })
+      );
+      coreOrbit1.rotation.x = Math.PI / 3;
+      const coreOrbit2 = new THREE.Mesh(
+        new THREE.TorusGeometry(1.92, 0.035, 12, 56),
+        new THREE.MeshBasicMaterial({ color: '#38bdf8' })
+      );
+      coreOrbit2.rotation.y = Math.PI / 3;
+      coreGroup.add(coreCrystal, coreOrbit1, coreOrbit2);
+      scene.add(coreGroup);
+
+      // =========================================================================
+      // 360° 環形巨幕架構（四面 16:9 寬螢幕 + 正向頂部跑馬燈，全裝置跨機同步播放）
+      // =========================================================================
+      const ringRadius = 35;
+      const ringHeight = 14.5;
+      const screenHalfH = 5.6;
+
+      const ringFrameTop = new THREE.Mesh(
+        new THREE.TorusGeometry(ringRadius, 0.25, 12, 96),
+        new THREE.MeshBasicMaterial({ color: '#38bdf8' })
+      );
+      ringFrameTop.rotation.x = Math.PI / 2;
+      ringFrameTop.position.y = ringHeight + screenHalfH;
+
+      const ringFrameBot = new THREE.Mesh(
+        new THREE.TorusGeometry(ringRadius, 0.25, 12, 96),
+        new THREE.MeshBasicMaterial({ color: '#a855f7' })
+      );
+      ringFrameBot.rotation.x = Math.PI / 2;
+      ringFrameBot.position.y = ringHeight - screenHalfH;
+
+      const bannerCanvas = document.createElement('canvas');
+      bannerCanvas.width = 2048;
+      bannerCanvas.height = 128;
+      const bannerCtx = bannerCanvas.getContext('2d');
+      const bannerTex = new THREE.CanvasTexture(bannerCanvas);
+      bannerTex.wrapS = THREE.RepeatWrapping;
+      bannerTex.repeat.set(-4, 1);
+
+      const topTicker = new THREE.Mesh(
+        new THREE.CylinderGeometry(ringRadius - 0.1, ringRadius - 0.1, 1.3, 80, 1, true),
+        new THREE.MeshBasicMaterial({ map: bannerTex, side: THREE.BackSide, transparent: true })
+      );
+      topTicker.position.y = ringHeight + screenHalfH + 0.85;
+      scene.add(ringFrameTop, ringFrameBot, topTicker);
+
+      let currentStreamUrl = 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4';
+      let currentStreamTitle = '科幻電影：Tears of Steel 鋼鐵之淚';
+      let screenMuted = true;
+
+      function updateTickerCanvas() {
+        bannerCtx.fillStyle = '#061226';
+        bannerCtx.fillRect(0, 0, 2048, 128);
+        bannerCtx.fillStyle = '#38bdf8';
+        bannerCtx.font = 'bold 46px sans-serif';
+        bannerCtx.textAlign = 'center';
+        bannerCtx.textBaseline = 'middle';
+        bannerCtx.fillText('✦ 正在播放：' + currentStreamTitle + ' ✦', 1024, 64);
+        bannerTex.needsUpdate = true;
+      }
+      updateTickerCanvas();
+
+      const screenVideos = [];
+      const screenAngles = [0, Math.PI / 2, Math.PI, -Math.PI / 2];
+
+      screenAngles.forEach(function (ang, idx) {
+        const panel = document.createElement('div');
+        panel.className = 'ring-screen-panel';
+
+        const videoEl = document.createElement('video');
+        videoEl.loop = true;
+        videoEl.muted = true;
+        videoEl.playsInline = true;
+        videoEl.autoplay = true;
+        videoEl.crossOrigin = 'anonymous';
+        videoEl.src = currentStreamUrl;
+
+        panel.appendChild(videoEl);
+
+        const cssObj = new THREE.CSS3DObject(panel);
+        cssObj.position.set(
+          Math.sin(ang) * (ringRadius - 0.6),
+          ringHeight,
+          Math.cos(ang) * (ringRadius - 0.6)
+        );
+        cssObj.lookAt(0, ringHeight, 0);
+        cssObj.scale.set(0.02, 0.02, 0.02);
+        cssScene.add(cssObj);
+
+        screenVideos.push(videoEl);
+      });
+
+      function setRingVideoStream(url, titleText) {
+        if (!url) return;
+        currentStreamUrl = url;
+        currentStreamTitle = titleText || '自訂串流影片';
+        updateTickerCanvas();
+
+        screenVideos.forEach(function (v, idx) {
+          v.src = currentStreamUrl;
+          v.muted = (idx === 0) ? screenMuted : true;
+          v.play().catch(function () {});
+        });
+      }
+
+      document.getElementById('sound-toggle-btn').onclick = function () {
+        screenMuted = !screenMuted;
+        this.textContent = screenMuted ? '🔇 巨幕聲音：關' : '🔊 巨幕聲音：開';
+        screenVideos.forEach(function (v, idx) {
+          v.muted = (idx === 0) ? screenMuted : true;
+          v.play().catch(function () {});
+        });
+      };
+
+      // 場地邊緣：點播控制台
+      const consolePos = { x: -11, z: 11, r: 3.4 };
+      const consolePad = new THREE.Mesh(
+        new THREE.CylinderGeometry(consolePos.r, consolePos.r, 0.08, 40),
+        new THREE.MeshBasicMaterial({ color: '#f472b6', transparent: true, opacity: 0.25 })
+      );
+      consolePad.position.set(consolePos.x, 0.04, consolePos.z);
+
+      const consolePillar = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.45, 0.65, 1.5, 12),
+        new THREE.MeshStandardMaterial({ color: '#1e293b', metalness: 0.8, roughness: 0.2 })
+      );
+      consolePillar.position.set(consolePos.x, 0.75, consolePos.z);
+
+      const consoleHolo = new THREE.Mesh(
+        new THREE.BoxGeometry(1.5, 0.85, 0.12),
+        new THREE.MeshBasicMaterial({ color: '#38bdf8', transparent: true, opacity: 0.75 })
+      );
+      consoleHolo.position.set(consolePos.x, 1.85, consolePos.z);
+      consoleHolo.rotation.y = Math.PI / 4;
+      scene.add(consolePad, consolePillar, consoleHolo);
+
+      const consoleTag = document.createElement('div');
+      consoleTag.className = 'floating-tag';
+      consoleTag.innerHTML = '<div class="zone-tag-title">🎬 環形螢幕點播控制台</div><div class="zone-tag-sub">靠近按 E 或點擊開啟選片台</div>';
+      labelsLayer.appendChild(consoleTag);
+
+      // 星空與得分粒子
+      const starGeo = new THREE.BufferGeometry();
+      const starPos = new Float32Array(1100 * 3);
+      for (let i = 0; i < 1100 * 3; i += 3) {
+        const r = 52 + Math.random() * 95;
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+        starPos[i] = r * Math.sin(phi) * Math.cos(theta);
+        starPos[i + 1] = Math.abs(r * Math.cos(phi)) + 4;
+        starPos[i + 2] = r * Math.sin(phi) * Math.sin(theta);
+      }
+      starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+      const stars = new THREE.Points(
+        starGeo,
+        new THREE.PointsMaterial({ color: '#bae6fd', size: 0.48, transparent: true, opacity: 0.9 })
+      );
+      scene.add(stars);
+
+      const sparkles = [];
+      function spawnSparkle(x, y, z, color) {
+        for (let i = 0; i < 8; i++) {
+          const m = new THREE.Mesh(
+            new THREE.OctahedronGeometry(0.12, 0),
+            new THREE.MeshBasicMaterial({ color: color })
+          );
+          m.position.set(x, y + 0.8, z);
+          scene.add(m);
+          const ang = (i / 8) * Math.PI * 2;
+          sparkles.push({
+            mesh: m,
+            vx: Math.cos(ang) * 2.4,
+            vy: 3.2 + Math.random() * 1.5,
+            vz: Math.sin(ang) * 2.4,
+            life: 0.55
+          });
+        }
+      }
+
+      // 四大能量光圈
+      const ZONES = [
+        { id: 'crystal', name: '💎 能量晶核爭奪', sub: '搶奪懸浮光能晶核累積積分', x: 0, z: 13.5, r: 5.2, color: '#38bdf8' },
+        { id: 'jump', name: '⚡ 脈衝光波跳躍', sub: '光波掃過腳下時跳躍閃避得分', x: 13.5, z: 0, r: 5.2, color: '#f472b6' },
+        { id: 'turf', name: '💠 全息矩陣塗色', sub: '踩踏能量板點亮你的專屬色', x: -13.5, z: 0, r: 5.2, color: '#34d399' },
+        { id: 'tree', name: '🌳 星光許願樹放球', sub: '按 E 或點「放上能量球」點亮樹枝', x: 0, z: -13.5, r: 5.5, color: '#a78bfa' }
+      ];
+
+      ZONES.forEach(function (z) {
+        const pad = new THREE.Mesh(
+          new THREE.CylinderGeometry(z.r, z.r, 0.06, 56),
+          new THREE.MeshBasicMaterial({ color: z.color, transparent: true, opacity: 0.22 })
+        );
+        pad.position.set(z.x, 0.03, z.z);
+        scene.add(pad);
+
+        const border = new THREE.Mesh(
+          new THREE.RingGeometry(z.r - 0.16, z.r, 56),
+          new THREE.MeshBasicMaterial({ color: z.color, side: THREE.DoubleSide })
+        );
+        border.rotation.x = -Math.PI / 2;
+        border.position.set(z.x, 0.05, z.z);
+        scene.add(border);
+
+        const tag = document.createElement('div');
+        tag.className = 'floating-tag';
+        tag.innerHTML = '<div class="zone-tag-title">' + z.name + '</div><div class="zone-tag-sub">' + z.sub + '</div>';
+        labelsLayer.appendChild(tag);
+        z.tagEl = tag;
+      });
+
+      const gems = [];
+      const initialGemOffsets = [[-2.2, -2.0], [2.4, -1.8], [0, 0.2], [-2.0, 2.3], [2.3, 2.1]];
+      for (let i = 0; i < 5; i++) {
+        const gem = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.36, 0),
+          new THREE.MeshStandardMaterial({ color: '#7dd3fc', emissive: '#0ea5e9', emissiveIntensity: 0.85 })
+        );
+        gem.position.set(ZONES[0].x + initialGemOffsets[i][0], 0.65, ZONES[0].z + initialGemOffsets[i][1]);
+        scene.add(gem);
+        gems.push(gem);
+      }
+
+      const waveRing = new THREE.Mesh(
+        new THREE.TorusGeometry(4.9, 0.12, 12, 56),
+        new THREE.MeshBasicMaterial({ color: '#f472b6' })
+      );
+      waveRing.rotation.x = Math.PI / 2;
+      waveRing.position.set(ZONES[1].x, 0.25, ZONES[1].z);
+      scene.add(waveRing);
+
+      const tiles = [];
+      const tileColors = [];
+      for (let gx = -1; gx <= 1; gx++) {
+        for (let gz = -1; gz <= 1; gz++) {
+          const tile = new THREE.Mesh(
+            new THREE.BoxGeometry(2.1, 0.1, 2.1),
+            new THREE.MeshStandardMaterial({ color: '#1e293b', metalness: 0.45, roughness: 0.28 })
+          );
+          tile.position.set(ZONES[2].x + gx * 2.3, 0.06, ZONES[2].z + gz * 2.3);
+          scene.add(tile);
+          tiles.push(tile);
+          tileColors.push('#1e293b');
+        }
+      }
+
+      function applyTileColor(idx, hex) {
+        if (!tiles[idx] || !hex) return;
+        tileColors[idx] = hex;
+        tiles[idx].material.color.set(hex);
+        if (hex === '#1e293b') {
+          tiles[idx].material.emissive.set('#000000');
+          tiles[idx].material.emissiveIntensity = 0;
+        } else {
+          tiles[idx].material.emissive.set(hex);
+          tiles[idx].material.emissiveIntensity = 0.35;
+        }
+      }
+
+      // 南區星光許願樹
+      const treeZone = ZONES[3];
+      const wishTreeGroup = new THREE.Group();
+      wishTreeGroup.position.set(treeZone.x, 0, treeZone.z);
+
+      const trunkMat = new THREE.MeshStandardMaterial({ color: '#5c3a21', roughness: 0.75 });
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.72, 3.6, 14), trunkMat);
+      trunk.position.y = 1.8;
+      wishTreeGroup.add(trunk);
+
+      [0, 1.57, 3.14, 4.71].forEach(function (ang, idx) {
+        const br = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.2, 1.9, 10), trunkMat);
+        br.position.set(Math.cos(ang) * 0.7, 3.1 + (idx % 2) * 0.3, Math.sin(ang) * 0.7);
+        br.rotation.z = -Math.cos(ang) * 0.65;
+        br.rotation.x = Math.sin(ang) * 0.65;
+        wishTreeGroup.add(br);
+      });
+
+      const treeFoliageMat = new THREE.MeshStandardMaterial({
+        color: '#10b981', emissive: '#059669', emissiveIntensity: 0.4, roughness: 0.4
+      });
+      const crownMain = new THREE.Mesh(new THREE.IcosahedronGeometry(2.1, 1), treeFoliageMat);
+      crownMain.position.set(0, 4.8, 0);
+      const crownSub1 = new THREE.Mesh(new THREE.IcosahedronGeometry(1.45, 1), treeFoliageMat);
+      crownSub1.position.set(-1.15, 4.1, 0.5);
+      const crownSub2 = new THREE.Mesh(new THREE.IcosahedronGeometry(1.4, 1), treeFoliageMat);
+      crownSub2.position.set(1.15, 4.2, -0.45);
+      wishTreeGroup.add(crownMain, crownSub1, crownSub2);
+
+      const treeOrbsGroup = new THREE.Group();
+      wishTreeGroup.add(treeOrbsGroup);
+      scene.add(wishTreeGroup);
+
+      const placedTreeOrbs = [];
+      function addOrbToWishTree(orbData) {
+        if (!orbData || !orbData.id) return;
+        if (placedTreeOrbs.some(function (o) { return o.id === orbData.id; })) return;
+
+        const col = orbData.color || '#38bdf8';
+        const mesh = new THREE.Mesh(
+          new THREE.SphereGeometry(0.28, 16, 16),
+          new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.85, roughness: 0.2 })
+        );
+        const angle = orbData.angle != null ? orbData.angle : Math.random() * Math.PI * 2;
+        const radius = orbData.radius != null ? orbData.radius : 1.35 + (placedTreeOrbs.length % 4) * 0.36;
+        const height = orbData.height != null ? orbData.height : 2.9 + (placedTreeOrbs.length % 5) * 0.52;
+
+        mesh.position.set(Math.cos(angle) * radius, height, Math.sin(angle) * radius);
+        treeOrbsGroup.add(mesh);
+
+        placedTreeOrbs.push({
+          id: orbData.id, mesh: mesh, ownerName: orbData.ownerName || '旅人',
+          color: col, angle: angle, radius: radius, height: height
+        });
+        treeFoliageMat.emissiveIntensity = Math.min(1.4, 0.4 + placedTreeOrbs.length * 0.045);
+      }
+
+      function makeCapsule(radius, length, mat) {
+        const g = new THREE.Group();
+        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, length, 20), mat);
+        const top = new THREE.Mesh(new THREE.SphereGeometry(radius, 20, 14), mat);
+        const bot = new THREE.Mesh(new THREE.SphereGeometry(radius, 20, 14), mat);
+        top.position.y = length * 0.5;
+        bot.position.y = -length * 0.5;
+        g.add(cyl, top, bot);
+        return g;
+      }
+
+      function createCuteCharacter(name, color, hatId, hideTag) {
+        const root = new THREE.Group();
+        const rig = new THREE.Group();
+        root.add(rig);
+
+        const footRing = new THREE.Mesh(
+          new THREE.RingGeometry(0.46, 0.56, 32),
+          new THREE.MeshBasicMaterial({ color: color, side: THREE.DoubleSide, transparent: true, opacity: 0.7 })
+        );
+        footRing.rotation.x = -Math.PI / 2;
+        footRing.position.y = 0.03;
+        root.add(footRing);
+
+        const bodyMat = new THREE.MeshStandardMaterial({ color: color, roughness: 0.32, metalness: 0.18 });
+        const body = makeCapsule(0.44, 0.42, bodyMat);
+        body.position.y = 0.92;
+        rig.add(body);
+
+        const pack = new THREE.Mesh(
+          new THREE.BoxGeometry(0.42, 0.44, 0.22),
+          new THREE.MeshStandardMaterial({ color: '#1e293b', metalness: 0.6, roughness: 0.3 })
+        );
+        pack.position.set(0, 0.96, -0.44);
+        const packCore = new THREE.Mesh(
+          new THREE.SphereGeometry(0.1, 10, 10),
+          new THREE.MeshBasicMaterial({ color: color })
+        );
+        packCore.position.set(0, 0.96, -0.55);
+        rig.add(pack, packCore);
+
+        const handL = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), bodyMat);
+        const handR = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), bodyMat);
+        handL.position.set(-0.56, 0.92, 0.06);
+        handR.position.set(0.56, 0.92, 0.06);
+        rig.add(handL, handR);
+
+        const footMat = new THREE.MeshStandardMaterial({ color: '#e2e8f0', roughness: 0.4 });
+        const footL = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), footMat);
+        const footR = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), footMat);
+        footL.position.set(-0.22, 0.18, 0.08);
+        footR.position.set(0.22, 0.18, 0.08);
+        rig.add(footL, footR);
+
+        const head = new THREE.Mesh(
+          new THREE.SphereGeometry(0.54, 24, 24),
+          new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.38 })
+        );
+        head.position.y = 1.75;
+        rig.add(head);
+
+        const eyeMat = new THREE.MeshBasicMaterial({ color: '#0f172a' });
+        const glintMat = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+        const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.068, 12, 12), eyeMat);
+        const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.068, 12, 12), eyeMat);
+        eyeL.position.set(-0.18, 1.79, 0.48);
+        eyeR.position.set(0.18, 1.79, 0.48);
+
+        const glintL = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), glintMat);
+        const glintR = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), glintMat);
+        glintL.position.set(-0.16, 1.81, 0.535);
+        glintR.position.set(0.20, 1.81, 0.535);
+        rig.add(eyeL, eyeR, glintL, glintR);
+
+        const cheekMat = new THREE.MeshBasicMaterial({ color: '#fb7185' });
+        const cheekL = new THREE.Mesh(new THREE.SphereGeometry(0.058, 10, 10), cheekMat);
+        const cheekR = new THREE.Mesh(new THREE.SphereGeometry(0.058, 10, 10), cheekMat);
+        cheekL.position.set(-0.28, 1.69, 0.45);
+        cheekR.position.set(0.28, 1.69, 0.45);
+        rig.add(cheekL, cheekR);
+
+        const hatGroup = new THREE.Group();
+        const hatMat = new THREE.MeshStandardMaterial({ color: color, emissive: color, emissiveIntensity: 0.35 });
+        if (hatId === 'halo') {
+          const halo = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.045, 10, 32), new THREE.MeshBasicMaterial({ color: color }));
+          halo.rotation.x = Math.PI / 2;
+          halo.position.set(0, 2.42, 0);
+          hatGroup.add(halo);
+        } else if (hatId === 'bunny') {
+          const earL = makeCapsule(0.095, 0.34, hatMat);
+          const earR = makeCapsule(0.095, 0.34, hatMat);
+          earL.position.set(-0.2, 2.38, 0);
+          earR.position.set(0.2, 2.38, 0);
+          hatGroup.add(earL, earR);
+        } else if (hatId === 'bear') {
+          const earL = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), hatMat);
+          const earR = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), hatMat);
+          earL.position.set(-0.36, 2.19, 0);
+          earR.position.set(0.36, 2.19, 0);
+          hatGroup.add(earL, earR);
+        } else if (hatId === 'crown') {
+          const crown = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.24, 0.2, 0.24, 6),
+            new THREE.MeshStandardMaterial({ color: '#facc15', emissive: '#eab308', emissiveIntensity: 0.45 })
+          );
+          crown.position.set(0, 2.32, 0);
+          hatGroup.add(crown);
+        }
+        rig.add(hatGroup);
+
+        let tagEl = null;
+        if (!hideTag) {
+          tagEl = document.createElement('div');
+          tagEl.className = 'floating-tag';
+          tagEl.innerHTML = '<div class="bubble-tag" style="display:none;"></div><div class="name-tag">' + name + '</div>';
+          labelsLayer.appendChild(tagEl);
+        }
+
+        return {
+          group: root, rig: rig, handL: handL, handR: handR, footL: footL, footR: footR,
+          hatGroup: hatGroup, tagEl: tagEl,
+          bubbleEl: tagEl ? tagEl.querySelector('.bubble-tag') : null,
+          nameEl: tagEl ? tagEl.querySelector('.name-tag') : null,
+          bubbleTimer: 0, walkPhase: 0, isMoving: false,
+          name: name, color: color, score: 0, lastStateTs: 0
+        };
+      }
+
+      function animateCharacterLimbs(char, dt, now) {
+        if (char.isMoving) {
+          char.walkPhase += dt * 13;
+          const swing = Math.sin(char.walkPhase);
+          char.handL.position.z = 0.06 + swing * 0.18;
+          char.handR.position.z = 0.06 - swing * 0.18;
+          char.footL.position.z = 0.08 - swing * 0.2;
+          char.footR.position.z = 0.08 + swing * 0.2;
+          char.rig.position.y = Math.abs(Math.cos(char.walkPhase)) * 0.08;
+        } else {
+          char.rig.position.y = Math.sin(now * 0.004) * 0.03;
+          char.handL.position.z = 0.06;
+          char.handR.position.z = 0.06;
+          char.footL.position.z = 0.08;
+          char.footR.position.z = 0.08;
+        }
+        char.hatGroup.position.y = Math.sin(now * 0.005) * 0.03;
+      }
+
+      let previewChar = createCuteCharacter('', chosenColor, chosenHat, true);
+      previewChar.group.position.set(1.4, 0.2, 0);
+      scene.add(previewChar.group);
+
+      function rebuildPreview() {
+        if (!previewChar) return;
+        scene.remove(previewChar.group);
+        previewChar = createCuteCharacter('', chosenColor, chosenHat, true);
+        previewChar.group.position.set(1.4, 0.2, 0);
+        scene.add(previewChar.group);
+      }
+
+      const colorPicker = document.getElementById('color-picker');
+      COLORS.forEach(function (hex, idx) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'color-dot' + (idx === 0 ? ' active' : '');
+        btn.style.background = hex;
+        btn.style.color = hex;
+        btn.onclick = function () {
+          document.querySelectorAll('.color-dot').forEach(function (el) { el.classList.remove('active'); });
+          btn.classList.add('active');
+          chosenColor = hex;
+          playTone(540, 0.07, 'sine');
+          rebuildPreview();
+        };
+        colorPicker.appendChild(btn);
+      });
+
+      const hatPicker = document.getElementById('hat-picker');
+      HATS.forEach(function (h, idx) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'hat-btn' + (idx === 0 ? ' active' : '');
+        btn.textContent = h.label;
+        btn.onclick = function () {
+          document.querySelectorAll('.hat-btn').forEach(function (el) { el.classList.remove('active'); });
+          btn.classList.add('active');
+          chosenHat = h.id;
+          playTone(620, 0.07, 'triangle');
+          rebuildPreview();
+        };
+        hatPicker.appendChild(btn);
+      });
+
+      const myId = 'u_' + Math.random().toString(36).slice(2, 8);
+      let me = null;
+      const remotePlayers = new Map();
+      const seenMsgIds = new Set();
+      let msgCounter = 0;
+
+      const ROOM_TOPIC = 'aether_orbit_3d/public_plaza/v5';
+      let mqttClient = null;
+      let cloudConnected = false;
+      const netBadge = document.getElementById('net-badge');
+
+      let bc = null;
+      try { bc = new BroadcastChannel('aether_orbit_bc_v9'); } catch (e) {}
+
+      function connectCloudSync() {
+        if (typeof mqtt === 'undefined') {
+          netBadge.innerHTML = '<span class="pulse-dot"></span> 同機多分頁即時同步已就緒';
+          return;
+        }
+        try {
+          mqttClient = mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
+            clientId: 'ao_' + myId + '_' + Math.random().toString(36).slice(2, 5),
+            clean: true,
+            connectTimeout: 6000,
+            reconnectPeriod: 3000
+          });
+          mqttClient.on('connect', function () {
+            cloudConnected = true;
+            netBadge.innerHTML = '<span class="pulse-dot"></span> 雲端跨機連線已就緒 · 全球同步';
+            mqttClient.subscribe(ROOM_TOPIC, { qos: 0 });
+            broadcast({ type: 'hello' });
+          });
+          mqttClient.on('message', function (_topic, payload) {
+            try { handleSyncMessage(JSON.parse(payload.toString())); } catch (e) {}
+          });
+          mqttClient.on('error', function () { cloudConnected = false; });
+        } catch (e) {}
+      }
+      connectCloudSync();
+
+      function broadcast(payload) {
+        msgCounter += 1;
+        const msg = Object.assign({
+          senderId: myId,
+          msgId: myId + '_' + msgCounter,
+          ts: Date.now()
+        }, payload);
+        const raw = JSON.stringify(msg);
+        if (mqttClient && cloudConnected) {
+          try { mqttClient.publish(ROOM_TOPIC, raw, { qos: 0 }); } catch (e) {}
+        }
+        if (bc) {
+          try { bc.postMessage(msg); } catch (e) {}
+        }
+      }
+
+      if (bc) {
+        bc.onmessage = function (ev) { handleSyncMessage(ev.data); };
+      }
+
+      function sendMySnapshot() {
+        if (!entered || !me) return;
+        broadcast({
+          type: 'state',
+          name: me.name,
+          color: me.color,
+          hat: chosenHat,
+          x: Number(me.group.position.x.toFixed(2)),
+          y: Number(me.group.position.y.toFixed(2)),
+          z: Number(me.group.position.z.toFixed(2)),
+          rot: Number(me.group.rotation.y.toFixed(2)),
+          score: me.score,
+          moving: me.isMoving
+        });
+        broadcast({
+          type: 'world_sync',
+          tiles: tileColors,
+          gems: gems.map(function (g) { return [Number(g.position.x.toFixed(2)), Number(g.position.z.toFixed(2))]; }),
+          treeOrbs: placedTreeOrbs.map(function (o) {
+            return { id: o.id, ownerName: o.ownerName, color: o.color, angle: o.angle, radius: o.radius, height: o.height };
+          }),
+          video: { url: currentStreamUrl, title: currentStreamTitle }
+        });
+      }
+
+      function removeRemotePlayer(id, reason) {
+        const p = remotePlayers.get(id);
+        if (!p) return;
+        const leftName = p.name || '星際旅人';
+        scene.remove(p.group);
+        if (p.tagEl) p.tagEl.remove();
+        remotePlayers.delete(id);
+        if (entered) {
+          appendChat('空間站系統', leftName + (reason || ' 離開了空間站。'));
+        }
+      }
+
+      function handleSyncMessage(msg) {
+        if (!msg || msg.senderId === myId) return;
+
+        if (msg.msgId && msg.type !== 'state') {
+          if (seenMsgIds.has(msg.msgId)) return;
+          seenMsgIds.add(msg.msgId);
+          if (seenMsgIds.size > 400) {
+            seenMsgIds.delete(seenMsgIds.values().next().value);
+          }
+        }
+
+        if (msg.type === 'hello') {
+          sendMySnapshot();
+        } else if (msg.type === 'state') {
+          upsertRemote(msg);
+        } else if (msg.type === 'tile') {
+          applyTileColor(msg.idx, msg.color);
+          spawnSparkle(tiles[msg.idx].position.x, 0.2, tiles[msg.idx].position.z, msg.color);
+        } else if (msg.type === 'gem') {
+          if (gems[msg.idx]) {
+            spawnSparkle(gems[msg.idx].position.x, 0.6, gems[msg.idx].position.z, '#38bdf8');
+            gems[msg.idx].position.set(msg.x, 0.65, msg.z);
+          }
+        } else if (msg.type === 'place_orb') {
+          addOrbToWishTree(msg.orb);
+        } else if (msg.type === 'set_stream') {
+          if (msg.url && msg.url !== currentStreamUrl) {
+            setRingVideoStream(msg.url, msg.title);
+            if (entered) appendChat('環形巨幕', (msg.by || '旅人') + ' 切換了頻道：' + (msg.title || msg.url));
+          }
+        } else if (msg.type === 'world_sync') {
+          if (Array.isArray(msg.tiles)) {
+            msg.tiles.forEach(function (hex, idx) {
+              if (hex && hex !== '#1e293b') applyTileColor(idx, hex);
+            });
+          }
+          if (Array.isArray(msg.gems)) {
+            msg.gems.forEach(function (pos, idx) {
+              if (gems[idx] && Array.isArray(pos)) gems[idx].position.set(pos[0], 0.65, pos[1]);
+            });
+          }
+          if (Array.isArray(msg.treeOrbs)) {
+            msg.treeOrbs.forEach(addOrbToWishTree);
+          }
+          if (msg.video && msg.video.url && msg.video.url !== currentStreamUrl) {
+            setRingVideoStream(msg.video.url, msg.video.title);
+          }
+        } else if (msg.type === 'chat') {
+          if (!entered) return;
+          appendChat(msg.name, msg.text);
+          const p = remotePlayers.get(msg.senderId);
+          if (p && p.bubbleEl) {
+            p.bubbleEl.textContent = msg.text;
+            p.bubbleEl.style.display = 'block';
+            p.bubbleTimer = 3.5;
+          }
+        } else if (msg.type === 'bye') {
+          removeRemotePlayer(msg.senderId, ' 離開了空間站。');
+        }
+      }
+
+      function upsertRemote(data) {
+        if (!entered || data.senderId === myId) return;
+        let p = remotePlayers.get(data.senderId);
+        if (!p) {
+          p = createCuteCharacter(data.name || '星際旅人', data.color || '#38bdf8', data.hat || 'halo', false);
+          p.group.position.set(data.x || 0, data.y || 0, data.z || 0);
+          scene.add(p.group);
+          remotePlayers.set(data.senderId, p);
+          appendChat('空間站系統', (data.name || '星際旅人') + ' 加入了空間站！');
+        }
+        if (data.ts && p.lastStateTs && data.ts < p.lastStateTs) return;
+        p.lastStateTs = data.ts || Date.now();
+        p.name = data.name || '星際旅人';
+        p.color = data.color || '#38bdf8';
+        p.targetPos = new THREE.Vector3(data.x, data.y, data.z);
+        p.targetRot = data.rot || 0;
+        p.isMoving = Boolean(data.moving);
+        p.lastSeen = performance.now();
+        p.score = data.score || 0;
+        if (p.nameEl) p.nameEl.textContent = p.name + (p.score > 0 ? ' ✦' + p.score : '');
+      }
+
+      function placeOrbOnTree() {
+        if (!entered || !me) return;
+        const orbData = {
+          id: myId + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+          ownerName: me.name,
+          color: me.color,
+          angle: Math.random() * Math.PI * 2,
+          radius: 1.35 + (placedTreeOrbs.length % 4) * 0.36,
+          height: 2.9 + (placedTreeOrbs.length % 5) * 0.52
+        };
+        addOrbToWishTree(orbData);
+        addScore(me, 1, me.color);
+        broadcast({ type: 'place_orb', orb: orbData });
+      }
+      document.getElementById('place-orb-btn').onclick = placeOrbOnTree;
+
+      const ytModal = document.getElementById('yt-modal');
+      function openYtConsole() {
+        ytModal.style.display = 'flex';
+        activeCodes.clear();
+      }
+      function closeYtConsole() {
+        ytModal.style.display = 'none';
+        renderer.domElement.focus();
+      }
+
+      document.getElementById('open-console-btn').onclick = openYtConsole;
+      document.getElementById('close-yt-modal').onclick = closeYtConsole;
+      ytModal.addEventListener('click', function (e) {
+        if (e.target === ytModal) closeYtConsole();
+      });
+
+      document.getElementById('yt-play-btn').onclick = function () {
+        const url = document.getElementById('yt-url-input').value.trim();
+        if (!url || !/^https?:\/\//i.test(url)) {
+          alert('請貼上以 http:// 或 https:// 開頭的公開影片網址（如 .mp4 串流連結）');
+          return;
+        }
+        const title = '自訂串流影片';
+        setRingVideoStream(url, title);
+        broadcast({ type: 'set_stream', url: url, title: title, by: me ? me.name : '旅人' });
+        appendChat('環形巨幕', '已將串流影片同步投影至 360° 環形螢幕！');
+        closeYtConsole();
+      };
+
+      document.querySelectorAll('.preset-item').forEach(function (el) {
+        el.onclick = function () {
+          const url = el.getAttribute('data-url');
+          const title = el.getAttribute('data-title');
+          setRingVideoStream(url, title);
+          broadcast({ type: 'set_stream', url: url, title: title, by: me ? me.name : '旅人' });
+          appendChat('環形巨幕', '已全場同步切換頻道：' + title);
+          closeYtConsole();
+        };
+      });
+
+      let aiEnabled = false;
+      let aiChar = null;
+      let aiTargetZoneIdx = 0;
+      let aiTimer = 0;
+
+      document.getElementById('ai-toggle-btn').onclick = function () {
+        aiEnabled = !aiEnabled;
+        document.getElementById('ai-toggle-btn').textContent = '🛸 AI 星際夥伴：' + (aiEnabled ? '開' : '關');
+        if (aiEnabled && !aiChar) {
+          aiChar = createCuteCharacter('星靈領航員', '#f472b6', 'bunny', false);
+          aiChar.group.position.set(2.5, 0, 2.5);
+          scene.add(aiChar.group);
+        } else if (!aiEnabled && aiChar) {
+          scene.remove(aiChar.group);
+          if (aiChar.tagEl) aiChar.tagEl.remove();
+          aiChar = null;
+        }
+      };
+
+      const lbListEl = document.getElementById('lb-list');
+      let lastLbHtml = '';
+      function renderLeaderboard() {
+        if (!me) return;
+        const entries = [{ id: myId, name: me.name, color: me.color, score: me.score, isMe: true }];
+        remotePlayers.forEach(function (p, id) {
+          entries.push({ id: id, name: p.name, color: p.color, score: p.score, isMe: false });
+        });
+        if (aiEnabled && aiChar) {
+          entries.push({ id: 'ai_bot', name: aiChar.name, color: aiChar.color, score: aiChar.score, isMe: false });
+        }
+        entries.sort(function (a, b) { return b.score - a.score; });
+
+        const medals = ['🥇', '🥈', '🥉'];
+        const html = entries.map(function (item, idx) {
+          const rankStr = medals[idx] || '#' + (idx + 1);
+          return '<div class="lb-row ' + (item.isMe ? 'me' : '') + '">' +
+            '<div class="lb-left">' +
+              '<span>' + rankStr + '</span>' +
+              '<span class="lb-dot" style="background:' + item.color + ';"></span>' +
+              '<span class="lb-name">' + item.name + '</span>' +
+            '</div>' +
+            '<span class="lb-score">✦ ' + item.score + '</span>' +
+          '</div>';
+        }).join('');
+
+        if (html !== lastLbHtml) {
+          lbListEl.innerHTML = html;
+          lastLbHtml = html;
+        }
+      }
+
+      document.getElementById('enter-btn').onclick = function () {
+        const rawName = document.getElementById('player-name').value.trim() || '星際小旅人';
+        if (previewChar) {
+          scene.remove(previewChar.group);
+          previewChar = null;
+        }
+        me = createCuteCharacter(rawName, chosenColor, chosenHat, false);
+        me.velY = 0;
+        me.onGround = true;
+        const spawnAng = Math.random() * Math.PI * 2;
+        const sx = Number((Math.cos(spawnAng) * 2.2).toFixed(2));
+        const sz = Number((Math.sin(spawnAng) * 2.2).toFixed(2));
+        me.group.position.set(sx, 0, sz);
+        me.group.rotation.y = Math.atan2(-sx, -sz);
+        scene.add(me.group);
+
+        entered = true;
+        playTone(640, 0.14, 'triangle');
+        document.getElementById('start-screen').style.display = 'none';
+        document.getElementById('hud').style.display = 'block';
+        renderer.domElement.focus();
+
+        // 啟動環形螢幕串流播放
+        screenVideos.forEach(function (v) { v.play().catch(function () {}); });
+
+        appendChat('空間站系統', '歡迎 ' + rawName + ' 連入公共頻道！四大能量圈與 360° 環形巨幕已就緒。');
+        renderLeaderboard();
+        broadcast({ type: 'hello' });
+        sendMySnapshot();
+      };
+
+      document.getElementById('copy-link-btn').onclick = function () {
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(window.location.href).catch(function () {});
+        }
+        appendChat('空間站系統', '已複製目前網址！不同裝置或新分頁開啟此檔案即可即時同場遊玩。');
+      };
+
+      const chatLog = document.getElementById('chat-log');
+      function appendChat(who, text) {
+        const line = document.createElement('div');
+        line.className = 'chat-line';
+        line.textContent = who + '：' + text;
+        chatLog.appendChild(line);
+        chatLog.scrollTop = chatLog.scrollHeight;
+      }
+
+      document.getElementById('chat-form').onsubmit = function (e) {
+        e.preventDefault();
+        const input = document.getElementById('chat-input');
+        const text = input.value.trim();
+        if (!text || !me) return;
+        input.value = '';
+        input.blur();
+        renderer.domElement.focus();
+        appendChat(me.name, text);
+        if (me.bubbleEl) {
+          me.bubbleEl.textContent = text;
+          me.bubbleEl.style.display = 'block';
+          me.bubbleTimer = 3.5;
+        }
+        broadcast({ type: 'chat', name: me.name, text: text });
+      };
+
+      // 使用 e.code（實體鍵盤位置）偵測移動，中文注音輸入法下也能 100% 正常移動不卡鍵
+      const activeCodes = new Set();
+      let nearConsole = false;
+      let nearTree = false;
+
+      window.addEventListener('keydown', function (e) {
+        if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+        const code = e.code;
+        if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(code)) {
+          e.preventDefault();
+          activeCodes.add(code);
+        }
+        if (code === 'KeyE') {
+          if (nearConsole) openYtConsole();
+          else if (nearTree) placeOrbOnTree();
+        }
+        if (code === 'Space' && me && me.onGround) {
+          me.velY = 8.4;
+          me.onGround = false;
+          playTone(460, 0.1, 'sine');
+        }
+      }, { passive: false });
+
+      window.addEventListener('keyup', function (e) {
+        activeCodes.delete(e.code);
+      });
+      window.addEventListener('blur', function () {
+        activeCodes.clear();
+        dragging = false;
+      });
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) {
+          activeCodes.clear();
+          dragging = false;
+        }
+      });
+
+      document.getElementById('jump-btn').onclick = function () {
+        if (me && me.onGround) {
+          me.velY = 8.4;
+          me.onGround = false;
+          playTone(460, 0.1, 'sine');
+        }
+      };
+
+      let camYaw = 0;
+      let camPitch = 0.26;
+      let camDist = 6.2;
+      let dragging = false;
+      let lastX = 0, lastY = 0;
+
+      renderer.domElement.addEventListener('pointerdown', function (e) {
+        if (document.activeElement && document.activeElement.tagName === 'INPUT') {
+          document.activeElement.blur();
+        }
+        renderer.domElement.focus();
+        dragging = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+      });
+      window.addEventListener('pointerup', function () { dragging = false; });
+      window.addEventListener('pointermove', function (e) {
+        if (!dragging) return;
+        camYaw -= (e.clientX - lastX) * 0.007;
+        camPitch = Math.max(0.08, Math.min(1.05, camPitch + (e.clientY - lastY) * 0.006));
+        lastX = e.clientX;
+        lastY = e.clientY;
+      });
+      renderer.domElement.addEventListener('wheel', function (e) {
+        camDist = Math.max(3.5, Math.min(16, camDist + e.deltaY * 0.005));
+      }, { passive: true });
+
+      window.addEventListener('resize', function () {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        cssRenderer.setSize(window.innerWidth, window.innerHeight);
+      });
+      window.addEventListener('beforeunload', function () { if (entered) broadcast({ type: 'bye' }); });
+      window.addEventListener('pagehide', function () { if (entered) broadcast({ type: 'bye' }); });
+
+      let lastTime = performance.now();
+      let syncAcc = 0;
+      let waveScoredThisCycle = false;
+      const banner = document.getElementById('game-banner');
+      const onlinePill = document.getElementById('online-pill');
+      const placeOrbBtn = document.getElementById('place-orb-btn');
+
+      function updateTagPos(obj3d, tagEl, yOffset) {
+        if (!tagEl) return;
+        const v = new THREE.Vector3(obj3d.position.x, obj3d.position.y + (yOffset || 2.72), obj3d.position.z);
+        v.project(camera);
+        if (v.z > 1) {
+          tagEl.style.display = 'none';
+          return;
+        }
+        tagEl.style.display = 'block';
+        tagEl.style.left = ((v.x * 0.5 + 0.5) * window.innerWidth) + 'px';
+        tagEl.style.top = ((-v.y * 0.5 + 0.5) * window.innerHeight) + 'px';
+      }
+
+      function addScore(char, pts, sparkleColor) {
+        char.score += pts;
+        spawnSparkle(char.group.position.x, char.group.position.y, char.group.position.z, sparkleColor || char.color);
+        if (char === me) playTone(680, 0.09, 'triangle');
+      }
+
+      function animate(now) {
+        requestAnimationFrame(animate);
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        bannerTex.offset.x -= dt * 0.04;
+
+        coreCrystal.rotation.y += dt * 1.4;
+        coreCrystal.position.y = Math.sin(now * 0.0025) * 0.25;
+        coreOrbit1.rotation.z += dt * 1.8;
+        coreOrbit2.rotation.x -= dt * 1.4;
+        stars.rotation.y += dt * 0.012;
+        consoleHolo.rotation.y += dt * 1.2;
+
+        placedTreeOrbs.forEach(function (orb, idx) {
+          orb.mesh.position.y = orb.height + Math.sin(now * 0.003 + idx) * 0.12;
+        });
+
+        for (let i = sparkles.length - 1; i >= 0; i--) {
+          const s = sparkles[i];
+          s.life -= dt;
+          s.mesh.position.x += s.vx * dt;
+          s.mesh.position.y += s.vy * dt;
+          s.mesh.position.z += s.vz * dt;
+          s.vy -= 9.8 * dt;
+          s.mesh.scale.setScalar(Math.max(0.01, s.life / 0.55));
+          if (s.life <= 0) {
+            scene.remove(s.mesh);
+            sparkles.splice(i, 1);
+          }
+        }
+
+        ZONES.forEach(function (z) {
+          if (!entered) {
+            z.tagEl.style.display = 'none';
+            return;
+          }
+          const yOff = z.id === 'tree' ? 6.6 : 1.45;
+          const v = new THREE.Vector3(z.x, yOff, z.z);
+          v.project(camera);
+          if (v.z > 1) {
+            z.tagEl.style.display = 'none';
+          } else {
+            z.tagEl.style.display = 'block';
+            z.tagEl.style.left = ((v.x * 0.5 + 0.5) * window.innerWidth) + 'px';
+            z.tagEl.style.top = ((-v.y * 0.5 + 0.5) * window.innerHeight) + 'px';
+          }
+        });
+
+        if (!entered) {
+          consoleTag.style.display = 'none';
+        } else {
+          const vc = new THREE.Vector3(consolePos.x, 2.8, consolePos.z);
+          vc.project(camera);
+          if (vc.z > 1) {
+            consoleTag.style.display = 'none';
+          } else {
+            consoleTag.style.display = 'block';
+            consoleTag.style.left = ((vc.x * 0.5 + 0.5) * window.innerWidth) + 'px';
+            consoleTag.style.top = ((-vc.y * 0.5 + 0.5) * window.innerHeight) + 'px';
+          }
+        }
+
+        gems.forEach(function (g, idx) {
+          g.rotation.y += dt * 2.6;
+          g.position.y = 0.6 + Math.sin(now * 0.004 + idx) * 0.16;
+        });
+
+        const waveProgress = (now * 0.00045) % 1;
+        if (waveProgress < 0.08) waveScoredThisCycle = false;
+        const currentWaveRadius = 0.5 + waveProgress * 4.5;
+        const waveScale = currentWaveRadius / 4.9;
+        waveRing.scale.set(waveScale, waveScale, 1);
+
+        if (entered && me) {
+          if (!document.hasFocus()) activeCodes.clear();
+
+          let moveF = 0, moveR = 0;
+          if (activeCodes.has('KeyW') || activeCodes.has('ArrowUp')) moveF += 1;
+          if (activeCodes.has('KeyS') || activeCodes.has('ArrowDown')) moveF -= 1;
+          if (activeCodes.has('KeyD') || activeCodes.has('ArrowRight')) moveR += 1;
+          if (activeCodes.has('KeyA') || activeCodes.has('ArrowLeft')) moveR -= 1;
+
+          me.isMoving = (moveF !== 0 || moveR !== 0);
+          if (me.isMoving) {
+            const forward = new THREE.Vector3(-Math.sin(camYaw), 0, -Math.cos(camYaw));
+            const right = new THREE.Vector3(Math.cos(camYaw), 0, -Math.sin(camYaw));
+            const dir = new THREE.Vector3()
+              .addScaledVector(forward, moveF)
+              .addScaledVector(right, moveR)
+              .normalize();
+            me.group.position.x += dir.x * 7.0 * dt;
+            me.group.position.z += dir.z * 7.0 * dt;
+            me.group.rotation.y = Math.atan2(dir.x, dir.z);
+          }
+
+          const distToTreeTrunk = Math.hypot(me.group.position.x - treeZone.x, me.group.position.z - treeZone.z);
+          if (distToTreeTrunk < 1.1 && distToTreeTrunk > 0.001) {
+            const push = 1.1 / distToTreeTrunk;
+            me.group.position.x = treeZone.x + (me.group.position.x - treeZone.x) * push;
+            me.group.position.z = treeZone.z + (me.group.position.z - treeZone.z) * push;
+          }
+
+          const rDist = Math.hypot(me.group.position.x, me.group.position.z);
+          if (rDist > 31) {
+            me.group.position.x *= 31 / rDist;
+            me.group.position.z *= 31 / rDist;
+          }
+
+          me.velY -= 22 * dt;
+          me.group.position.y += me.velY * dt;
+          if (me.group.position.y <= 0) {
+            me.group.position.y = 0;
+            me.velY = 0;
+            me.onGround = true;
+          }
+
+          animateCharacterLimbs(me, dt, now);
+
+          nearConsole = Math.hypot(me.group.position.x - consolePos.x, me.group.position.z - consolePos.z) <= consolePos.r;
+          nearTree = distToTreeTrunk <= treeZone.r;
+          placeOrbBtn.style.display = nearTree ? 'inline-block' : 'none';
+
+          let activeZone = null;
+          for (let i = 0; i < ZONES.length; i++) {
+            const z = ZONES[i];
+            if (Math.hypot(me.group.position.x - z.x, me.group.position.z - z.z) <= z.r) {
+              activeZone = z;
+              break;
+            }
+          }
+
+          if (activeZone) {
+            banner.style.display = 'block';
+            if (activeZone.id === 'crystal') {
+              gems.forEach(function (g, gIdx) {
+                if (Math.hypot(me.group.position.x - g.position.x, me.group.position.z - g.position.z) < 1.05) {
+                  addScore(me, 2, '#38bdf8');
+                  const nx = Number((ZONES[0].x + (Math.random() - 0.5) * 6.5).toFixed(2));
+                  const nz = Number((ZONES[0].z + (Math.random() - 0.5) * 6.5).toFixed(2));
+                  g.position.set(nx, 0.65, nz);
+                  broadcast({ type: 'gem', idx: gIdx, x: nx, z: nz });
+                }
+              });
+              banner.textContent = '💎 能量晶核爭奪中 · 每次 +2 分 · 目前積分：' + me.score;
+            } else if (activeZone.id === 'jump') {
+              banner.textContent = '⚡ 脈衝光波跳躍 · 光波經過腳下時跳過 +2 分 · 目前積分：' + me.score;
+              const distFromWaveCenter = Math.hypot(me.group.position.x - ZONES[1].x, me.group.position.z - ZONES[1].z);
+              if (!me.onGround && me.group.position.y > 0.35 && !waveScoredThisCycle && Math.abs(distFromWaveCenter - currentWaveRadius) < 0.75) {
+                addScore(me, 2, '#f472b6');
+                waveScoredThisCycle = true;
+              }
+            } else if (activeZone.id === 'turf') {
+              tiles.forEach(function (t, tIdx) {
+                if (Math.hypot(me.group.position.x - t.position.x, me.group.position.z - t.position.z) < 1.45) {
+                  if (tileColors[tIdx].toLowerCase() !== me.color.toLowerCase()) {
+                    applyTileColor(tIdx, me.color);
+                    addScore(me, 1, me.color);
+                    broadcast({ type: 'tile', idx: tIdx, color: me.color });
+                  }
+                }
+              });
+              banner.textContent = '💠 全息矩陣塗色 · 點亮光能板 +1 分 · 目前積分：' + me.score;
+            } else if (activeZone.id === 'tree') {
+              banner.textContent = '🌳 星光許願樹 · 樹上共 ' + placedTreeOrbs.length + ' 顆光球 · 按 E 或點「放上能量球」+1 分';
+            }
+          } else if (nearConsole) {
+            banner.style.display = 'block';
+            banner.textContent = '🎬 環形螢幕點播控制台 · 按 E 或點右下角按鈕切換全場同步頻道';
+          } else {
+            banner.style.display = 'none';
+          }
+
+          if (me.bubbleTimer > 0) {
+            me.bubbleTimer -= dt;
+            if (me.bubbleTimer <= 0 && me.bubbleEl) me.bubbleEl.style.display = 'none';
+          }
+          if (me.nameEl) me.nameEl.textContent = me.name + (me.score > 0 ? ' ✦' + me.score : '');
+          updateTagPos(me.group, me.tagEl);
+
+          if (aiEnabled && aiChar) {
+            aiTimer += dt;
+            if (aiTimer > 4.5) {
+              aiTimer = 0;
+              aiTargetZoneIdx = (aiTargetZoneIdx + 1) % ZONES.length;
+              addScore(aiChar, 1, aiChar.color);
+            }
+            const tz = ZONES[aiTargetZoneIdx];
+            const tx = tz.x + Math.sin(now * 0.0016) * 2.3;
+            const tzPos = tz.z + Math.cos(now * 0.0016) * 2.3;
+            const dx = tx - aiChar.group.position.x;
+            const dz = tzPos - aiChar.group.position.z;
+            const dist = Math.hypot(dx, dz);
+            aiChar.isMoving = dist > 0.2;
+            if (aiChar.isMoving) {
+              aiChar.group.position.x += (dx / dist) * 3.8 * dt;
+              aiChar.group.position.z += (dz / dist) * 3.8 * dt;
+              aiChar.group.rotation.y = Math.atan2(dx, dz);
+            }
+            animateCharacterLimbs(aiChar, dt, now);
+            if (aiChar.nameEl) aiChar.nameEl.textContent = aiChar.name + (aiChar.score > 0 ? ' ✦' + aiChar.score : '');
+            updateTagPos(aiChar.group, aiChar.tagEl);
+          }
+
+          remotePlayers.forEach(function (p, id) {
+            if (now - p.lastSeen > 9000) {
+              removeRemotePlayer(id, ' 斷線離開了空間站。');
+              return;
+            }
+            if (p.targetPos) {
+              p.group.position.lerp(p.targetPos, Math.min(1, dt * 14));
+              p.group.rotation.y = p.targetRot;
+            }
+            animateCharacterLimbs(p, dt, now);
+            if (p.bubbleTimer > 0) {
+              p.bubbleTimer -= dt;
+              if (p.bubbleTimer <= 0 && p.bubbleEl) p.bubbleEl.style.display = 'none';
+            }
+            updateTagPos(p.group, p.tagEl);
+          });
+
+          const totalOnline = 1 + remotePlayers.size + (aiEnabled && aiChar ? 1 : 0);
+          onlinePill.innerHTML = '<span class="pulse-dot"></span>' + (cloudConnected ? '全球雲端線上：' : '公共頻道線上：') + totalOnline;
+          renderLeaderboard();
+
+          syncAcc += dt;
+          if (syncAcc >= 0.08) {
+            syncAcc = 0;
+            broadcast({
+              type: 'state',
+              name: me.name,
+              color: me.color,
+              hat: chosenHat,
+              x: Number(me.group.position.x.toFixed(2)),
+              y: Number(me.group.position.y.toFixed(2)),
+              z: Number(me.group.position.z.toFixed(2)),
+              rot: Number(me.group.rotation.y.toFixed(2)),
+              score: me.score,
+              moving: me.isMoving
+            });
+          }
+
+          const target = new THREE.Vector3(me.group.position.x, me.group.position.y + 1.5, me.group.position.z);
+          const desiredCam = new THREE.Vector3(
+            target.x + Math.sin(camYaw) * Math.cos(camPitch) * camDist,
+            target.y + Math.sin(camPitch) * camDist,
+            target.z + Math.cos(camYaw) * Math.cos(camPitch) * camDist
+          );
+          camera.position.lerp(desiredCam, Math.min(1, dt * 12));
+          camera.lookAt(target);
+        } else {
+          if (previewChar) {
+            previewChar.group.rotation.y = Math.sin(now * 0.0012) * 0.65;
+            animateCharacterLimbs(previewChar, dt, now);
+          }
+          camera.position.set(0.3, 2.3, 5.2);
+          camera.lookAt(0.4, 1.35, 0);
+        }
+
+        renderer.render(scene, camera);
+        cssRenderer.render(cssScene, camera);
+      }
+
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>
