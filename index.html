@@ -3,66 +3,55 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>STARLIGHT CINEMA 3D — 多人沉浸式電影院</title>
+  <title>STARLIGHT CINEMA 3D — 高級多人電影院</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
       width: 100%; height: 100%; overflow: hidden;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
-      background: #05070d; color: #f8fafc;
+      background: #06080f; color: #f8fafc;
     }
     #canvas-wrap { position: fixed; inset: 0; z-index: 1; }
     canvas { display: block; width: 100%; height: 100%; touch-action: none; outline: none; }
 
-    /* 前方超大螢幕的 YouTube 播放容器（無任何推薦連結按鈕） */
-    #cinema-screen-overlay {
+    /* 播放 YouTube 時的音訊/同步迷你控制列（不遮擋 3D 畫面與帽子） */
+    #yt-audio-dock {
       position: fixed;
-      left: 50%;
-      top: 16%;
-      transform: translate(-50%, 0);
-      width: min(64vw, 920px);
+      top: 66px;
+      right: 14px;
+      width: 210px;
       aspect-ratio: 16 / 9;
-      background: #000000;
-      border: 3px solid #27272a;
+      background: #05070d;
+      border: 1px solid rgba(250, 204, 21, 0.55);
       border-radius: 10px;
-      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.95), 0 0 40px rgba(56, 189, 248, 0.16);
-      z-index: 4;
-      pointer-events: none;
-      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85);
+      z-index: 12;
       display: none;
+      overflow: hidden;
     }
-    #cinema-screen-overlay.interactive {
-      pointer-events: auto;
-    }
-    #cinema-yt-frame {
+    #yt-audio-dock iframe {
       width: 100%;
       height: 100%;
       border: none;
       display: block;
-      background: #000000;
     }
-    #screen-standby {
+    #yt-audio-dock .dock-bar {
       position: absolute;
-      inset: 0;
+      top: 4px;
+      right: 4px;
+      z-index: 13;
       display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: radial-gradient(circle at center, #18181b 0%, #09090b 80%);
-      color: #a1a1aa;
-      text-align: center;
-      padding: 24px;
+      gap: 4px;
     }
-    #screen-standby .big-title {
-      font-size: clamp(20px, 2.6vw, 34px);
-      font-weight: 900;
-      letter-spacing: 0.18em;
-      color: #f4f4f5;
-      margin-bottom: 10px;
-    }
-    #screen-standby .sub-tip {
-      font-size: clamp(12px, 1.2vw, 15px);
-      color: #71717a;
+    #yt-audio-dock button {
+      background: rgba(5, 7, 13, 0.85);
+      color: #fef08a;
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
     }
 
     #labels-layer { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
@@ -72,10 +61,10 @@
     }
     .name-tag {
       font-size: 12.5px; font-weight: 800; color: #f8fafc; letter-spacing: 0.04em;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95), 0 0 12px rgba(0, 0, 0, 0.9);
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.96), 0 0 12px rgba(0, 0, 0, 0.9);
     }
     .sign-title {
-      font-size: 14px; font-weight: 900; color: #fef08a; letter-spacing: 0.06em;
+      font-size: 14px; font-weight: 900; color: #fde68a; letter-spacing: 0.06em;
       text-shadow: 0 2px 8px rgba(0, 0, 0, 0.98);
     }
     .sign-sub {
@@ -84,24 +73,24 @@
     }
     .bubble-tag {
       margin-bottom: 5px; font-size: 12px; font-weight: 700; color: #ffffff;
-      background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(250, 204, 21, 0.65);
+      background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(250, 204, 21, 0.65);
       padding: 4px 11px; border-radius: 999px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
     }
 
     /* 開頭輸入介面 */
     #start-screen {
       position: fixed; inset: 0; z-index: 30;
       display: flex; align-items: center; justify-content: center; padding: 20px;
-      background: radial-gradient(circle at 50% 35%, rgba(30, 27, 75, 0.72), rgba(5, 7, 13, 0.94));
+      background: radial-gradient(circle at 50% 35%, rgba(69, 10, 10, 0.55), rgba(5, 7, 13, 0.92));
     }
     .entry-card {
       width: 100%; max-width: 420px;
-      background: rgba(15, 18, 28, 0.92);
+      background: rgba(14, 17, 27, 0.92);
       backdrop-filter: blur(16px);
-      border: 1px solid rgba(250, 204, 21, 0.42);
+      border: 1px solid rgba(250, 204, 21, 0.45);
       border-radius: 22px; padding: 28px 26px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.88);
     }
     .entry-tag {
       display: inline-block; font-size: 11px; font-weight: 900; letter-spacing: 0.14em;
@@ -134,12 +123,12 @@
       border: 1px solid rgba(148, 163, 184, 0.28); background: rgba(24, 28, 42, 0.85);
       color: #cbd5e1; font-size: 12px; font-weight: 800; cursor: pointer;
     }
-    .hat-btn.active { border-color: #facc15; background: rgba(250, 204, 21, 0.2); color: #ffffff; }
+    .hat-btn.active { border-color: #facc15; background: rgba(250, 204, 21, 0.22); color: #ffffff; }
     .enter-btn {
       width: 100%; padding: 14px; border: none; border-radius: 14px;
-      background: linear-gradient(90deg, #dc2626, #eab308);
+      background: linear-gradient(90deg, #b91c1c, #eab308);
       color: #ffffff; font-size: 15px; font-weight: 900; letter-spacing: 0.08em;
-      cursor: pointer; box-shadow: 0 10px 28px rgba(220, 38, 38, 0.4);
+      cursor: pointer; box-shadow: 0 10px 28px rgba(185, 28, 28, 0.45);
     }
 
     /* 遊戲內 HUD */
@@ -151,8 +140,8 @@
     .top-left-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .hud-pill {
       pointer-events: auto;
-      background: rgba(15, 18, 28, 0.84); backdrop-filter: blur(12px);
-      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(14, 17, 27, 0.84); backdrop-filter: blur(12px);
+      border: 1px solid rgba(250, 204, 21, 0.32);
       padding: 8px 14px; border-radius: 999px;
       font-size: 12px; font-weight: 800; color: #f8fafc;
       display: inline-flex; align-items: center; gap: 7px;
@@ -164,7 +153,7 @@
 
     .lb-box {
       pointer-events: auto; width: 215px;
-      background: rgba(15, 18, 28, 0.86); backdrop-filter: blur(12px);
+      background: rgba(14, 17, 27, 0.86); backdrop-filter: blur(12px);
       border: 1px solid rgba(250, 204, 21, 0.35);
       border-radius: 16px; padding: 11px 13px;
     }
@@ -184,7 +173,7 @@
 
     #status-banner {
       position: absolute; top: 62px; left: 50%; transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(250, 204, 21, 0.6);
+      background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(250, 204, 21, 0.65);
       color: #fef9c3; padding: 7px 18px; border-radius: 999px;
       font-size: 12.5px; font-weight: 800; display: none; white-space: nowrap;
     }
@@ -221,7 +210,7 @@
     }
     .yt-submit {
       padding: 11px 16px; border-radius: 12px; border: none;
-      background: linear-gradient(90deg, #dc2626, #eab308);
+      background: linear-gradient(90deg, #b91c1c, #eab308);
       color: #ffffff; font-size: 13px; font-weight: 900; cursor: pointer;
     }
 
@@ -235,13 +224,13 @@
       font-size: 12px; font-weight: 700;
     }
     .chat-line {
-      background: rgba(15, 18, 28, 0.82); border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(14, 17, 27, 0.84); border: 1px solid rgba(148, 163, 184, 0.25);
       padding: 5px 10px; border-radius: 10px; color: #e2e8f0; width: fit-content;
     }
     .chat-form { display: flex; gap: 6px; }
     .chat-input {
       flex: 1; padding: 8px 13px; border-radius: 999px;
-      border: 1px solid rgba(148, 163, 184, 0.35); background: rgba(15, 18, 28, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.35); background: rgba(14, 17, 27, 0.9);
       color: #ffffff; font-size: 12px; font-weight: 700; outline: none;
       user-select: text; -webkit-user-select: text;
     }
@@ -258,18 +247,18 @@
     .ctx-btn {
       padding: 10px 15px; border-radius: 999px;
       border: 1px solid rgba(250, 204, 21, 0.8);
-      background: linear-gradient(135deg, #d97706, #dc2626);
+      background: linear-gradient(135deg, #d97706, #b91c1c);
       color: #ffffff; font-size: 12.5px; font-weight: 900; cursor: pointer;
       display: none;
     }
     .jump-btn {
       padding: 10px 15px; border-radius: 999px;
-      border: 1px solid rgba(148, 163, 184, 0.45);
-      background: rgba(30, 41, 59, 0.9); color: #ffffff;
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      background: rgba(24, 28, 42, 0.92); color: #ffffff;
       font-size: 12.5px; font-weight: 800; cursor: pointer;
     }
     .help-hint {
-      background: rgba(15, 18, 28, 0.8); border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(14, 17, 27, 0.82); border: 1px solid rgba(148, 163, 184, 0.25);
       padding: 8px 12px; border-radius: 999px; font-size: 11px; font-weight: 700; color: #94a3b8;
     }
     @media (max-width: 740px) {
@@ -281,13 +270,12 @@
 <body>
   <div id="canvas-wrap"></div>
 
-  <!-- 前方超大電影院螢幕（純粹播放 YT 連結，無任何推薦連結按鈕） -->
-  <div id="cinema-screen-overlay">
-    <iframe id="cinema-yt-frame" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
-    <div id="screen-standby">
-      <div class="big-title">STARLIGHT CINEMA</div>
-      <div class="sub-tip">前往後方二樓主控室輸入 YouTube 連結即可投放到超大螢幕</div>
+  <!-- 播放 YouTube 時的有聲同步迷你播放器（不蓋住 3D 畫面與帽子） -->
+  <div id="yt-audio-dock">
+    <div class="dock-bar">
+      <button id="close-yt-dock">✕</button>
     </div>
+    <iframe id="yt-audio-frame" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
   </div>
 
   <div id="labels-layer"></div>
@@ -296,8 +284,8 @@
   <div id="start-screen">
     <div class="entry-card">
       <div class="entry-tag" id="conn-badge"><span class="dot-wait"></span> 正在連接多人電影院頻道...</div>
-      <h1>星光多人電影院</h1>
-      <p>擁有超大巨幕、多排電影院座椅、燈光開關、後方爆米花機、多人小遊戲與二樓 YT 主控室。</p>
+      <h1>星光旗艦多人電影院</h1>
+      <p>3D 實體巨幕不遮擋視線、絨布階梯看台與燈光開關、後方爆米花機、多人小遊戲與二樓 YT 主控室。</p>
 
       <label class="field-label" for="nick-input">你的暱稱</label>
       <input id="nick-input" class="name-input" type="text" maxlength="12" value="影院觀眾" />
@@ -351,7 +339,7 @@
     </div>
 
     <div class="bottom-actions">
-      <span class="help-hint">WASD / 方向鍵走動 · 空白鍵跳躍 · E 互動 · 拖曳轉視角</span>
+      <span class="help-hint">WASD / 方向鍵走動 · 左鍵拖曳廣角轉視角 · 空白鍵跳躍 · E 互動</span>
       <button class="ctx-btn" id="popcorn-btn">🍿 拿取爆米花</button>
       <button class="ctx-btn" id="booth-btn">🎛️ 開啟 YT 主控</button>
       <button class="jump-btn" id="jump-btn">跳躍</button>
@@ -375,187 +363,287 @@
       let entered = false;
       let lightsOn = true;
 
-      // 空間座標定義（前方 z = -22 為超大螢幕，後方 z > 4 為小遊戲、爆米花與二樓主控室）
-      // 劇院尺寸：寬 X [-18, 18]，長 Z [-24, 24]
-      const HALF_W = 17.5;
-      const MIN_Z = -23.0;
-      const MAX_Z = 23.0;
+      const HALF_W = 18.0;
+      const MIN_Z = -23.5;
+      const MAX_Z = 23.5;
 
-      // 二樓主控平台：位於後方 z = 14..22.5, x = -7..7, y = 4.2
-      // 兩側樓梯從 z = 8 爬到 z = 14，高度從 0 升到 4.2
       const DECK2_Y = 4.2;
-      const DECK2_X_MIN = -6.5;
-      const DECK2_X_MAX = 6.5;
+      const DECK2_X_MIN = -6.8;
+      const DECK2_X_MAX = 6.8;
       const DECK2_Z_MIN = 13.5;
       const DECK2_Z_MAX = 22.5;
       const STAIR_Z_START = 8.0;
       const STAIR_Z_END = 13.5;
-      const STAIR_X_LEFT = -8.5;
-      const STAIR_X_RIGHT = 8.5;
+      const STAIR_X_LEFT = -8.8;
+      const STAIR_X_RIGHT = 8.8;
 
-      // 爆米花機位置（後方左側）
-      const POPCORN_POS = { x: -13.5, z: 14.5, r: 2.8 };
-      // 二樓主控台位置（二樓平台中央）
-      const BOOTH_POS = { x: 0, y: DECK2_Y, z: 16.2, r: 3.0 };
+      const POPCORN_POS = { x: -13.8, z: 14.8, r: 2.8 };
+      const BOOTH_POS = { x: 0, y: DECK2_Y, z: 16.5, r: 3.0 };
 
-      // 後方多人小遊戲區域
       const GAMES = [
-        { id: 'gem', name: '💎 搶晶核', sub: '撿取光晶核 +2 分', x: -11.0, z: 7.5, r: 4.0, color: '#38bdf8' },
+        { id: 'gem', name: '💎 搶晶核', sub: '撿取光晶核 +2 分', x: -11.2, z: 7.5, r: 4.0, color: '#38bdf8' },
         { id: 'jump', name: '⚡ 跳光波', sub: '光波掃過時跳躍 +2 分', x: 0.0, z: 7.5, r: 4.0, color: '#f472b6' },
-        { id: 'tile', name: '🎨 踩色塊', sub: '踩亮地板色塊 +1 分', x: 11.0, z: 7.5, r: 4.0, color: '#34d399' }
+        { id: 'tile', name: '🎨 踩色塊', sub: '踩亮地板色塊 +1 分', x: 11.2, z: 7.5, r: 4.0, color: '#34d399' }
       ];
 
+      // 階梯式看台高度 + 二樓主控室高度
       function getFloorHeightAt(x, z) {
-        // 左右樓梯斜坡（z 從 8.0 到 13.5，高度 0 -> 4.2）
         if (z >= STAIR_Z_START && z <= STAIR_Z_END) {
           if (Math.abs(x - STAIR_X_LEFT) <= 1.4 || Math.abs(x - STAIR_X_RIGHT) <= 1.4) {
             const t = (z - STAIR_Z_START) / (STAIR_Z_END - STAIR_Z_START);
             return t * DECK2_Y;
           }
         }
-        // 二樓主控平台
         if (x >= DECK2_X_MIN && x <= DECK2_X_MAX && z >= DECK2_Z_MIN && z <= DECK2_Z_MAX) {
           return DECK2_Y;
         }
         return 0;
       }
 
-      // Three.js 初始化
       const wrap = document.getElementById('canvas-wrap');
       const labelsLayer = document.getElementById('labels-layer');
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color('#090d16');
-      scene.fog = new THREE.FogExp2('#090d16', 0.012);
+      scene.background = new THREE.Color('#0b0e18');
+      scene.fog = new THREE.FogExp2('#0b0e18', 0.01);
 
-      const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 200);
+      const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 220);
       const renderer = new THREE.WebGLRenderer({ antialias: true });
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.domElement.tabIndex = 0;
       wrap.appendChild(renderer.domElement);
 
-      // 電影院燈光系統（可開關）
-      const hemiLight = new THREE.HemisphereLight('#cbd5e1', '#1e1b4b', 1.15);
+      // 高級電影院燈光與飾條
+      const hemiLight = new THREE.HemisphereLight('#fde68a', '#1e1b4b', 1.1);
       scene.add(hemiLight);
 
-      const dirLight = new THREE.DirectionalLight('#fffbeb', 1.1);
-      dirLight.position.set(12, 24, 10);
+      const dirLight = new THREE.DirectionalLight('#fffbeb', 1.0);
+      dirLight.position.set(10, 22, 8);
       scene.add(dirLight);
 
-      const theaterSpotL = new THREE.PointLight('#fde68a', 1.6, 36);
-      theaterSpotL.position.set(-10, 11, -4);
-      const theaterSpotR = new THREE.PointLight('#fde68a', 1.6, 36);
-      theaterSpotR.position.set(10, 11, -4);
-      const rearGameLight = new THREE.PointLight('#93c5fd', 1.4, 34);
+      const theaterSpotL = new THREE.PointLight('#fbbf24', 1.9, 38);
+      theaterSpotL.position.set(-11, 11.5, -5);
+      const theaterSpotR = new THREE.PointLight('#fbbf24', 1.9, 38);
+      theaterSpotR.position.set(11, 11.5, -5);
+      const rearGameLight = new THREE.PointLight('#93c5fd', 1.5, 36);
       rearGameLight.position.set(0, 9.5, 11);
       scene.add(theaterSpotL, theaterSpotR, rearGameLight);
 
-      // 電影院地板、側牆、背牆與天花板
+      const goldTrimMat = new THREE.MeshStandardMaterial({ color: '#d4af37', metalness: 0.75, roughness: 0.28 });
+      const velvetWallMat = new THREE.MeshStandardMaterial({ color: '#2a0b12', roughness: 0.85, metalness: 0.08 });
+      const darkWoodMat = new THREE.MeshStandardMaterial({ color: '#141722', roughness: 0.65, metalness: 0.2 });
+
+      // 地板與金邊紅毯
       const floorMesh = new THREE.Mesh(
         new THREE.BoxGeometry(HALF_W * 2 + 2, 0.6, MAX_Z - MIN_Z + 4),
-        new THREE.MeshStandardMaterial({ color: '#18181b', roughness: 0.75, metalness: 0.15 })
+        new THREE.MeshStandardMaterial({ color: '#141620', roughness: 0.72, metalness: 0.18 })
       );
       floorMesh.position.set(0, -0.3, 0);
       scene.add(floorMesh);
 
-      // 中央紅毯走道
       const carpetMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(3.2, 0.03, 18),
-        new THREE.MeshStandardMaterial({ color: '#7f1d1d', roughness: 0.85 })
+        new THREE.BoxGeometry(3.4, 0.03, 18.5),
+        new THREE.MeshStandardMaterial({ color: '#881337', roughness: 0.82 })
       );
-      carpetMesh.position.set(0, 0.015, -9);
-      scene.add(carpetMesh);
+      carpetMesh.position.set(0, 0.015, -9.2);
+      const carpetTrimL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.04, 18.5), goldTrimMat);
+      carpetTrimL.position.set(-1.72, 0.02, -9.2);
+      const carpetTrimR = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.04, 18.5), goldTrimMat);
+      carpetTrimR.position.set(1.72, 0.02, -9.2);
+      scene.add(carpetMesh, carpetTrimL, carpetTrimR);
 
-      const wallMat = new THREE.MeshStandardMaterial({ color: '#11131a', roughness: 0.85 });
-      const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.8, 14, MAX_Z - MIN_Z + 4), wallMat);
-      leftWall.position.set(-HALF_W - 0.8, 7, 0);
-      const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.8, 14, MAX_Z - MIN_Z + 4), wallMat);
-      rightWall.position.set(HALF_W + 0.8, 7, 0);
-      const backWall = new THREE.Mesh(new THREE.BoxGeometry(HALF_W * 2 + 2.4, 14, 0.8), wallMat);
-      backWall.position.set(0, 7, MAX_Z + 0.8);
-      const frontWall = new THREE.Mesh(new THREE.BoxGeometry(HALF_W * 2 + 2.4, 14, 0.8), wallMat);
-      frontWall.position.set(0, 7, MIN_Z - 1.2);
-      const ceiling = new THREE.Mesh(new THREE.BoxGeometry(HALF_W * 2 + 2.4, 0.8, MAX_Z - MIN_Z + 4), wallMat);
-      ceiling.position.set(0, 14.2, 0);
+      // 劇院四壁、拱形天花板與金色裝飾柱
+      const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.9, 15, MAX_Z - MIN_Z + 4), velvetWallMat);
+      leftWall.position.set(-HALF_W - 0.8, 7.5, 0);
+      const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.9, 15, MAX_Z - MIN_Z + 4), velvetWallMat);
+      rightWall.position.set(HALF_W + 0.8, 7.5, 0);
+      const backWall = new THREE.Mesh(new THREE.BoxGeometry(HALF_W * 2 + 2.6, 15, 0.9), darkWoodMat);
+      backWall.position.set(0, 7.5, MAX_Z + 0.8);
+      const frontWall = new THREE.Mesh(new THREE.BoxGeometry(HALF_W * 2 + 2.6, 15, 0.9), darkWoodMat);
+      frontWall.position.set(0, 7.5, MIN_Z - 1.2);
+      const ceiling = new THREE.Mesh(new THREE.BoxGeometry(HALF_W * 2 + 2.6, 0.9, MAX_Z - MIN_Z + 4), darkWoodMat);
+      ceiling.position.set(0, 15.0, 0);
       scene.add(leftWall, rightWall, backWall, frontWall, ceiling);
 
-      // 側牆壁燈（隨燈光開關亮暗）
+      // 側牆壁柱與燈飾
       const sconceBulbs = [];
-      const sconceMat = new THREE.MeshBasicMaterial({ color: '#fef08a' });
-      [-14, -6, 2, 10, 18].forEach(function (wz) {
-        [-HALF_W - 0.35, HALF_W + 0.35].forEach(function (wx) {
-          const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.26, 12, 12), sconceMat.clone());
-          bulb.position.set(wx, 5.2, wz);
-          scene.add(bulb);
+      [-15, -7, 1, 9, 17].forEach(function (wz) {
+        [-HALF_W - 0.25, HALF_W + 0.25].forEach(function (wx) {
+          const pilaster = new THREE.Mesh(new THREE.BoxGeometry(0.45, 14.5, 0.65), goldTrimMat);
+          pilaster.position.set(wx, 7.25, wz);
+          const bulb = new THREE.Mesh(
+            new THREE.SphereGeometry(0.28, 14, 14),
+            new THREE.MeshBasicMaterial({ color: '#fef08a' })
+          );
+          bulb.position.set(wx > 0 ? wx - 0.35 : wx + 0.35, 5.4, wz);
+          scene.add(pilaster, bulb);
           sconceBulbs.push(bulb);
         });
       });
 
-      // 前方超大電影院螢幕框架（3D 幕布框 + 對齊的 2D YouTube 畫面）
+      // 前方 3D 實體巨幕（直接用 CanvasTexture 渲染，絕不蓋住 3D 角色與帽子）
+      const screenCanvas = document.createElement('canvas');
+      screenCanvas.width = 1280;
+      screenCanvas.height = 720;
+      const screenCtx = screenCanvas.getContext('2d');
+      const screenTex = new THREE.CanvasTexture(screenCanvas);
+      screenTex.minFilter = THREE.LinearFilter;
+      screenTex.magFilter = THREE.LinearFilter;
+
       const screenFrame = new THREE.Mesh(
-        new THREE.BoxGeometry(22.6, 12.8, 0.45),
-        new THREE.MeshStandardMaterial({ color: '#09090b', roughness: 0.4, metalness: 0.6 })
+        new THREE.BoxGeometry(22.4, 12.6, 0.5),
+        goldTrimMat
       );
       screenFrame.position.set(0, 7.2, MIN_Z + 0.2);
 
-      const screenBacking = new THREE.Mesh(
-        new THREE.PlaneGeometry(21.6, 12.0),
-        new THREE.MeshBasicMaterial({ color: '#02040a' })
+      const screenMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(21.4, 11.7),
+        new THREE.MeshBasicMaterial({ map: screenTex })
       );
-      screenBacking.position.set(0, 7.2, MIN_Z + 0.45);
-      scene.add(screenFrame, screenBacking);
+      screenMesh.position.set(0, 7.2, MIN_Z + 0.48);
+      scene.add(screenFrame, screenMesh);
 
-      // 大量電影院座椅（4 排 x 左右各 7 張 = 56 張電影院椅子）
-      const seatCushionMat = new THREE.MeshStandardMaterial({ color: '#991b1b', roughness: 0.7 });
-      const seatFrameMat = new THREE.MeshStandardMaterial({ color: '#27272a', roughness: 0.5, metalness: 0.4 });
+      const screenVideo = document.createElement('video');
+      screenVideo.crossOrigin = 'anonymous';
+      screenVideo.loop = true;
+      screenVideo.muted = true;
+      screenVideo.playsInline = true;
+
+      let ytThumbImg = null;
+      let activeYtId = '';
+      let activeTitle = 'STARLIGHT GRAND CINEMA';
+
+      function draw3DScreen(now) {
+        if (screenVideo.src && screenVideo.readyState >= 2 && !screenVideo.paused && screenVideo.videoWidth > 0) {
+          screenCtx.drawImage(screenVideo, 0, 0, 1280, 720);
+        } else if (activeYtId && ytThumbImg && ytThumbImg.complete && ytThumbImg.naturalWidth > 0) {
+          screenCtx.fillStyle = '#05070d';
+          screenCtx.fillRect(0, 0, 1280, 720);
+          const scale = Math.min(1280 / ytThumbImg.naturalWidth, 720 / ytThumbImg.naturalHeight);
+          const dw = ytThumbImg.naturalWidth * scale;
+          const dh = ytThumbImg.naturalHeight * scale;
+          screenCtx.drawImage(ytThumbImg, (1280 - dw) / 2, (720 - dh) / 2, dw, dh);
+
+          for (let i = 0; i < 36; i++) {
+            const h = 16 + Math.abs(Math.sin(now * 0.005 + i * 0.35)) * 68;
+            screenCtx.fillStyle = i % 2 === 0 ? 'rgba(250, 204, 21, 0.75)' : 'rgba(244, 63, 94, 0.72)';
+            screenCtx.fillRect(206 + i * 24, 692 - h, 14, h);
+          }
+        } else {
+          const g = screenCtx.createLinearGradient(0, 0, 1280, 720);
+          g.addColorStop(0, '#180810');
+          g.addColorStop(0.5, '#0b1021');
+          g.addColorStop(1, '#1a1208');
+          screenCtx.fillStyle = g;
+          screenCtx.fillRect(0, 0, 1280, 720);
+
+          screenCtx.strokeStyle = 'rgba(212, 175, 55, 0.55)';
+          screenCtx.lineWidth = 6;
+          screenCtx.strokeRect(48, 48, 1184, 624);
+
+          screenCtx.fillStyle = '#fef08a';
+          screenCtx.font = 'bold 54px sans-serif';
+          screenCtx.textAlign = 'center';
+          screenCtx.fillText('STARLIGHT GRAND CINEMA', 640, 320);
+
+          screenCtx.fillStyle = '#e2e8f0';
+          screenCtx.font = 'bold 28px sans-serif';
+          screenCtx.fillText('前往後方二樓主控室輸入 YouTube 連結即可投放大螢幕', 640, 400);
+        }
+        screenTex.needsUpdate = true;
+      }
+
+      const ytAudioDock = document.getElementById('yt-audio-dock');
+      const ytAudioFrame = document.getElementById('yt-audio-frame');
+      document.getElementById('close-yt-dock').onclick = function () {
+        ytAudioDock.style.display = 'none';
+        ytAudioFrame.src = '';
+      };
+
+      function parseYouTubeId(input) {
+        if (!input) return '';
+        const s = input.trim();
+        if (/^[a-zA-Z0-9_-]{11}$/.test(s)) return s;
+        const m = s.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+        return m ? m[1] : '';
+      }
+
+      function castYouTube(raw) {
+        const vid = parseYouTubeId(raw);
+        if (!vid) return false;
+        activeYtId = vid;
+        activeTitle = 'YouTube (' + vid + ')';
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = function () { ytThumbImg = img; };
+        img.onerror = function () {
+          const fb = new Image();
+          fb.crossOrigin = 'anonymous';
+          fb.onload = function () { ytThumbImg = fb; };
+          fb.src = 'https://img.youtube.com/vi/' + vid + '/hqdefault.jpg';
+        };
+        img.src = 'https://img.youtube.com/vi/' + vid + '/maxresdefault.jpg';
+
+        ytAudioFrame.src = 'https://www.youtube-nocookie.com/embed/' + vid + '?autoplay=1&rel=0&modestbranding=1';
+        ytAudioDock.style.display = 'block';
+        return true;
+      }
+
+      // 高級劇院座椅（4 排 x 左右各 7 張 = 56 張，帶靠背、扶手與金色側邊飾板）
+      const velvetSeatMat = new THREE.MeshStandardMaterial({ color: '#9f1239', roughness: 0.72 });
+      const seatMetalMat = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.45, metalness: 0.55 });
       const chairColliders = [];
 
-      function createCinemaChair(x, z) {
+      function createLuxuryChair(x, z) {
         const g = new THREE.Group();
-        const base = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.16, 0.85), seatFrameMat);
+        const base = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.16, 0.88), seatMetalMat);
         base.position.y = 0.08;
-        const cushion = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.18, 0.75), seatCushionMat);
+        const cushion = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.18, 0.76), velvetSeatMat);
         cushion.position.set(0, 0.48, 0.04);
-        const back = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.78, 0.18), seatCushionMat);
-        back.position.set(0, 0.88, 0.34);
-        const armL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.28, 0.78), seatFrameMat);
-        armL.position.set(-0.46, 0.62, 0.05);
-        const armR = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.28, 0.78), seatFrameMat);
-        armR.position.set(0.46, 0.62, 0.05);
-        g.add(base, cushion, back, armL, armR);
+        const back = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.82, 0.18), velvetSeatMat);
+        back.position.set(0, 0.9, 0.35);
+        const capTrim = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.06, 0.2), goldTrimMat);
+        capTrim.position.set(0, 1.32, 0.35);
+        const armL = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.28, 0.82), seatMetalMat);
+        armL.position.set(-0.47, 0.63, 0.05);
+        const armR = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.28, 0.82), seatMetalMat);
+        armR.position.set(0.47, 0.63, 0.05);
+        g.add(base, cushion, back, capTrim, armL, armR);
         g.position.set(x, 0, z);
         scene.add(g);
-        chairColliders.push({ x: x, z: z, r: 0.52 });
+        chairColliders.push({ x: x, z: z });
       }
 
       for (let row = 0; row < 4; row++) {
         const zPos = -14.5 + row * 2.3;
         for (let i = 0; i < 7; i++) {
-          createCinemaChair(-13.5 + i * 1.45, zPos);
-          createCinemaChair(4.8 + i * 1.45, zPos);
+          createLuxuryChair(-13.6 + i * 1.45, zPos);
+          createLuxuryChair(4.9 + i * 1.45, zPos);
         }
       }
 
-      // 後方爆米花機台
+      // 後方爆米花機台（帶金邊與玻璃櫃）
       const popcornGroup = new THREE.Group();
       popcornGroup.position.set(POPCORN_POS.x, 0, POPCORN_POS.z);
       const cartBody = new THREE.Mesh(
-        new THREE.BoxGeometry(1.5, 1.1, 1.2),
-        new THREE.MeshStandardMaterial({ color: '#b91c1c', roughness: 0.5 })
+        new THREE.BoxGeometry(1.55, 1.12, 1.25),
+        new THREE.MeshStandardMaterial({ color: '#991b1b', roughness: 0.48 })
       );
-      cartBody.position.y = 0.55;
+      cartBody.position.y = 0.56;
+      const cartTrim = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.1, 1.32), goldTrimMat);
+      cartTrim.position.y = 1.12;
       const glassCase = new THREE.Mesh(
-        new THREE.BoxGeometry(1.25, 1.05, 1.0),
-        new THREE.MeshPhysicalMaterial({ color: '#fef08a', transparent: true, opacity: 0.45, roughness: 0.1 })
+        new THREE.BoxGeometry(1.28, 1.05, 1.02),
+        new THREE.MeshPhysicalMaterial({ color: '#fef08a', transparent: true, opacity: 0.42, roughness: 0.1 })
       );
-      glassCase.position.y = 1.62;
+      glassCase.position.y = 1.66;
       const cartRoof = new THREE.Mesh(
-        new THREE.ConeGeometry(1.05, 0.55, 4),
-        new THREE.MeshStandardMaterial({ color: '#dc2626', roughness: 0.5 })
+        new THREE.ConeGeometry(1.08, 0.58, 4),
+        new THREE.MeshStandardMaterial({ color: '#b91c1c', roughness: 0.45 })
       );
       cartRoof.rotation.y = Math.PI / 4;
-      cartRoof.position.y = 2.42;
-      popcornGroup.add(cartBody, glassCase, cartRoof);
+      cartRoof.position.y = 2.48;
+      popcornGroup.add(cartBody, cartTrim, glassCase, cartRoof);
       scene.add(popcornGroup);
 
       const popcornTag = document.createElement('div');
@@ -565,32 +653,36 @@
 
       // 二樓主控平台與左右樓梯
       const deck2Mesh = new THREE.Mesh(
-        new THREE.BoxGeometry(DECK2_X_MAX - DECK2_X_MIN, 0.4, DECK2_Z_MAX - DECK2_Z_MIN),
-        new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.6, metalness: 0.3 })
+        new THREE.BoxGeometry(DECK2_X_MAX - DECK2_X_MIN, 0.42, DECK2_Z_MAX - DECK2_Z_MIN),
+        new THREE.MeshStandardMaterial({ color: '#1a2030', roughness: 0.55, metalness: 0.35 })
       );
-      deck2Mesh.position.set((DECK2_X_MIN + DECK2_X_MAX) / 2, DECK2_Y - 0.2, (DECK2_Z_MIN + DECK2_Z_MAX) / 2);
-      scene.add(deck2Mesh);
+      deck2Mesh.position.set((DECK2_X_MIN + DECK2_X_MAX) / 2, DECK2_Y - 0.21, (DECK2_Z_MIN + DECK2_Z_MAX) / 2);
+      const deck2Rail = new THREE.Mesh(
+        new THREE.BoxGeometry(DECK2_X_MAX - DECK2_X_MIN, 0.1, 0.1),
+        goldTrimMat
+      );
+      deck2Rail.position.set((DECK2_X_MIN + DECK2_X_MAX) / 2, DECK2_Y + 0.95, DECK2_Z_MIN);
+      scene.add(deck2Mesh, deck2Rail);
 
       const stairLen = Math.hypot(STAIR_Z_END - STAIR_Z_START, DECK2_Y);
       const stairAngle = Math.atan2(DECK2_Y, STAIR_Z_END - STAIR_Z_START);
       [STAIR_X_LEFT, STAIR_X_RIGHT].forEach(function (sx) {
         const ramp = new THREE.Mesh(
           new THREE.BoxGeometry(2.8, 0.25, stairLen),
-          new THREE.MeshStandardMaterial({ color: '#334155', roughness: 0.7 })
+          new THREE.MeshStandardMaterial({ color: '#273043', roughness: 0.65 })
         );
         ramp.position.set(sx, DECK2_Y / 2 - 0.05, (STAIR_Z_START + STAIR_Z_END) / 2);
         ramp.rotation.x = -stairAngle;
         scene.add(ramp);
       });
 
-      // 二樓主控台
       const boothDesk = new THREE.Mesh(
-        new THREE.BoxGeometry(2.2, 1.1, 1.0),
-        new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.4, metalness: 0.6 })
+        new THREE.BoxGeometry(2.3, 1.1, 1.05),
+        new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.4, metalness: 0.65 })
       );
       boothDesk.position.set(BOOTH_POS.x, DECK2_Y + 0.55, BOOTH_POS.z);
       const boothScreen = new THREE.Mesh(
-        new THREE.BoxGeometry(1.1, 0.65, 0.08),
+        new THREE.BoxGeometry(1.15, 0.65, 0.08),
         new THREE.MeshBasicMaterial({ color: '#facc15' })
       );
       boothScreen.position.set(BOOTH_POS.x, DECK2_Y + 1.35, BOOTH_POS.z);
@@ -618,7 +710,6 @@
         g.tagEl = tag;
       });
 
-      // 小遊戲 1：搶晶核
       const gems = [];
       for (let i = 0; i < 4; i++) {
         const gem = new THREE.Mesh(
@@ -630,7 +721,6 @@
         gems.push(gem);
       }
 
-      // 小遊戲 2：跳光波
       const pulseWave = new THREE.Mesh(
         new THREE.TorusGeometry(GAMES[1].r - 0.2, 0.1, 10, 44),
         new THREE.MeshBasicMaterial({ color: '#f472b6' })
@@ -639,7 +729,6 @@
       pulseWave.position.set(GAMES[1].x, 0.22, GAMES[1].z);
       scene.add(pulseWave);
 
-      // 小遊戲 3：踩色塊（3x3）
       const colorTiles = [];
       const colorTileHexes = [];
       for (let gx = -1; gx <= 1; gx++) {
@@ -661,7 +750,7 @@
         colorTiles[idx].material.color.set(hex);
       }
 
-      // 角色建立（Q版觀眾＋手持爆米花桶狀態）
+      // 角色建立
       function makeCapsule(r, len, mat) {
         const g = new THREE.Group();
         const cyl = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 18), mat);
@@ -689,7 +778,6 @@
         handR.position.set(0.48, 0.82, 0.05);
         rig.add(handL, handR);
 
-        // 拿取爆米花後手上的爆米花桶
         const bucketGroup = new THREE.Group();
         bucketGroup.visible = false;
         const cup = new THREE.Mesh(
@@ -791,7 +879,6 @@
         }
       }
 
-      // 開頭介面選擇器
       let previewChar = createCharacter('', chosenColor, chosenHat, true);
       previewChar.group.position.set(0, 0, -16.5);
       scene.add(previewChar.group);
@@ -835,27 +922,26 @@
         hatRow.appendChild(b);
       });
 
-      // 電影院燈光開關
       const lightBtn = document.getElementById('light-toggle-btn');
       function applyTheaterLights() {
         if (lightsOn) {
-          scene.background = new THREE.Color('#0f172a');
-          scene.fog = new THREE.FogExp2('#0f172a', 0.01);
-          hemiLight.intensity = 1.25;
-          dirLight.intensity = 1.15;
-          theaterSpotL.intensity = 1.7;
-          theaterSpotR.intensity = 1.7;
+          scene.background = new THREE.Color('#0b0e18');
+          scene.fog = new THREE.FogExp2('#0b0e18', 0.01);
+          hemiLight.intensity = 1.15;
+          dirLight.intensity = 1.05;
+          theaterSpotL.intensity = 1.9;
+          theaterSpotR.intensity = 1.9;
           rearGameLight.intensity = 1.5;
           sconceBulbs.forEach(function (b) { b.material.color.set('#fef08a'); });
           lightBtn.textContent = '💡 電影院燈：開';
         } else {
-          scene.background = new THREE.Color('#030408');
-          scene.fog = new THREE.FogExp2('#030408', 0.014);
-          hemiLight.intensity = 0.25;
-          dirLight.intensity = 0.15;
-          theaterSpotL.intensity = 0.1;
-          theaterSpotR.intensity = 0.1;
-          rearGameLight.intensity = 0.35;
+          scene.background = new THREE.Color('#020307');
+          scene.fog = new THREE.FogExp2('#020307', 0.013);
+          hemiLight.intensity = 0.28;
+          dirLight.intensity = 0.16;
+          theaterSpotL.intensity = 0.15;
+          theaterSpotR.intensity = 0.15;
+          rearGameLight.intensity = 0.4;
           sconceBulbs.forEach(function (b) { b.material.color.set('#334155'); });
           lightBtn.textContent = '🌑 電影院燈：關';
         }
@@ -865,42 +951,18 @@
         applyTheaterLights();
       };
 
-      // 超大螢幕 YouTube 播放（無其他推薦連結按鈕）
-      const screenOverlay = document.getElementById('cinema-screen-overlay');
-      const ytFrame = document.getElementById('cinema-yt-frame');
-      const screenStandby = document.getElementById('screen-standby');
-      let currentYtId = '';
-
-      function parseYouTubeId(input) {
-        if (!input) return '';
-        const s = input.trim();
-        if (/^[a-zA-Z0-9_-]{11}$/.test(s)) return s;
-        const m = s.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-        return m ? m[1] : '';
-      }
-
-      function castYouTubeToScreen(rawUrl) {
-        const vid = parseYouTubeId(rawUrl);
-        if (!vid) return false;
-        currentYtId = vid;
-        screenStandby.style.display = 'none';
-        ytFrame.src = 'https://www.youtube-nocookie.com/embed/' + vid + '?autoplay=1&rel=0&modestbranding=1';
-        return true;
-      }
-
-      // 連線同步（MQTT + BroadcastChannel）
       const myId = 'c_' + Math.random().toString(36).slice(2, 8);
       let me = null;
       const peers = new Map();
       const seenIds = new Set();
       let seq = 0;
-      const TOPIC = 'starlight_cinema_3d/hall_1/v1';
+      const TOPIC = 'starlight_cinema_3d/hall_1/v2';
       let mqttClient = null;
       let mqttReady = false;
       const connBadge = document.getElementById('conn-badge');
 
       let bc = null;
-      try { bc = new BroadcastChannel('starlight_cinema_bc_v1'); } catch (e) {}
+      try { bc = new BroadcastChannel('starlight_cinema_bc_v2'); } catch (e) {}
 
       function broadcast(payload) {
         seq += 1;
@@ -936,7 +998,7 @@
         sendState();
         broadcast({
           type: 'world',
-          ytId: currentYtId,
+          ytId: activeYtId,
           tiles: colorTileHexes,
           gems: gems.map(function (g) { return [Number(g.position.x.toFixed(2)), Number(g.position.z.toFixed(2))]; })
         });
@@ -984,8 +1046,8 @@
           p.lastSeen = performance.now();
           if (p.nameEl) p.nameEl.textContent = p.name + (p.score > 0 ? ' · ' + p.score + '分' : '');
         } else if (msg.type === 'cast_yt') {
-          if (msg.ytId && msg.ytId !== currentYtId) {
-            castYouTubeToScreen(msg.ytId);
+          if (msg.ytId && msg.ytId !== activeYtId) {
+            castYouTube(msg.ytId);
             if (entered) addChat('主控室', (msg.by || '觀眾') + ' 在大螢幕播放了 YouTube 影片');
           }
         } else if (msg.type === 'tile') {
@@ -993,7 +1055,7 @@
         } else if (msg.type === 'gem') {
           if (gems[msg.idx]) gems[msg.idx].position.set(msg.x, 0.65, msg.z);
         } else if (msg.type === 'world') {
-          if (msg.ytId && msg.ytId !== currentYtId) castYouTubeToScreen(msg.ytId);
+          if (msg.ytId && msg.ytId !== activeYtId) castYouTube(msg.ytId);
           if (Array.isArray(msg.tiles)) {
             msg.tiles.forEach(function (hex, i) { if (hex && hex !== '#27272a') paintTile(i, hex); });
           }
@@ -1038,7 +1100,6 @@
         connBadge.innerHTML = '<span class="dot-live"></span> 本機多分頁連線就緒';
       }
 
-      // 爆米花與二樓主控互動
       const ytModal = document.getElementById('yt-modal');
       function openYtModal() {
         ytModal.style.display = 'flex';
@@ -1054,13 +1115,13 @@
 
       document.getElementById('yt-cast-btn').onclick = function () {
         const raw = document.getElementById('yt-link-input').value;
-        if (!castYouTubeToScreen(raw)) {
+        if (!castYouTube(raw)) {
           alert('請輸入有效的 YouTube 網址或 11 碼影片 ID');
           return;
         }
         document.getElementById('yt-link-input').value = '';
-        broadcast({ type: 'cast_yt', ytId: currentYtId, by: me ? me.name : '觀眾' });
-        addChat('主控室', '已將 YouTube 影片投放到前方超大螢幕！');
+        broadcast({ type: 'cast_yt', ytId: activeYtId, by: me ? me.name : '觀眾' });
+        addChat('主控室', '已將 YouTube 影片投放到 3D 大螢幕！');
         closeYtModal();
       };
 
@@ -1073,7 +1134,6 @@
       document.getElementById('popcorn-btn').onclick = takePopcorn;
       document.getElementById('booth-btn').onclick = openYtModal;
 
-      // 排行榜與聊天
       const lbList = document.getElementById('lb-list');
       let lastLb = '';
       function updateLeaderboard() {
@@ -1119,7 +1179,6 @@
         broadcast({ type: 'chat', name: me.name, text: txt });
       };
 
-      // 進入電影院
       document.getElementById('enter-btn').onclick = function () {
         const nick = document.getElementById('nick-input').value.trim() || '影院觀眾';
         if (previewChar) {
@@ -1130,13 +1189,12 @@
         me.velY = 0;
         me.onGround = true;
         me.group.position.set(0, 0, 1.5);
-        me.group.rotation.y = Math.PI; // 面向前方超大螢幕
+        me.group.rotation.y = Math.PI;
         scene.add(me.group);
 
         entered = true;
         document.getElementById('start-screen').style.display = 'none';
         document.getElementById('hud').style.display = 'block';
-        screenOverlay.style.display = 'block';
         renderer.domElement.focus();
 
         addChat('影院系統', '歡迎 ' + nick + '！可坐椅子看片、去後方拿爆米花與玩小遊戲，或上二樓主控室放 YT。');
@@ -1150,7 +1208,6 @@
         addChat('影院系統', '已複製邀請連結，分享給朋友即可一起進電影院！');
       };
 
-      // 鍵盤與滑鼠控制（確保走路方向與碰撞正常）
       const keys = new Set();
       let nearPopcorn = false;
       let nearBooth = false;
@@ -1182,7 +1239,8 @@
         }
       };
 
-      let camYaw = Math.PI; // 預設從觀眾後方看向前方超大螢幕
+      // 左鍵拖曳轉視角：放大上下俯仰範圍（-0.35 ~ +1.38 rad）
+      let camYaw = Math.PI;
       let camPitch = 0.24;
       let camDist = 6.5;
       let dragging = false;
@@ -1200,13 +1258,13 @@
       window.addEventListener('pointerup', function () { dragging = false; });
       window.addEventListener('pointermove', function (e) {
         if (!dragging) return;
-        camYaw -= (e.clientX - px) * 0.0065;
-        camPitch = Math.max(0.06, Math.min(0.95, camPitch + (e.clientY - py) * 0.0055));
+        camYaw -= (e.clientX - px) * 0.008;
+        camPitch = Math.max(-0.35, Math.min(1.38, camPitch + (e.clientY - py) * 0.0075));
         px = e.clientX;
         py = e.clientY;
       });
       renderer.domElement.addEventListener('wheel', function (e) {
-        camDist = Math.max(3.5, Math.min(14, camDist + e.deltaY * 0.004));
+        camDist = Math.max(3.2, Math.min(15, camDist + e.deltaY * 0.0045));
       }, { passive: true });
 
       window.addEventListener('resize', function () {
@@ -1215,39 +1273,6 @@
         renderer.setSize(window.innerWidth, window.innerHeight);
       });
       window.addEventListener('beforeunload', function () { if (entered) broadcast({ type: 'bye' }); });
-
-      // 同步 2D YouTube 螢幕位置至 3D 幕布框
-      const screenCornerTL = new THREE.Vector3(-10.8, 13.2, MIN_Z + 0.48);
-      const screenCornerBR = new THREE.Vector3(10.8, 1.2, MIN_Z + 0.48);
-
-      function syncOverlayTo3DScreen() {
-        if (!entered) {
-          screenOverlay.style.display = 'none';
-          return;
-        }
-        const tl = screenCornerTL.clone().project(camera);
-        const br = screenCornerBR.clone().project(camera);
-        if (tl.z > 1 || br.z > 1) {
-          screenOverlay.style.display = 'none';
-          return;
-        }
-        const x1 = (tl.x * 0.5 + 0.5) * window.innerWidth;
-        const y1 = (-tl.y * 0.5 + 0.5) * window.innerHeight;
-        const x2 = (br.x * 0.5 + 0.5) * window.innerWidth;
-        const y2 = (-br.y * 0.5 + 0.5) * window.innerHeight;
-        const w = x2 - x1;
-        const h = y2 - y1;
-        if (w < 40 || h < 24) {
-          screenOverlay.style.display = 'none';
-          return;
-        }
-        screenOverlay.style.display = 'block';
-        screenOverlay.style.left = x1 + 'px';
-        screenOverlay.style.top = y1 + 'px';
-        screenOverlay.style.width = w + 'px';
-        screenOverlay.style.height = h + 'px';
-        screenOverlay.style.transform = 'none';
-      }
 
       function placeLabel(worldVec, el) {
         if (!el || !entered) {
@@ -1277,7 +1302,8 @@
         const dt = Math.min(0.05, (now - lastT) / 1000);
         lastT = now;
 
-        // 動畫物件
+        draw3DScreen(now);
+
         gems.forEach(function (g, i) {
           g.rotation.y += dt * 2.4;
           g.position.y = 0.65 + Math.sin(now * 0.004 + i) * 0.14;
@@ -1292,7 +1318,6 @@
         if (entered && me) {
           if (!document.hasFocus()) keys.clear();
 
-          // 水平移動計算（W/上 為畫面/相機前方，D/右 為畫面/相機右側）
           let fwd = 0;
           let right = 0;
           if (keys.has('KeyW') || keys.has('ArrowUp')) fwd += 1;
@@ -1317,11 +1342,9 @@
             let nextX = me.group.position.x + vx * speed * dt;
             let nextZ = me.group.position.z + vz * speed * dt;
 
-            // 影院邊界限制
             nextX = Math.max(-HALF_W + 0.6, Math.min(HALF_W - 0.6, nextX));
             nextZ = Math.max(MIN_Z + 1.2, Math.min(MAX_Z - 0.6, nextZ));
 
-            // 椅子碰撞推開
             for (let i = 0; i < chairColliders.length; i++) {
               const c = chairColliders[i];
               const dx = nextX - c.x;
@@ -1339,7 +1362,6 @@
             me.group.rotation.y = Math.atan2(vx, vz);
           }
 
-          // 地面與二樓階梯高度
           const groundY = getFloorHeightAt(me.group.position.x, me.group.position.z);
           me.velY -= 21 * dt;
           me.group.position.y += me.velY * dt;
@@ -1351,7 +1373,6 @@
 
           animateWalk(me, dt, now);
 
-          // 互動偵測：爆米花機 & 二樓主控室
           nearPopcorn = Math.hypot(me.group.position.x - POPCORN_POS.x, me.group.position.z - POPCORN_POS.z) <= POPCORN_POS.r;
           nearBooth = Math.hypot(me.group.position.x - BOOTH_POS.x, me.group.position.z - BOOTH_POS.z) <= BOOTH_POS.r &&
                       Math.abs(me.group.position.y - DECK2_Y) < 1.2;
@@ -1359,7 +1380,6 @@
           popcornBtn.style.display = nearPopcorn ? 'inline-block' : 'none';
           boothBtn.style.display = nearBooth ? 'inline-block' : 'none';
 
-          // 後方多人小遊戲判定
           let activeGame = null;
           for (let i = 0; i < GAMES.length; i++) {
             const g = GAMES[i];
@@ -1418,7 +1438,6 @@
           if (me.nameEl) me.nameEl.textContent = me.name + (me.score > 0 ? ' · ' + me.score + '分' : '');
           placeLabel(new THREE.Vector3(me.group.position.x, me.group.position.y + 2.45, me.group.position.z), me.tagEl);
 
-          // 遠端玩家更新
           peers.forEach(function (p, id) {
             if (now - p.lastSeen > 10000) {
               removePeer(id, ' 離開了電影院。');
@@ -1445,15 +1464,13 @@
             sendState();
           }
 
-          // 相機跟隨
-          const lookAtTarget = new THREE.Vector3(me.group.position.x, me.group.position.y + 1.45, me.group.position.z);
+          const lookAtTarget = new THREE.Vector3(me.group.position.x, me.group.position.y + 1.5, me.group.position.z);
           const camX = lookAtTarget.x + Math.sin(camYaw) * Math.cos(camPitch) * camDist;
-          const camY = Math.max(0.8, lookAtTarget.y + Math.sin(camPitch) * camDist);
+          const camY = Math.max(0.5, lookAtTarget.y + Math.sin(camPitch) * camDist);
           const camZ = lookAtTarget.z + Math.cos(camYaw) * Math.cos(camPitch) * camDist;
-          camera.position.lerp(new THREE.Vector3(camX, camY, camZ), Math.min(1, dt * 12));
+          camera.position.lerp(new THREE.Vector3(camX, camY, camZ), Math.min(1, dt * 14));
           camera.lookAt(lookAtTarget);
 
-          // 場景指標標籤
           placeLabel(new THREE.Vector3(POPCORN_POS.x, 3.0, POPCORN_POS.z), popcornTag);
           placeLabel(new THREE.Vector3(BOOTH_POS.x, DECK2_Y + 2.2, BOOTH_POS.z), boothTag);
           GAMES.forEach(function (g) {
@@ -1469,7 +1486,6 @@
         }
 
         renderer.render(scene, camera);
-        syncOverlayTo3DScreen();
       }
 
       requestAnimationFrame(loop);
