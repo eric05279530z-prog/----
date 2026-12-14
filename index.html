@@ -12,8 +12,44 @@
       background: #02050e; color: #f8fafc;
     }
     #canvas-wrap { position: fixed; inset: 0; z-index: 1; }
-    #css3d-wrap { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
     canvas { display: block; width: 100%; height: 100%; touch-action: none; outline: none; }
+
+    /* YouTube 懸浮同步巨幕（當播放 YouTube 連結時顯示於視野上方） */
+    #yt-floating-theater {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(560px, 86vw);
+      aspect-ratio: 16 / 9;
+      background: #020617;
+      border: 2px solid #38bdf8;
+      border-radius: 16px;
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.85), 0 0 28px rgba(56, 189, 248, 0.55);
+      z-index: 8;
+      display: none;
+      overflow: hidden;
+    }
+    #yt-floating-theater iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+    .yt-close-theater {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 9;
+      background: rgba(2, 6, 23, 0.85);
+      color: #e0f2fe;
+      border: 1px solid rgba(56, 189, 248, 0.6);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
 
     #labels-layer { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
     .floating-tag {
@@ -37,26 +73,6 @@
       background: rgba(10, 18, 36, 0.88); border: 1px solid rgba(56, 189, 248, 0.65);
       padding: 4px 12px; border-radius: 999px;
       box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
-    }
-
-    /* 16:9 環形寬螢幕（pointer-events: none 防止吃掉滑鼠與鍵盤焦點） */
-    .ring-screen-panel {
-      width: 960px;
-      height: 540px;
-      background: #020617;
-      border: 6px solid #38bdf8;
-      border-radius: 20px;
-      box-shadow: 0 0 50px rgba(56, 189, 248, 0.85), inset 0 0 24px rgba(56, 189, 248, 0.4);
-      overflow: hidden;
-      position: relative;
-      pointer-events: none;
-    }
-    .ring-screen-panel video {
-      width: 100%;
-      height: 100%;
-      display: block;
-      object-fit: cover;
-      background: #000;
     }
 
     #start-screen {
@@ -174,7 +190,7 @@
       border: 1px solid rgba(125, 211, 252, 0.65); backdrop-filter: blur(12px);
       color: #ffffff; padding: 8px 20px; border-radius: 999px;
       font-size: 13px; font-weight: 800; letter-spacing: 0.04em;
-      display: none; white-space: nowrap;
+      display: none; white-space: nowrap; z-index: 7;
     }
 
     #yt-modal {
@@ -184,7 +200,7 @@
       pointer-events: auto; padding: 16px;
     }
     .yt-console-card {
-      width: 100%; max-width: 460px;
+      width: 100%; max-width: 470px;
       background: linear-gradient(160deg, rgba(12, 22, 44, 0.96), rgba(6, 12, 28, 0.98));
       border: 1px solid rgba(56, 189, 248, 0.65);
       border-radius: 22px; padding: 22px;
@@ -212,6 +228,12 @@
       padding: 10px 16px; border-radius: 12px; border: none;
       background: linear-gradient(90deg, #0284c7, #a855f7);
       color: #ffffff; font-size: 13px; font-weight: 900; cursor: pointer;
+    }
+    .local-file-btn {
+      width: 100%; padding: 10px 14px; margin-bottom: 12px;
+      border-radius: 12px; border: 1px dashed rgba(56, 189, 248, 0.65);
+      background: rgba(14, 165, 233, 0.16); color: #7dd3fc;
+      font-size: 13px; font-weight: 900; cursor: pointer; text-align: center;
     }
     .preset-list { display: flex; flex-direction: column; gap: 8px; }
     .preset-item {
@@ -282,14 +304,19 @@
 </head>
 <body>
   <div id="canvas-wrap"></div>
-  <div id="css3d-wrap"></div>
   <div id="labels-layer"></div>
+
+  <!-- YouTube 同步投影劇院（支援 GitHub Pages https:// 網域全場同步播放 YouTube） -->
+  <div id="yt-floating-theater">
+    <button class="yt-close-theater" id="close-yt-theater">收起 YT 螢幕 ✕</button>
+    <iframe id="yt-iframe" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+  </div>
 
   <div id="start-screen">
     <div class="holo-card">
       <div class="holo-badge" id="net-badge"><span class="pulse-dot warn"></span> 正在連接全球公共空間站...</div>
       <h1>星際泡泡空間站 3D</h1>
-      <p>支援中文輸入法防卡鍵移動、全分頁即時同步、四大能量光圈，以及 360° 環形 16:9 同步巨幕！</p>
+      <p>支援 360° 原生 WebGL 環形巨幕、GitHub Pages 同步播放 YouTube 影片、中文防卡鍵移動與四大能量光圈！</p>
 
       <label class="field-label" for="player-name">星際代號 / 名字</label>
       <input id="player-name" class="name-input" type="text" maxlength="12" value="星際小旅人" />
@@ -311,22 +338,26 @@
         <button class="close-modal-btn" id="close-yt-modal">✕</button>
       </div>
       <div class="yt-input-row">
-        <input id="yt-url-input" class="yt-url-input" type="text" placeholder="貼上公開 MP4 影片網址或頻道名稱..." />
+        <input id="yt-url-input" class="yt-url-input" type="text" placeholder="貼上 YouTube 網址 或 公開 MP4 影片連結..." />
         <button id="yt-play-btn" class="yt-play-btn">全場投影</button>
       </div>
-      <div class="field-label">快速點播全息串流頻道（免伺服器、全裝置全場同步播放）</div>
+
+      <input type="file" id="local-video-input" accept="video/*" style="display:none;" />
+      <button type="button" class="local-file-btn" id="pick-local-video-btn">📂 選擇電腦本機 MP4 影片投影到 360° 環形螢幕</button>
+
+      <div class="field-label">一鍵切換 360° 環形螢幕全場同步頻道</div>
       <div class="preset-list">
-        <div class="preset-item" data-url="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4" data-title="科幻電影：Tears of Steel 鋼鐵之淚">
-          <span>🤖 科幻電影：Tears of Steel 鋼鐵之淚</span><span>投影 ▶</span>
+        <div class="preset-item" data-type="mp4" data-url="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" data-title="全息自然光影：綻放之花 (MDN CDN)">
+          <span>🌸 全息自然光影：綻放之花 (極速載入)</span><span>投影 ▶</span>
         </div>
-        <div class="preset-item" data-url="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" data-title="3D 動畫劇場：Big Buck Bunny">
+        <div class="preset-item" data-type="mp4" data-url="https://media.w3.org/2010/05/sintel/trailer.mp4" data-title="奇幻動畫預告：Sintel 尋龍記 (W3C CDN)">
+          <span>🐉 奇幻動畫預告：Sintel 尋龍記</span><span>投影 ▶</span>
+        </div>
+        <div class="preset-item" data-type="mp4" data-url="https://media.w3.org/2010/05/bunny/trailer.mp4" data-title="3D 動畫劇場：Big Buck Bunny (W3C CDN)">
           <span>🐰 3D 動畫劇場：Big Buck Bunny</span><span>投影 ▶</span>
         </div>
-        <div class="preset-item" data-url="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4" data-title="奇幻冒險短片：Sintel 尋龍記">
-          <span>🐉 奇幻冒險短片：Sintel 尋龍記</span><span>投影 ▶</span>
-        </div>
-        <div class="preset-item" data-url="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4" data-title="超現實機械世界：Elephants Dream">
-          <span>⚙️ 超現實機械世界：Elephants Dream</span><span>投影 ▶</span>
+        <div class="preset-item" data-type="yt" data-url="https://www.youtube.com/watch?v=jfKfPfyJRdk" data-title="YouTube 直播：Lofi Hip Hop Radio">
+          <span>🎧 YouTube 直播：Lofi Hip Hop Radio</span><span>投影 ▶</span>
         </div>
       </div>
     </div>
@@ -369,7 +400,6 @@
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/renderers/CSS3DRenderer.js"></script>
   <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
   <script>
     (function () {
@@ -404,14 +434,12 @@
       }
 
       const wrap = document.getElementById('canvas-wrap');
-      const css3dWrap = document.getElementById('css3d-wrap');
       const labelsLayer = document.getElementById('labels-layer');
 
       const scene = new THREE.Scene();
       scene.background = new THREE.Color('#02050e');
       scene.fog = new THREE.FogExp2('#02050e', 0.009);
 
-      const cssScene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 300);
 
       const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -419,10 +447,6 @@
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.domElement.tabIndex = 0;
       wrap.appendChild(renderer.domElement);
-
-      const cssRenderer = new THREE.CSS3DRenderer();
-      cssRenderer.setSize(window.innerWidth, window.innerHeight);
-      css3dWrap.appendChild(cssRenderer.domElement);
 
       scene.add(new THREE.HemisphereLight('#93c5fd', '#1e1b4b', 1.3));
       const keyLight = new THREE.DirectionalLight('#f0f9ff', 1.45);
@@ -496,11 +520,11 @@
       scene.add(coreGroup);
 
       // =========================================================================
-      // 360° 環形巨幕架構（四面 16:9 寬螢幕 + 正向頂部跑馬燈，全裝置跨機同步播放）
+      // 原生 WebGL 360° 環形寬螢幕（永不黑屏、直接渲染影片畫素 + 動態全息光波備援）
       // =========================================================================
       const ringRadius = 35;
       const ringHeight = 14.5;
-      const screenHalfH = 5.6;
+      const screenHalfH = 5.8;
 
       const ringFrameTop = new THREE.Mesh(
         new THREE.TorusGeometry(ringRadius, 0.25, 12, 96),
@@ -531,8 +555,27 @@
       topTicker.position.y = ringHeight + screenHalfH + 0.85;
       scene.add(ringFrameTop, ringFrameBot, topTicker);
 
-      let currentStreamUrl = 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4';
-      let currentStreamTitle = '科幻電影：Tears of Steel 鋼鐵之淚';
+      // 建立高解析度 16:9 動態畫布貼圖（確保即使外部影片還在緩衝也永遠有炫麗畫面，影片就緒立刻無縫切換）
+      const screenCanvas = document.createElement('canvas');
+      screenCanvas.width = 1280;
+      screenCanvas.height = 720;
+      const screenCtx = screenCanvas.getContext('2d');
+      const screenTexture = new THREE.CanvasTexture(screenCanvas);
+      screenTexture.minFilter = THREE.LinearFilter;
+      screenTexture.magFilter = THREE.LinearFilter;
+      screenTexture.wrapS = THREE.RepeatWrapping;
+      screenTexture.repeat.set(-1, 1);
+
+      const ringVideoEl = document.createElement('video');
+      ringVideoEl.crossOrigin = 'anonymous';
+      ringVideoEl.loop = true;
+      ringVideoEl.muted = true;
+      ringVideoEl.playsInline = true;
+      ringVideoEl.preload = 'auto';
+
+      let currentStreamType = 'mp4';
+      let currentStreamUrl = 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4';
+      let currentStreamTitle = '全息自然光影：綻放之花 (MDN CDN)';
       let screenMuted = true;
 
       function updateTickerCanvas() {
@@ -547,57 +590,107 @@
       }
       updateTickerCanvas();
 
-      const screenVideos = [];
-      const screenAngles = [0, Math.PI / 2, Math.PI, -Math.PI / 2];
-
-      screenAngles.forEach(function (ang, idx) {
-        const panel = document.createElement('div');
-        panel.className = 'ring-screen-panel';
-
-        const videoEl = document.createElement('video');
-        videoEl.loop = true;
-        videoEl.muted = true;
-        videoEl.playsInline = true;
-        videoEl.autoplay = true;
-        videoEl.crossOrigin = 'anonymous';
-        videoEl.src = currentStreamUrl;
-
-        panel.appendChild(videoEl);
-
-        const cssObj = new THREE.CSS3DObject(panel);
-        cssObj.position.set(
-          Math.sin(ang) * (ringRadius - 0.6),
-          ringHeight,
-          Math.cos(ang) * (ringRadius - 0.6)
+      // 在環形牆面建立 4 面 16:9 弧形巨幕
+      const arcAngle = Math.PI / 2.7;
+      for (let i = 0; i < 4; i++) {
+        const thetaStart = i * (Math.PI / 2) - arcAngle / 2;
+        const arcGeo = new THREE.CylinderGeometry(
+          ringRadius - 0.3,
+          ringRadius - 0.3,
+          screenHalfH * 2,
+          36,
+          1,
+          true,
+          thetaStart,
+          arcAngle
         );
-        cssObj.lookAt(0, ringHeight, 0);
-        cssObj.scale.set(0.02, 0.02, 0.02);
-        cssScene.add(cssObj);
+        const arcMat = new THREE.MeshBasicMaterial({
+          map: screenTexture,
+          side: THREE.BackSide
+        });
+        const arcMesh = new THREE.Mesh(arcGeo, arcMat);
+        arcMesh.position.y = ringHeight;
+        scene.add(arcMesh);
+      }
 
-        screenVideos.push(videoEl);
-      });
+      const ytTheater = document.getElementById('yt-floating-theater');
+      const ytIframe = document.getElementById('yt-iframe');
+      document.getElementById('close-yt-theater').onclick = function () {
+        ytTheater.style.display = 'none';
+        ytIframe.src = '';
+      };
 
-      function setRingVideoStream(url, titleText) {
-        if (!url) return;
+      function extractYouTubeId(rawUrl) {
+        if (!rawUrl) return null;
+        const trimmed = rawUrl.trim();
+        if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
+        const m = trimmed.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+        return m ? m[1] : null;
+      }
+
+      function applyMediaStream(type, url, titleText) {
+        currentStreamType = type || 'mp4';
         currentStreamUrl = url;
-        currentStreamTitle = titleText || '自訂串流影片';
+        currentStreamTitle = titleText || '全息同步影片';
         updateTickerCanvas();
 
-        screenVideos.forEach(function (v, idx) {
-          v.src = currentStreamUrl;
-          v.muted = (idx === 0) ? screenMuted : true;
-          v.play().catch(function () {});
-        });
+        if (currentStreamType === 'yt') {
+          const ytId = extractYouTubeId(url);
+          if (ytId) {
+            const originParam = window.location.origin && window.location.origin.startsWith('http')
+              ? '&origin=' + encodeURIComponent(window.location.origin)
+              : '';
+            ytIframe.src = 'https://www.youtube-nocookie.com/embed/' + ytId + '?autoplay=1&mute=' + (screenMuted ? '1' : '0') + '&playsinline=1&rel=0' + originParam;
+            ytTheater.style.display = 'block';
+          }
+        } else {
+          ytTheater.style.display = 'none';
+          ytIframe.src = '';
+          ringVideoEl.src = url;
+          ringVideoEl.muted = screenMuted;
+          ringVideoEl.play().catch(function () {});
+        }
       }
+
+      ringVideoEl.src = currentStreamUrl;
 
       document.getElementById('sound-toggle-btn').onclick = function () {
         screenMuted = !screenMuted;
         this.textContent = screenMuted ? '🔇 巨幕聲音：關' : '🔊 巨幕聲音：開';
-        screenVideos.forEach(function (v, idx) {
-          v.muted = (idx === 0) ? screenMuted : true;
-          v.play().catch(function () {});
-        });
+        ringVideoEl.muted = screenMuted;
+        ringVideoEl.play().catch(function () {});
+        if (currentStreamType === 'yt') {
+          applyMediaStream('yt', currentStreamUrl, currentStreamTitle);
+        }
       };
+
+      function drawScreenFrame(now) {
+        if (ringVideoEl.readyState >= 2 && !ringVideoEl.paused && ringVideoEl.videoWidth > 0) {
+          screenCtx.drawImage(ringVideoEl, 0, 0, screenCanvas.width, screenCanvas.height);
+        } else {
+          const grad = screenCtx.createLinearGradient(0, 0, 1280, 720);
+          grad.addColorStop(0, '#071329');
+          grad.addColorStop(0.5, '#1e1b4b');
+          grad.addColorStop(1, '#091a38');
+          screenCtx.fillStyle = grad;
+          screenCtx.fillRect(0, 0, 1280, 720);
+
+          // 動態音浪光條
+          for (let i = 0; i < 48; i++) {
+            const h = 60 + Math.abs(Math.sin(now * 0.004 + i * 0.35)) * 240;
+            screenCtx.fillStyle = i % 2 === 0 ? 'rgba(56, 189, 248, 0.55)' : 'rgba(192, 132, 252, 0.55)';
+            screenCtx.fillRect(80 + i * 24, 360 - h / 2, 14, h);
+          }
+          screenCtx.fillStyle = '#e0f2fe';
+          screenCtx.font = 'bold 42px sans-serif';
+          screenCtx.textAlign = 'center';
+          screenCtx.fillText(currentStreamTitle, 640, 140);
+          screenCtx.fillStyle = '#7dd3fc';
+          screenCtx.font = 'bold 26px sans-serif';
+          screenCtx.fillText('AETHER ORBIT 360° HOLOGRAPHIC THEATER', 640, 610);
+        }
+        screenTexture.needsUpdate = true;
+      }
 
       // 場地邊緣：點播控制台
       const consolePos = { x: -11, z: 11, r: 3.4 };
@@ -998,13 +1091,13 @@
       const seenMsgIds = new Set();
       let msgCounter = 0;
 
-      const ROOM_TOPIC = 'aether_orbit_3d/public_plaza/v5';
+      const ROOM_TOPIC = 'aether_orbit_3d/public_plaza/v6';
       let mqttClient = null;
       let cloudConnected = false;
       const netBadge = document.getElementById('net-badge');
 
       let bc = null;
-      try { bc = new BroadcastChannel('aether_orbit_bc_v9'); } catch (e) {}
+      try { bc = new BroadcastChannel('aether_orbit_bc_v10'); } catch (e) {}
 
       function connectCloudSync() {
         if (typeof mqtt === 'undefined') {
@@ -1073,7 +1166,11 @@
           treeOrbs: placedTreeOrbs.map(function (o) {
             return { id: o.id, ownerName: o.ownerName, color: o.color, angle: o.angle, radius: o.radius, height: o.height };
           }),
-          video: { url: currentStreamUrl, title: currentStreamTitle }
+          media: currentStreamUrl.startsWith('blob:') ? null : {
+            mediaType: currentStreamType,
+            url: currentStreamUrl,
+            title: currentStreamTitle
+          }
         });
       }
 
@@ -1114,9 +1211,9 @@
           }
         } else if (msg.type === 'place_orb') {
           addOrbToWishTree(msg.orb);
-        } else if (msg.type === 'set_stream') {
+        } else if (msg.type === 'set_media') {
           if (msg.url && msg.url !== currentStreamUrl) {
-            setRingVideoStream(msg.url, msg.title);
+            applyMediaStream(msg.mediaType, msg.url, msg.title);
             if (entered) appendChat('環形巨幕', (msg.by || '旅人') + ' 切換了頻道：' + (msg.title || msg.url));
           }
         } else if (msg.type === 'world_sync') {
@@ -1133,8 +1230,8 @@
           if (Array.isArray(msg.treeOrbs)) {
             msg.treeOrbs.forEach(addOrbToWishTree);
           }
-          if (msg.video && msg.video.url && msg.video.url !== currentStreamUrl) {
-            setRingVideoStream(msg.video.url, msg.video.title);
+          if (msg.media && msg.media.url && msg.media.url !== currentStreamUrl) {
+            applyMediaStream(msg.media.mediaType, msg.media.url, msg.media.title);
           }
         } else if (msg.type === 'chat') {
           if (!entered) return;
@@ -1204,25 +1301,48 @@
         if (e.target === ytModal) closeYtConsole();
       });
 
+      // 選取本機影片
+      const localVideoInput = document.getElementById('local-video-input');
+      document.getElementById('pick-local-video-btn').onclick = function () {
+        localVideoInput.click();
+      };
+      localVideoInput.onchange = function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const blobUrl = URL.createObjectURL(file);
+        applyMediaStream('mp4', blobUrl, '本機影片：' + file.name);
+        appendChat('環形巨幕', '已投放本機影片至 360° 環形螢幕：' + file.name);
+        closeYtConsole();
+      };
+
       document.getElementById('yt-play-btn').onclick = function () {
         const url = document.getElementById('yt-url-input').value.trim();
-        if (!url || !/^https?:\/\//i.test(url)) {
-          alert('請貼上以 http:// 或 https:// 開頭的公開影片網址（如 .mp4 串流連結）');
-          return;
+        if (!url) return;
+        const ytId = extractYouTubeId(url);
+        if (ytId) {
+          const title = 'YouTube 同步影片 (' + ytId + ')';
+          applyMediaStream('yt', url, title);
+          broadcast({ type: 'set_media', mediaType: 'yt', url: url, title: title, by: me ? me.name : '旅人' });
+          appendChat('環形巨幕', '已將 YouTube 影片同步投影至全場！');
+          closeYtConsole();
+        } else if (/^https?:\/\//i.test(url)) {
+          const title = '自訂串流影片';
+          applyMediaStream('mp4', url, title);
+          broadcast({ type: 'set_media', mediaType: 'mp4', url: url, title: title, by: me ? me.name : '旅人' });
+          appendChat('環形巨幕', '已將串流影片同步投影至 360° 環形螢幕！');
+          closeYtConsole();
+        } else {
+          alert('請貼上有效的 YouTube 連結或以 https:// 開頭的 MP4 影片網址');
         }
-        const title = '自訂串流影片';
-        setRingVideoStream(url, title);
-        broadcast({ type: 'set_stream', url: url, title: title, by: me ? me.name : '旅人' });
-        appendChat('環形巨幕', '已將串流影片同步投影至 360° 環形螢幕！');
-        closeYtConsole();
       };
 
       document.querySelectorAll('.preset-item').forEach(function (el) {
         el.onclick = function () {
+          const mType = el.getAttribute('data-type');
           const url = el.getAttribute('data-url');
           const title = el.getAttribute('data-title');
-          setRingVideoStream(url, title);
-          broadcast({ type: 'set_stream', url: url, title: title, by: me ? me.name : '旅人' });
+          applyMediaStream(mType, url, title);
+          broadcast({ type: 'set_media', mediaType: mType, url: url, title: title, by: me ? me.name : '旅人' });
           appendChat('環形巨幕', '已全場同步切換頻道：' + title);
           closeYtConsole();
         };
@@ -1301,8 +1421,7 @@
         document.getElementById('hud').style.display = 'block';
         renderer.domElement.focus();
 
-        // 啟動環形螢幕串流播放
-        screenVideos.forEach(function (v) { v.play().catch(function () {}); });
+        ringVideoEl.play().catch(function () {});
 
         appendChat('空間站系統', '歡迎 ' + rawName + ' 連入公共頻道！四大能量圈與 360° 環形巨幕已就緒。');
         renderLeaderboard();
@@ -1314,7 +1433,7 @@
         if (navigator.clipboard) {
           navigator.clipboard.writeText(window.location.href).catch(function () {});
         }
-        appendChat('空間站系統', '已複製目前網址！不同裝置或新分頁開啟此檔案即可即時同場遊玩。');
+        appendChat('空間站系統', '已複製目前網址！傳給朋友或開新分頁即可即時同場遊玩。');
       };
 
       const chatLog = document.getElementById('chat-log');
@@ -1343,7 +1462,6 @@
         broadcast({ type: 'chat', name: me.name, text: text });
       };
 
-      // 使用 e.code（實體鍵盤位置）偵測移動，中文注音輸入法下也能 100% 正常移動不卡鍵
       const activeCodes = new Set();
       let nearConsole = false;
       let nearTree = false;
@@ -1419,7 +1537,6 @@
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
         renderer.setSize(window.innerWidth, window.innerHeight);
-        cssRenderer.setSize(window.innerWidth, window.innerHeight);
       });
       window.addEventListener('beforeunload', function () { if (entered) broadcast({ type: 'bye' }); });
       window.addEventListener('pagehide', function () { if (entered) broadcast({ type: 'bye' }); });
@@ -1455,6 +1572,7 @@
         const dt = Math.min(0.05, (now - lastTime) / 1000);
         lastTime = now;
 
+        drawScreenFrame(now);
         bannerTex.offset.x -= dt * 0.04;
 
         coreCrystal.rotation.y += dt * 1.4;
@@ -1710,7 +1828,6 @@
         }
 
         renderer.render(scene, camera);
-        cssRenderer.render(cssScene, camera);
       }
 
       requestAnimationFrame(animate);
