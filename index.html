@@ -69,73 +69,131 @@
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
     }
 
-    /* 專屬純背景開始介面（完全不透出現場 3D 場景） */
+    /* 旗艦劇院級開頭介面 */
     #start-screen {
       position: fixed; inset: 0; z-index: 30;
       display: flex; align-items: center; justify-content: center; padding: 20px;
       background:
-        radial-gradient(circle at 20% 20%, rgba(185, 28, 28, 0.35), transparent 48%),
-        radial-gradient(circle at 80% 75%, rgba(234, 179, 8, 0.25), transparent 50%),
-        linear-gradient(135deg, #060811 0%, #110b1c 50%, #070a14 100%);
+        radial-gradient(ellipse at 50% -10%, rgba(250, 204, 21, 0.24), transparent 55%),
+        radial-gradient(circle at 15% 85%, rgba(185, 28, 28, 0.36), transparent 50%),
+        radial-gradient(circle at 85% 85%, rgba(56, 189, 248, 0.22), transparent 50%),
+        linear-gradient(160deg, #05070e 0%, #12091c 48%, #070a14 100%);
+      overflow: hidden;
+    }
+    #start-screen::before {
+      content: "";
+      position: absolute; inset: 0;
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1px),
+        radial-gradient(rgba(250, 204, 21, 0.22) 1px, transparent 1px);
+      background-size: 46px 46px, 74px 74px;
+      background-position: 0 0, 23px 23px;
+      opacity: 0.45;
+      pointer-events: none;
     }
     .entry-card {
-      width: 100%; max-width: 430px;
-      background: #0f1320;
-      border: 1px solid rgba(250, 204, 21, 0.5);
-      border-radius: 22px; padding: 28px 26px;
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.95);
+      position: relative;
+      width: 100%; max-width: 460px;
+      background: linear-gradient(180deg, rgba(19, 24, 39, 0.96) 0%, rgba(11, 14, 24, 0.98) 100%);
+      border: 1.5px solid rgba(250, 204, 21, 0.62);
+      border-radius: 26px; padding: 30px 28px;
+      box-shadow:
+        0 32px 80px rgba(0, 0, 0, 0.95),
+        0 0 40px rgba(234, 179, 8, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    .brand-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .brand-en {
+      font-size: 11px; font-weight: 900; letter-spacing: 0.22em;
+      color: #fde047; text-transform: uppercase;
     }
     .entry-tag {
       display: inline-flex; align-items: center; gap: 6px;
-      font-size: 11px; font-weight: 900; letter-spacing: 0.12em;
-      color: #facc15; background: rgba(250, 204, 21, 0.14);
-      border: 1px solid rgba(250, 204, 21, 0.35);
-      padding: 4px 12px; border-radius: 999px; margin-bottom: 10px;
+      font-size: 11px; font-weight: 800;
+      color: #e2e8f0; background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      padding: 4px 11px; border-radius: 999px;
     }
-    .entry-card h1 { font-size: 24px; font-weight: 900; color: #ffffff; margin-bottom: 6px; }
-    .entry-card p { font-size: 12.5px; color: #94a3b8; line-height: 1.6; margin-bottom: 16px; }
+    .entry-card h1 {
+      font-size: 26px; font-weight: 900; letter-spacing: 0.04em;
+      background: linear-gradient(90deg, #ffffff 0%, #fef08a 55%, #f59e0b 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+    .feature-pills {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px;
+    }
+    .feat-pill {
+      font-size: 11px; font-weight: 700; color: #cbd5e1;
+      background: rgba(30, 41, 59, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      padding: 4px 10px; border-radius: 8px;
+    }
     .avatar-preview-strip {
-      display: flex; align-items: center; gap: 12px;
-      background: #161b2c; border: 1px solid rgba(148, 163, 184, 0.22);
-      border-radius: 14px; padding: 10px 14px; margin-bottom: 16px;
+      display: flex; align-items: center; gap: 14px;
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.75), rgba(15, 23, 42, 0.9));
+      border: 1px solid rgba(250, 204, 21, 0.32);
+      border-radius: 16px; padding: 12px 16px; margin-bottom: 18px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
     .avatar-badge {
-      width: 42px; height: 42px; border-radius: 50%;
+      width: 48px; height: 48px; border-radius: 15px;
       display: flex; align-items: center; justify-content: center;
-      font-size: 20px; font-weight: 900; color: #090d16;
-      box-shadow: 0 0 18px rgba(255, 255, 255, 0.25);
+      font-size: 24px; font-weight: 900; color: #090d16;
+      border: 2px solid rgba(255, 255, 255, 0.7);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+      transition: all 0.2s;
     }
-    .avatar-meta { font-size: 12px; color: #cbd5e1; font-weight: 700; }
-    .avatar-meta strong { display: block; font-size: 14px; color: #ffffff; margin-bottom: 2px; }
+    .avatar-meta { font-size: 12px; color: #94a3b8; font-weight: 700; }
+    .avatar-meta strong { display: block; font-size: 15.5px; color: #ffffff; margin-bottom: 3px; }
     .field-label {
-      display: block; font-size: 11.5px; font-weight: 800; color: #e2e8f0;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11.5px; font-weight: 800; color: #e2e8f0;
       letter-spacing: 0.08em; margin-bottom: 8px;
     }
     .name-input {
       width: 100%; padding: 12px 15px; border-radius: 12px;
       border: 1px solid rgba(148, 163, 184, 0.35);
-      background: #090c14; color: #ffffff;
+      background: #080b12; color: #ffffff;
       font-size: 15px; font-weight: 700; outline: none; margin-bottom: 16px;
       user-select: text; -webkit-user-select: text;
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
-    .name-input:focus { border-color: #facc15; }
+    .name-input:focus {
+      border-color: #facc15;
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.18);
+    }
     .picker-row { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
     .color-dot {
-      width: 32px; height: 32px; border-radius: 50%;
-      border: 2px solid rgba(255, 255, 255, 0.5); cursor: pointer; transition: transform 0.15s;
+      width: 34px; height: 34px; border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.45); cursor: pointer; transition: transform 0.15s;
     }
-    .color-dot.active { transform: scale(1.16); border-color: #ffffff; box-shadow: 0 0 14px currentColor; }
+    .color-dot.active { transform: scale(1.16); border-color: #ffffff; box-shadow: 0 0 16px currentColor; }
     .hat-btn {
-      flex: 1; min-width: 74px; padding: 8px 10px; border-radius: 10px;
-      border: 1px solid rgba(148, 163, 184, 0.28); background: #181d2e;
+      flex: 1; min-width: 78px; padding: 9px 10px; border-radius: 11px;
+      border: 1px solid rgba(148, 163, 184, 0.28); background: #161b2c;
       color: #cbd5e1; font-size: 12px; font-weight: 800; cursor: pointer;
+      transition: all 0.15s;
     }
-    .hat-btn.active { border-color: #facc15; background: rgba(250, 204, 21, 0.22); color: #ffffff; }
+    .hat-btn.active {
+      border-color: #facc15;
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.24), rgba(185, 28, 28, 0.24));
+      color: #ffffff;
+    }
     .enter-btn {
-      width: 100%; padding: 14px; border: none; border-radius: 14px;
-      background: linear-gradient(90deg, #b91c1c, #eab308);
-      color: #ffffff; font-size: 15px; font-weight: 900; letter-spacing: 0.08em;
-      cursor: pointer; box-shadow: 0 10px 28px rgba(185, 28, 28, 0.45);
+      width: 100%; padding: 15px; border: none; border-radius: 14px;
+      background: linear-gradient(90deg, #dc2626 0%, #ea580c 50%, #eab308 100%);
+      color: #ffffff; font-size: 15.5px; font-weight: 900; letter-spacing: 0.1em;
+      cursor: pointer;
+      box-shadow: 0 12px 30px rgba(220, 38, 38, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .enter-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 16px 36px rgba(234, 179, 8, 0.45);
     }
 
     #hud { position: fixed; inset: 0; z-index: 10; pointer-events: none; display: none; }
@@ -282,9 +340,17 @@
 
   <div id="start-screen">
     <div class="entry-card">
-      <div class="entry-tag" id="conn-badge"><span class="dot-wait"></span> 正在連接多人電影院頻道...</div>
-      <h1>星光旗艦電影院 &amp; 炫彩三商店</h1>
-      <p>實體桌子防穿牆、進場即刻就定位不轉視角、僅左側樓梯通往二樓控制室、娛樂室隔間為三間獨立商店並支援可調式炫彩燈。</p>
+      <div class="brand-header">
+        <span class="brand-en">STARLIGHT PALACE 3D</span>
+        <div class="entry-tag" id="conn-badge"><span class="dot-wait"></span> 連接劇院頻道中...</div>
+      </div>
+
+      <h1>星光旗艦影城 &amp; 炫彩三商店</h1>
+      <div class="feature-pills">
+        <span class="feat-pill">🎬 同步 YouTube 巨幕</span>
+        <span class="feat-pill">🎛️ 二樓控制室實牆支撐</span>
+        <span class="feat-pill">🌈 三間獨立炫彩商店</span>
+      </div>
 
       <div class="avatar-preview-strip">
         <div class="avatar-badge" id="preview-badge" style="background:#38bdf8;">🎬</div>
@@ -294,16 +360,16 @@
         </div>
       </div>
 
-      <label class="field-label" for="nick-input">你的暱稱</label>
+      <label class="field-label" for="nick-input"><span>觀眾暱稱</span><span style="color:#94a3b8;">最多 12 字</span></label>
       <input id="nick-input" class="name-input" type="text" maxlength="12" value="影院觀眾" />
 
-      <label class="field-label">角色顏色</label>
+      <label class="field-label"><span>角色配色</span></label>
       <div class="picker-row" id="color-row"></div>
 
-      <label class="field-label">頭飾造型</label>
+      <label class="field-label"><span>專屬頭飾</span></label>
       <div class="picker-row" id="hat-row"></div>
 
-      <button class="enter-btn" id="enter-btn">立即進入電影院</button>
+      <button class="enter-btn" id="enter-btn">✨ 立即進入星光影城</button>
     </div>
   </div>
 
@@ -353,6 +419,7 @@
       <button class="ctx-btn" id="door-btn">🚪 開關控制室門</button>
       <button class="ctx-btn" id="booth-btn">🎛️ 投放 YT 影片</button>
       <button class="ctx-btn" id="booth-light-btn">💡 燈光開關</button>
+      <button class="ctx-btn" id="shop-disco-btn">🌈 切換商店炫彩燈</button>
       <button class="jump-btn" id="unstuck-btn">🆘 脫離卡死 (Esc)</button>
       <button class="jump-btn" id="jump-btn">跳躍</button>
     </div>
@@ -388,7 +455,6 @@
       let boothDoorOpen = true;
       let firstPersonCinema = false;
 
-      // 炫彩燈模式：0=自動彩虹, 1=賽博紫藍, 2=霓虹粉金, 3=關閉
       const DISCO_MODES = [
         { id: 'rainbow', label: '🌈 商店炫彩燈：自動彩虹' },
         { id: 'cyber', label: '🌌 商店炫彩燈：賽博紫藍' },
@@ -403,7 +469,6 @@
       const CINEMA_MIN_Z = -40.0;
       const CINEMA_MAX_Z = 25.0;
 
-      // 娛樂室改為三間獨立隔間商店（X ∈ [20.6, 41.5], Z ∈ [-7.0, 17.0]）
       const SHOP_X_MIN = 20.6;
       const SHOP_X_MAX = 41.5;
       const SHOP_Z_MIN = -7.0;
@@ -433,16 +498,20 @@
       const DOOR_X0 = 4.2;
       const DOOR_X1 = 6.2;
 
-      // 僅保留左側二樓樓梯（已刪除右邊樓梯）
       const STAIR2_Z0 = 4.5;
       const STAIR2_Z1 = 12.0;
-      const STAIR2_X_L = -6.0;
+      const STAIR2_X_KEEP = 6.0;
 
-      // 實體碰撞箱列表（包含牆壁與所有桌子，絕不穿模）
       const WALL_BOXES = [];
       function addWallBox(minX, maxX, minY, maxY, minZ, maxZ) {
         WALL_BOXES.push({ minX: minX, maxX: maxX, minY: minY, maxY: maxY, minZ: minZ, maxZ: maxZ });
       }
+
+      // 二樓控制室下方一樓實體支撐結構碰撞（X ∈ [-8.5, 8.5], Z ∈ [12.0, 23.0], Y ∈ [0, 4.75]）
+      // 保留洗手間側樓梯走道 X ∈ [4.4, 7.6] 上樓，其餘下方全實牆支撐
+      addWallBox(-8.5, 4.3, 0, CTRL2_Y - 0.1, 12.0, 23.0);
+      addWallBox(7.7, 8.5, 0, CTRL2_Y - 0.1, 12.0, 23.0);
+      addWallBox(4.3, 7.7, 0, CTRL2_Y - 0.1, 12.5, 23.0);
 
       // 二樓控制室四面牆壁
       addWallBox(CTRL2_X0 - 0.35, CTRL2_X0 + 0.35, CTRL2_Y - 0.2, CTRL2_Y + 4.5, CTRL2_Z0 - 0.2, CTRL2_Z1 + 0.2);
@@ -451,7 +520,7 @@
       addWallBox(CTRL2_X0 - 0.35, DOOR_X0, CTRL2_Y - 0.2, CTRL2_Y + 4.5, CTRL2_Z0 - 0.35, CTRL2_Z0 + 0.35);
       addWallBox(DOOR_X1, CTRL2_X1 + 0.35, CTRL2_Y - 0.2, CTRL2_Y + 4.5, CTRL2_Z0 - 0.35, CTRL2_Z0 + 0.35);
 
-      // 二樓控制室主控台桌子實體碰撞（X ∈ [-3.65, 0.65], Z ∈ [14.4, 15.6]）
+      // 二樓控制室主控台實體桌子
       addWallBox(-3.68, 0.68, CTRL2_Y, CTRL2_Y + 1.6, 14.38, 15.62);
 
       // 一樓爆米花櫃台桌子、貨架、洗手間實體碰撞
@@ -460,21 +529,27 @@
       addWallBox(10.8, 18.8, 0, 3.6, 18.5, 22.0);
       addWallBox(12.8, 16.8, 0, 2.5, 15.3, 16.3);
 
-      // 遊樂商店服務櫃台桌子實體碰撞（X ∈ [21.7, 23.3], Z ∈ [11.1, 15.9]）
+      // 遊樂商店服務櫃台桌子與現場炫彩燈控台實體碰撞
       addWallBox(21.65, 23.35, 0, 1.4, 11.05, 15.95);
+      addWallBox(24.15, 25.85, 0, 1.5, 5.45, 6.55);
 
-      // 三間商店隔間牆壁碰撞（保留寬敞出入口門洞）
-      // 1. 北側隔間牆（Z = 1.2）：在 X ∈ [25.6, 28.4] 留出 2.8m 門洞通往「第1間：晶核扭蛋店」
-      addWallBox(20.6, 25.6, 0, 4.2, 1.02, 1.38);
-      addWallBox(28.4, 41.5, 0, 4.2, 1.02, 1.38);
+      // 娛樂室左側交界牆壁
+      addWallBox(20.3, 20.9, 0, 13.0, SHOP_Z_MIN - 0.3, PASSAGE_Z_MIN + 0.1);
+      addWallBox(20.3, 20.9, 0, 13.0, PASSAGE_Z_MAX - 0.1, SHOP_Z_MAX + 0.3);
 
-      // 2. 東側隔間牆（X = 31.6）：在 Z ∈ [4.6, 7.4] 留出 2.8m 門洞通往「第2間：光波跳躍電玩館」
-      addWallBox(31.42, 31.78, 0, 4.2, 1.2, 4.6);
-      addWallBox(31.42, 31.78, 0, 4.2, 7.4, 10.6);
+      // 三間商店封頂隔間牆壁碰撞
+      addWallBox(20.6, 25.6, 0, 13.0, 1.0, 1.4);
+      addWallBox(28.4, 41.5, 0, 13.0, 1.0, 1.4);
 
-      // 3. 南側隔間牆（Z = 10.6）：在 X ∈ [26.8, 29.6] 留出 2.8m 門洞通往「第3間：踩色塊舞池屋」
-      addWallBox(20.6, 26.8, 0, 4.2, 10.42, 10.78);
-      addWallBox(29.6, 41.5, 0, 4.2, 10.42, 10.78);
+      addWallBox(31.4, 31.8, 0, 13.0, 1.2, 4.6);
+      addWallBox(31.4, 31.8, 0, 13.0, 7.4, 10.6);
+
+      addWallBox(20.6, 26.8, 0, 13.0, 10.4, 10.8);
+      addWallBox(29.6, 41.5, 0, 13.0, 10.4, 10.8);
+
+      // 第1間（晶核扭蛋）與第3間（踩色塊舞池）加建的包廂內隔間牆碰撞
+      addWallBox(32.3, 32.7, 0, 13.0, -7.0, 1.0);
+      addWallBox(33.3, 33.7, 0, 13.0, 10.8, 17.0);
 
       // 三台大型街機機台實體碰撞
       addWallBox(26.25, 27.75, 0, 2.4, -5.15, -3.85);
@@ -503,8 +578,7 @@
         if (x >= CTRL2_X0 && x <= CTRL2_X1 && z >= CTRL2_Z0 && z <= CTRL2_Z1 && currentY >= 3.8) {
           return CTRL2_Y;
         }
-        // 僅左側樓梯（已刪除右邊樓梯）
-        if (z >= STAIR2_Z0 && z <= STAIR2_Z1 && Math.abs(x - STAIR2_X_L) <= 1.5) {
+        if (z >= STAIR2_Z0 && z <= STAIR2_Z1 && Math.abs(x - STAIR2_X_KEEP) <= 1.5) {
           const t = (z - STAIR2_Z0) / (STAIR2_Z1 - STAIR2_Z0);
           return t * CTRL2_Y;
         }
@@ -563,7 +637,6 @@
       ctrlRoomLight.position.set(0, CTRL2_Y + 3.4, 17.5);
       scene.add(cinemaSpotL, cinemaSpotR, lobbyLight, ctrlRoomLight);
 
-      // 三間商店獨立可調式炫彩點光源與燈條
       const discoLight1 = new THREE.PointLight('#38bdf8', 2.4, 22);
       discoLight1.position.set(27.0, 7.5, -2.5);
       const discoLight2 = new THREE.PointLight('#f472b6', 2.4, 22);
@@ -868,7 +941,50 @@
       wcTag.innerHTML = '<div class="sign-title">🚻 洗手間</div><div class="sign-sub">隔間 · 洗手台 · 鏡面</div>';
       labelsLayer.appendChild(wcTag);
 
-      // 二樓控制室（僅保留左側樓梯，已刪掉右邊樓梯）
+      // 二樓控制室下方一樓實體支撐牆體（徹底消除控制室懸空感）
+      const supportWallMat = new THREE.MeshStandardMaterial({ color: '#141824', roughness: 0.65, metalness: 0.2 });
+      const supportTrimMat = new THREE.MeshStandardMaterial({ color: '#2b0912', roughness: 0.8 });
+
+      // 左側與中央主力支撐量體 X ∈ [-8.5, 4.3], Z ∈ [12.0, 23.0], Y ∈ [0, 4.75]
+      const underSupportMain = new THREE.Mesh(
+        new THREE.BoxGeometry(12.8, CTRL2_Y - 0.25, CTRL2_Z1 - CTRL2_Z0),
+        supportWallMat
+      );
+      underSupportMain.position.set(-2.1, (CTRL2_Y - 0.25) / 2, (CTRL2_Z0 + CTRL2_Z1) / 2);
+
+      // 正面深紅絲絨飾板與金邊柱子
+      const underVelvetFront = new THREE.Mesh(
+        new THREE.BoxGeometry(12.2, CTRL2_Y - 0.6, 0.16),
+        supportTrimMat
+      );
+      underVelvetFront.position.set(-2.1, (CTRL2_Y - 0.25) / 2, CTRL2_Z0 - 0.04);
+
+      [-8.3, -4.2, 0.0, 4.1].forEach(function (px) {
+        const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.32, CTRL2_Y - 0.25, 0.36), goldMat);
+        pillar.position.set(px, (CTRL2_Y - 0.25) / 2, CTRL2_Z0 - 0.05);
+        scene.add(pillar);
+      });
+
+      // 右側支撐柱牆 X ∈ [7.7, 8.5], Z ∈ [12.0, 23.0]
+      const underSupportRight = new THREE.Mesh(
+        new THREE.BoxGeometry(0.8, CTRL2_Y - 0.25, CTRL2_Z1 - CTRL2_Z0),
+        supportWallMat
+      );
+      underSupportRight.position.set(8.1, (CTRL2_Y - 0.25) / 2, (CTRL2_Z0 + CTRL2_Z1) / 2);
+
+      const underPillarR = new THREE.Mesh(new THREE.BoxGeometry(0.32, CTRL2_Y - 0.25, 0.36), goldMat);
+      underPillarR.position.set(7.8, (CTRL2_Y - 0.25) / 2, CTRL2_Z0 - 0.05);
+
+      // 樓梯後方封閉支撐牆 X ∈ [4.3, 7.7], Z ∈ [12.5, 23.0]
+      const underStairBack = new THREE.Mesh(
+        new THREE.BoxGeometry(3.4, CTRL2_Y - 0.25, CTRL2_Z1 - 12.5),
+        supportWallMat
+      );
+      underStairBack.position.set(6.0, (CTRL2_Y - 0.25) / 2, (12.5 + CTRL2_Z1) / 2);
+
+      scene.add(underSupportMain, underVelvetFront, underSupportRight, underPillarR, underStairBack);
+
+      // 二樓控制室主體（保留洗手間側樓梯 X = +6.0）
       const ctrlFloor = new THREE.Mesh(
         new THREE.BoxGeometry(CTRL2_X1 - CTRL2_X0, 0.5, CTRL2_Z1 - CTRL2_Z0),
         woodMat
@@ -876,8 +992,8 @@
       ctrlFloor.position.set((CTRL2_X0 + CTRL2_X1) / 2, CTRL2_Y - 0.25, (CTRL2_Z0 + CTRL2_Z1) / 2);
       scene.add(ctrlFloor);
 
-      (function buildLeftStairOnly() {
-        const sx = STAIR2_X_L;
+      (function buildKeptStairOnly() {
+        const sx = STAIR2_X_KEEP;
         const rampLen = Math.hypot(STAIR2_Z1 - STAIR2_Z0, CTRL2_Y);
         const rampAng = Math.atan2(CTRL2_Y, STAIR2_Z1 - STAIR2_Z0);
         const ramp = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.35, rampLen), carpetMat);
@@ -952,7 +1068,7 @@
       boothTag.innerHTML = '<div class="sign-title">🎛️ 二樓控制室主控台</div><div class="sign-sub">按 E 同步放 YT 影片 · 切換燈光</div>';
       labelsLayer.appendChild(boothTag);
 
-      // 隔壁娛樂室：隔間分成三間獨立商店 + 可調式炫彩燈
+      // 隔壁娛樂室：完整封頂隔間成三間獨立商店 + 現場炫彩燈控台
       const shopFloor = new THREE.Mesh(
         new THREE.BoxGeometry(SHOP_X_MAX - SHOP_X_MIN, 0.6, SHOP_Z_MAX - SHOP_Z_MIN),
         new THREE.MeshStandardMaterial({ color: '#0f1422', roughness: 0.42, metalness: 0.28 })
@@ -972,6 +1088,13 @@
       const shopWallE = new THREE.Mesh(new THREE.BoxGeometry(0.6, 13.0, SHOP_Z_MAX - SHOP_Z_MIN + 0.8), woodMat);
       shopWallE.position.set(SHOP_X_MAX + 0.3, 6.5, (SHOP_Z_MIN + SHOP_Z_MAX) / 2);
 
+      const shopWallWN = new THREE.Mesh(new THREE.BoxGeometry(0.6, 13.0, PASSAGE_Z_MIN - SHOP_Z_MIN + 0.3), woodMat);
+      shopWallWN.position.set(SHOP_X_MIN, 6.5, (SHOP_Z_MIN + PASSAGE_Z_MIN) / 2);
+      const shopWallWS = new THREE.Mesh(new THREE.BoxGeometry(0.6, 13.0, SHOP_Z_MAX - PASSAGE_Z_MAX + 0.3), woodMat);
+      shopWallWS.position.set(SHOP_X_MIN, 6.5, (PASSAGE_Z_MAX + SHOP_Z_MAX) / 2);
+      const shopEntryHeader = new THREE.Mesh(new THREE.BoxGeometry(0.6, 9.2, PASSAGE_Z_MAX - PASSAGE_Z_MIN), woodMat);
+      shopEntryHeader.position.set(SHOP_X_MIN, 8.4, (PASSAGE_Z_MIN + PASSAGE_Z_MAX) / 2);
+
       const shopCounter = new THREE.Mesh(
         new THREE.BoxGeometry(1.4, 1.1, 4.6),
         new THREE.MeshStandardMaterial({ color: '#1e1b4b', roughness: 0.45 })
@@ -981,9 +1104,30 @@
       shopCounterTop.position.set(22.5, 1.15, 13.5);
       const neonSign = new THREE.Mesh(new THREE.BoxGeometry(0.35, 1.1, 7.5), new THREE.MeshBasicMaterial({ color: '#38bdf8' }));
       neonSign.position.set(21.0, 6.2, 6.0);
-      scene.add(shopFloor, shopCeiling, shopWallN, shopWallS, shopWallE, shopCounter, shopCounterTop, neonSign);
+      scene.add(shopFloor, shopCeiling, shopWallN, shopWallS, shopWallE, shopWallWN, shopWallWS, shopEntryHeader, shopCounter, shopCounterTop, neonSign);
 
-      // 三間商店實體隔間牆與門楣（高度 4.2m + 門楣上方封板）
+      // 娛樂室現場炫彩燈控台
+      const SHOP_DISCO_CTRL_POS = { x: 25.0, z: 6.0, r: 2.8 };
+      const discoPedestal = new THREE.Mesh(
+        new THREE.BoxGeometry(1.3, 1.05, 0.95),
+        new THREE.MeshStandardMaterial({ color: '#0f172a', metalness: 0.65, roughness: 0.3 })
+      );
+      discoPedestal.position.set(25.0, 0.525, 6.0);
+      const discoPedestalTop = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.08, 1.02), goldMat);
+      discoPedestalTop.position.set(25.0, 1.06, 6.0);
+      const discoPanelBtn = new THREE.Mesh(
+        new THREE.BoxGeometry(0.85, 0.18, 0.55),
+        new THREE.MeshBasicMaterial({ color: '#38bdf8' })
+      );
+      discoPanelBtn.position.set(25.0, 1.16, 6.0);
+      scene.add(discoPedestal, discoPedestalTop, discoPanelBtn);
+
+      const discoCtrlTag = document.createElement('div');
+      discoCtrlTag.className = 'floating-tag';
+      discoCtrlTag.innerHTML = '<div class="sign-title">🎛️ 娛樂室炫彩燈控台</div><div class="sign-sub">靠近按 E 切換彩虹 / 賽博 / 霓虹 / 關燈</div>';
+      labelsLayer.appendChild(discoCtrlTag);
+
+      // 三間商店實體封頂隔間牆 + 第1間、第3間包廂收束內牆
       const partWallMat = new THREE.MeshStandardMaterial({ color: '#1e2235', roughness: 0.55, metalness: 0.25 });
       function addPartitionSegment(x0, x1, z0, z1, y0, y1) {
         const mesh = new THREE.Mesh(
@@ -994,21 +1138,25 @@
         scene.add(mesh);
       }
       // 第1間（北側晶核店）隔間牆 Z = 1.2，門洞 X ∈ [25.6, 28.4]
-      addPartitionSegment(20.6, 25.6, 1.05, 1.35, 0, 4.4);
-      addPartitionSegment(28.4, 41.5, 1.05, 1.35, 0, 4.4);
-      addPartitionSegment(25.6, 28.4, 1.05, 1.35, 3.2, 4.4);
+      addPartitionSegment(20.6, 25.6, 1.0, 1.4, 0, 13.0);
+      addPartitionSegment(28.4, 41.5, 1.0, 1.4, 0, 13.0);
+      addPartitionSegment(25.6, 28.4, 1.0, 1.4, 3.2, 13.0);
+      // 第1間右側包廂收束牆 X = 32.5（消除旁邊空曠感）
+      addPartitionSegment(32.3, 32.7, -7.0, 1.0, 0, 13.0);
 
       // 第2間（東側光波館）隔間牆 X = 31.6，門洞 Z ∈ [4.6, 7.4]
-      addPartitionSegment(31.45, 31.75, 1.2, 4.6, 0, 4.4);
-      addPartitionSegment(31.45, 31.75, 7.4, 10.6, 0, 4.4);
-      addPartitionSegment(31.45, 31.75, 4.6, 7.4, 3.2, 4.4);
+      addPartitionSegment(31.4, 31.8, 1.2, 4.6, 0, 13.0);
+      addPartitionSegment(31.4, 31.8, 7.4, 10.6, 0, 13.0);
+      addPartitionSegment(31.4, 31.8, 4.6, 7.4, 3.2, 13.0);
 
       // 第3間（南側舞池屋）隔間牆 Z = 10.6，門洞 X ∈ [26.8, 29.6]
-      addPartitionSegment(20.6, 26.8, 10.45, 10.75, 0, 4.4);
-      addPartitionSegment(29.6, 41.5, 10.45, 10.75, 0, 4.4);
-      addPartitionSegment(26.8, 29.6, 10.45, 10.75, 3.2, 4.4);
+      addPartitionSegment(20.6, 26.8, 10.4, 10.8, 0, 13.0);
+      addPartitionSegment(29.6, 41.5, 10.4, 10.8, 0, 13.0);
+      addPartitionSegment(26.8, 29.6, 10.4, 10.8, 3.2, 13.0);
+      // 第3間右側包廂收束牆 X = 33.5（消除旁邊空曠感）
+      addPartitionSegment(33.3, 33.7, 10.8, 17.0, 0, 13.0);
 
-      // 三間商店炫彩霓虹燈管（隨炫彩燈模式即時變色）
+      // 三間商店炫彩霓虹燈管（含新增內牆燈條）
       const discoStrips = [];
       function createDiscoStrip(w, h, d, x, y, z) {
         const mat = new THREE.MeshBasicMaterial({ color: '#38bdf8' });
@@ -1017,20 +1165,20 @@
         scene.add(bar);
         discoStrips.push(bar);
       }
-      // 三間商店門楣燈條與天花板炫彩光環
-      createDiscoStrip(2.8, 0.22, 0.42, 27.0, 3.15, 1.2);
-      createDiscoStrip(0.42, 0.22, 2.8, 31.6, 3.15, 6.0);
-      createDiscoStrip(2.8, 0.22, 0.42, 28.2, 3.15, 10.6);
-      createDiscoStrip(14.0, 0.25, 0.25, 31.0, 9.2, -3.0);
+      createDiscoStrip(2.8, 0.22, 0.45, 27.0, 3.15, 1.2);
+      createDiscoStrip(0.45, 0.22, 2.8, 31.6, 3.15, 6.0);
+      createDiscoStrip(2.8, 0.22, 0.45, 28.2, 3.15, 10.6);
+      createDiscoStrip(9.5, 0.25, 0.25, 26.5, 9.2, -3.0);
       createDiscoStrip(0.25, 0.25, 8.0, 36.5, 9.2, 6.0);
-      createDiscoStrip(14.0, 0.25, 0.25, 31.0, 9.2, 14.0);
+      createDiscoStrip(9.5, 0.25, 0.25, 27.5, 9.2, 14.0);
+      createDiscoStrip(0.22, 0.22, 6.5, 32.2, 3.6, -3.0);
+      createDiscoStrip(0.22, 0.22, 5.2, 33.2, 3.6, 13.8);
 
       const passageTag = document.createElement('div');
       passageTag.className = 'floating-tag';
-      passageTag.innerHTML = '<div class="sign-title">🏪 星光三間炫彩商店</div><div class="sign-sub">內有三間獨立隔間商店 · 上方可調炫彩燈</div>';
+      passageTag.innerHTML = '<div class="sign-title">🏪 星光三間炫彩商店</div><div class="sign-sub">內有三間獨立隔間商店與燈控台</div>';
       labelsLayer.appendChild(passageTag);
 
-      // 三間商店門牌標籤
       const shopDoor1Tag = document.createElement('div');
       shopDoor1Tag.className = 'floating-tag';
       shopDoor1Tag.innerHTML = '<div class="sign-title">1️⃣ 晶核扭蛋專門店</div><div class="sign-sub">進門撿取光晶核 +2 分</div>';
@@ -1251,7 +1399,6 @@
         }
       }
 
-      // 開始畫面純 UI 預覽更新（不渲染現場 3D 畫面）
       const previewBadge = document.getElementById('preview-badge');
       const previewNameLabel = document.getElementById('preview-name-label');
       const previewStyleLabel = document.getElementById('preview-style-label');
@@ -1324,31 +1471,31 @@
       lightBtn.onclick = toggleTheaterLights;
       document.getElementById('booth-light-btn').onclick = toggleTheaterLights;
 
-      // 可調式炫彩燈切換
       const discoToggleBtn = document.getElementById('disco-toggle-btn');
+      const shopDiscoBtn = document.getElementById('shop-disco-btn');
       function setDiscoMode(idx, shouldBroadcast) {
         discoModeIdx = idx % DISCO_MODES.length;
         discoToggleBtn.textContent = DISCO_MODES[discoModeIdx].label;
         if (shouldBroadcast) {
           broadcast({ type: 'disco', mode: discoModeIdx }, false);
+          if (entered) addChat('炫彩燈控', '已切換為「' + DISCO_MODES[discoModeIdx].label + '」');
         }
       }
-      discoToggleBtn.onclick = function () {
-        setDiscoMode(discoModeIdx + 1, true);
-      };
+      discoToggleBtn.onclick = function () { setDiscoMode(discoModeIdx + 1, true); };
+      shopDiscoBtn.onclick = function () { setDiscoMode(discoModeIdx + 1, true); };
 
       const myId = 'p_' + Math.random().toString(36).slice(2, 8);
       let me = null;
       const peers = new Map();
       const seenIds = new Set();
       let seq = 0;
-      const TOPIC = 'starlight_palace_3d/hall_1/v10';
+      const TOPIC = 'starlight_palace_3d/hall_1/v12';
       let mqttClient = null;
       let mqttReady = false;
       const connBadge = document.getElementById('conn-badge');
 
       let bc = null;
-      try { bc = new BroadcastChannel('starlight_palace_bc_v10'); } catch (e) {}
+      try { bc = new BroadcastChannel('starlight_palace_bc_v12'); } catch (e) {}
 
       function broadcast(payload, retainFlag) {
         seq += 1;
@@ -1485,7 +1632,7 @@
           });
           mqttClient.on('connect', function () {
             mqttReady = true;
-            connBadge.innerHTML = '<span class="dot-live"></span> 多人與影片同步已就緒';
+            connBadge.innerHTML = '<span class="dot-live"></span> 同步頻道已連線';
             mqttClient.subscribe(TOPIC, { qos: 0 });
             broadcast({ type: 'hello' }, false);
           });
@@ -1494,7 +1641,7 @@
           });
         } catch (e) {}
       } else {
-        connBadge.innerHTML = '<span class="dot-live"></span> 本機多分頁同步就緒';
+        connBadge.innerHTML = '<span class="dot-live"></span> 多分頁同步就緒';
       }
 
       let camYaw = Math.PI;
@@ -1538,6 +1685,7 @@
       let nearSnack = false;
       let nearDoor = false;
       let nearBoothConsole = false;
+      let nearShopDiscoCtrl = false;
       const povBtn = document.getElementById('pov-btn');
 
       function toggleSit() {
@@ -1669,7 +1817,6 @@
         me.group.rotation.y = Math.PI;
         scene.add(me.group);
 
-        // 出生瞬間直接鎖定角色後方視角，不轉圈、不緩動飛入
         camYaw = Math.PI;
         camPitch = 0.24;
         camDist = 6.2;
@@ -1680,7 +1827,7 @@
         document.getElementById('hud').style.display = 'block';
         renderer.domElement.focus();
 
-        addChat('影院系統', '歡迎 ' + nick + '！桌子已設為實體不穿牆，右側三間炫彩隔間商店已開放。');
+        addChat('影院系統', '歡迎 ' + nick + '！二樓控制室下方已加建實體支撐牆，走進娛樂室即會顯示三間商店導引。');
         updateLeaderboard();
         broadcast({ type: 'hello' }, false);
         sendState();
@@ -1709,6 +1856,7 @@
         }
         if (c === 'KeyE' && entered && me) {
           if (nearBoothConsole) openYtModal();
+          else if (nearShopDiscoCtrl) setDiscoMode(discoModeIdx + 1, true);
           else if (nearDoor) toggleBoothDoor();
           else if (nearSnack) takeSnack();
           else if (nearestSeat || me.isSitting) toggleSit();
@@ -1764,8 +1912,8 @@
       });
       window.addEventListener('beforeunload', function () { if (entered) broadcast({ type: 'bye' }, false); });
 
-      function placeLabel(worldVec, el) {
-        if (!el || !entered) {
+      function placeLabel(worldVec, el, visibleCond) {
+        if (!el || !entered || visibleCond === false) {
           if (el) el.style.display = 'none';
           return;
         }
@@ -1783,7 +1931,7 @@
         if (ny >= 3.6) {
           const insideCtrlRoom = nx >= CTRL2_X0 + 0.75 && nx <= CTRL2_X1 - 0.75 &&
                                    nz >= CTRL2_Z0 + 0.55 && nz <= CTRL2_Z1 - 0.75;
-          const onStair2 = Math.abs(nx - STAIR2_X_L) <= 1.35 &&
+          const onStair2 = Math.abs(nx - STAIR2_X_KEEP) <= 1.35 &&
                            nz >= STAIR2_Z0 && nz <= CTRL2_Z0 + 0.6;
           if (!insideCtrlRoom && !onStair2) return false;
           if (hitsWall(nx, ny, nz)) return false;
@@ -1821,6 +1969,7 @@
           discoLight3.intensity = 0.25;
           discoHallLight.intensity = 0.25;
           discoStrips.forEach(function (bar) { bar.material.color.set('#334155'); });
+          discoPanelBtn.material.color.set('#334155');
           return;
         }
         discoLight1.intensity = 2.6;
@@ -1836,8 +1985,9 @@
           discoLight2.color.setHSL(h2, 0.9, 0.58);
           discoLight3.color.setHSL(h3, 0.9, 0.58);
           discoHallLight.color.setHSL((h1 + 0.5) % 1, 0.85, 0.6);
+          discoPanelBtn.material.color.setHSL(h1, 0.95, 0.6);
           discoStrips.forEach(function (bar, idx) {
-            bar.material.color.setHSL((h1 + idx * 0.16) % 1, 0.95, 0.6);
+            bar.material.color.setHSL((h1 + idx * 0.14) % 1, 0.95, 0.6);
           });
         } else if (mode === 'cyber') {
           const pulse = 0.5 + 0.5 * Math.sin(now * 0.004);
@@ -1845,6 +1995,7 @@
           discoLight2.color.set('#8b5cf6');
           discoLight3.color.set('#3b82f6');
           discoHallLight.color.set('#a855f7');
+          discoPanelBtn.material.color.set('#22d3ee');
           discoStrips.forEach(function (bar, idx) {
             bar.material.color.set(idx % 2 === 0 ? '#22d3ee' : '#a855f7');
           });
@@ -1856,6 +2007,7 @@
           discoLight2.color.set('#facc15');
           discoLight3.color.set('#ec4899');
           discoHallLight.color.set('#fb923c');
+          discoPanelBtn.material.color.set('#fb7185');
           discoStrips.forEach(function (bar, idx) {
             bar.material.color.set(idx % 2 === 0 ? '#fb7185' : '#fde047');
           });
@@ -1972,6 +2124,7 @@
           nearBoothConsole = Math.hypot(me.group.position.x - BOOTH_CONSOLE_POS.x, me.group.position.z - BOOTH_CONSOLE_POS.z) <= BOOTH_CONSOLE_POS.r &&
                              Math.abs(me.group.position.y - CTRL2_Y) < 1.2 &&
                              me.group.position.z > CTRL2_Z0;
+          nearShopDiscoCtrl = Math.hypot(me.group.position.x - SHOP_DISCO_CTRL_POS.x, me.group.position.z - SHOP_DISCO_CTRL_POS.z) <= SHOP_DISCO_CTRL_POS.r && me.group.position.y < 1.2;
 
           sitBtn.style.display = (nearestSeat || me.isSitting) ? 'inline-block' : 'none';
           sitBtn.textContent = me.isSitting ? '🧍 起身' : '🪑 坐下';
@@ -1982,6 +2135,7 @@
           doorBtn.textContent = boothDoorOpen ? '🚪 關閉控制室門' : '🚪 打開放映室門';
           boothBtn.style.display = nearBoothConsole ? 'inline-block' : 'none';
           boothLightBtn.style.display = nearBoothConsole ? 'inline-block' : 'none';
+          shopDiscoBtn.style.display = nearShopDiscoCtrl ? 'inline-block' : 'none';
 
           let activeGame = null;
           for (let i = 0; i < GAMES.length; i++) {
@@ -2027,6 +2181,9 @@
           } else if (nearBoothConsole) {
             statusBanner.style.display = 'block';
             statusBanner.textContent = '🎛️ 二樓控制室主控台 · 按 E 同步放 YT 影片或切換燈光';
+          } else if (nearShopDiscoCtrl) {
+            statusBanner.style.display = 'block';
+            statusBanner.textContent = '🎛️ 娛樂室炫彩燈控台 · 按 E 切換彩虹 / 賽博 / 霓虹 / 關燈';
           } else if (nearDoor) {
             statusBanner.style.display = 'block';
             statusBanner.textContent = '🚪 控制室大門 · 按 E 開關門';
@@ -2050,7 +2207,9 @@
             if (me.bubbleTimer <= 0 && me.bubbleEl) me.bubbleEl.style.display = 'none';
           }
           if (me.nameEl) me.nameEl.textContent = me.name + (me.score > 0 ? ' · ' + me.score + '分' : '');
-          placeLabel(new THREE.Vector3(me.group.position.x, me.group.position.y + 2.45, me.group.position.z), firstPersonCinema ? null : me.tagEl);
+          placeLabel(new THREE.Vector3(me.group.position.x, me.group.position.y + 2.45, me.group.position.z), firstPersonCinema ? null : me.tagEl, true);
+
+          const inShopArea = me.group.position.x > 19.6;
 
           peers.forEach(function (p, id) {
             if (now - p.lastSeen > 10000) {
@@ -2066,7 +2225,8 @@
               p.bubbleTimer -= dt;
               if (p.bubbleTimer <= 0 && p.bubbleEl) p.bubbleEl.style.display = 'none';
             }
-            placeLabel(new THREE.Vector3(p.group.position.x, p.group.position.y + 2.45, p.group.position.z), p.tagEl);
+            const peerInShop = p.group.position.x > 19.8;
+            placeLabel(new THREE.Vector3(p.group.position.x, p.group.position.y + 2.45, p.group.position.z), p.tagEl, inShopArea === peerInShop);
           });
 
           onlinePill.innerHTML = '<span class="dot-live"></span> 影院人數：' + (1 + peers.size);
@@ -2103,15 +2263,18 @@
             camera.lookAt(lookAtTarget);
           }
 
-          placeLabel(new THREE.Vector3(-13.0, 3.6, 18.0), snackTag);
-          placeLabel(new THREE.Vector3(14.8, 3.7, 15.8), wcTag);
-          placeLabel(new THREE.Vector3(-1.5, CTRL2_Y + 2.3, 15.0), boothTag);
-          placeLabel(new THREE.Vector3(CINEMA_W + 0.4, 4.4, 6.0), passageTag);
-          placeLabel(new THREE.Vector3(27.0, 3.6, 1.2), shopDoor1Tag);
-          placeLabel(new THREE.Vector3(31.6, 3.6, 6.0), shopDoor2Tag);
-          placeLabel(new THREE.Vector3(28.2, 3.6, 10.6), shopDoor3Tag);
+          // 影廳標籤僅在影廳顯示；娛樂室內部標籤僅在走進娛樂室 (inShopArea) 後顯示，絕不透字
+          placeLabel(new THREE.Vector3(-13.0, 3.6, 18.0), snackTag, !inShopArea);
+          placeLabel(new THREE.Vector3(14.8, 3.7, 15.8), wcTag, !inShopArea);
+          placeLabel(new THREE.Vector3(-1.5, CTRL2_Y + 2.3, 15.0), boothTag, !inShopArea);
+          placeLabel(new THREE.Vector3(CINEMA_W + 0.4, 4.4, 6.0), passageTag, !inShopArea);
+
+          placeLabel(new THREE.Vector3(25.0, 2.3, 6.0), discoCtrlTag, inShopArea);
+          placeLabel(new THREE.Vector3(27.0, 3.6, 1.2), shopDoor1Tag, inShopArea);
+          placeLabel(new THREE.Vector3(31.6, 3.6, 6.0), shopDoor2Tag, inShopArea);
+          placeLabel(new THREE.Vector3(28.2, 3.6, 10.6), shopDoor3Tag, inShopArea);
           GAMES.forEach(function (g) {
-            placeLabel(new THREE.Vector3(g.x, 1.35, g.z), g.tagEl);
+            placeLabel(new THREE.Vector3(g.x, 1.35, g.z), g.tagEl, inShopArea);
           });
         }
 
