@@ -89,7 +89,6 @@
       max-width: 980px;
     }
 
-    /* 賭場中間牆壁巨型排名與賭王特寫大螢幕 */
     .casino-center-board {
       width: 1640px;
       height: 860px;
@@ -417,7 +416,6 @@
       font-size: 12.5px; font-weight: 800; display: none; white-space: nowrap;
     }
 
-    /* 坐下後常駐的迷你小提示（提示按空白鍵呼出左下角聊天框） */
     #sitting-mini-hint {
       position: fixed;
       bottom: 16px;
@@ -449,7 +447,6 @@
       font-size: 11.5px;
     }
 
-    /* 坐下時的純淨觀影模式：隱藏上方列、右下角按鈕，並讓左下角聊天框依空白鍵開關 */
     #hud.cinema-locked-hidden .top-bar,
     #hud.cinema-locked-hidden .bottom-actions {
       opacity: 0 !important;
@@ -491,6 +488,7 @@
       background: #090c14; color: #ffffff;
       font-size: 13px; font-weight: 700; outline: none;
       user-select: text; -webkit-user-select: text;
+      ime-mode: active;
     }
     .yt-submit {
       padding: 11px 16px; border-radius: 12px; border: none;
@@ -509,6 +507,11 @@
       color: #fef08a; font-size: 12.5px; font-weight: 900; cursor: pointer;
     }
     .ctrl-act-btn:hover { background: rgba(234, 179, 8, 0.22); }
+    .ctrl-act-btn.cc-on {
+      background: rgba(234, 179, 8, 0.25);
+      border-color: #fde047;
+      color: #ffffff;
+    }
     .vol-row { display: flex; align-items: center; gap: 10px; font-size: 12.5px; font-weight: 800; }
     .vol-row input[type="range"] { flex: 1; accent-color: #facc15; cursor: pointer; }
     .yt-stop {
@@ -674,7 +677,6 @@
     </div>
   </div>
 
-  <!-- 坐下時常駐的小提示（按空白鍵顯示／隱藏左下角原版聊天框） -->
   <div id="sitting-mini-hint" title="按空白鍵切換左下角聊天框">
     <span>🪑 觀眾席就座中 · 按 <kbd>空白鍵 Space</kbd> 開關聊天框 · <kbd>V</kbd> 切視角 · <kbd>E</kbd> 起身</span>
   </div>
@@ -687,7 +689,7 @@
         <button class="close-x" id="close-yt-modal">✕</button>
       </div>
       <div class="yt-row">
-        <input id="yt-link-input" class="yt-input" type="text" placeholder="輸入文字或貼上 YouTube 網址 / ID..." />
+        <input id="yt-link-input" class="yt-input" type="text" autocomplete="off" spellcheck="false" placeholder="貼上 YouTube 網址或 11 碼影片 ID..." />
         <button id="yt-cast-btn" class="yt-submit">同步播放</button>
       </div>
 
@@ -695,6 +697,9 @@
         <div class="ctrl-btn-grid">
           <button id="skip-ad-btn" class="ctrl-act-btn">⏭️ 跳過廣告 / 快進 +10s</button>
           <button id="reload-skip-btn" class="ctrl-act-btn">⚡ 快進 +30s / 跳片頭</button>
+        </div>
+        <div class="ctrl-btn-grid" style="grid-template-columns: 1fr;">
+          <button id="cc-toggle-btn" class="ctrl-act-btn">💬 YT 字幕：開</button>
         </div>
         <div class="vol-row">
           <button id="mute-toggle-btn" class="ctrl-act-btn" style="padding:6px 10px;">🔊 音量</button>
@@ -783,7 +788,7 @@
       <button class="ctx-btn" id="snack-btn">🍿 拿爆米花零食</button>
       <button class="ctx-btn" id="door-btn">🚪 開關控制室門</button>
       <button class="ctx-btn" id="auto-door-btn">⚡ 電動門：自動感應</button>
-      <button class="ctx-btn" id="booth-btn">🎛️ 控制台（YT/快進/音量）</button>
+      <button class="ctx-btn" id="booth-btn">🎛️ 控制台（YT/字幕/快進/音量）</button>
       <button class="ctx-btn" id="booth-light-btn">💡 電影院燈光開關</button>
       <button class="ctx-btn" id="casino-table-btn">🎰 開啟 AI 賭桌</button>
       <button class="ctx-btn" id="shop-disco-btn">🌈 切換賭場炫彩燈</button>
@@ -824,6 +829,7 @@
       let cinemaViewMode = 0;
       let seatChatOpen = false;
       let myChips = 5000;
+      let mySeatIndex = -1;
 
       const DISCO_MODES = [
         { id: 'rainbow', label: '🌈 賭場炫彩燈：自動彩虹' },
@@ -860,7 +866,6 @@
       const REAR_STAIR_Z1 = 2.5;
       const REAR_STAIR_MAX_Y = 2.25;
 
-      /* 二樓控制室與樓梯同寬對齊（樓梯中心 x = 6.0、總寬 2.8 => x = 4.6 ~ 7.4） */
       const CTRL2_Y = 5.0;
       const CTRL2_X0 = -8.5;
       const CTRL2_X1 = 8.5;
@@ -872,8 +877,8 @@
       const STAIR2_X_KEEP = 6.0;
       const STAIR2_WIDTH = 2.8;
 
-      const DOOR_X0 = STAIR2_X_KEEP - STAIR2_WIDTH / 2; /* 4.6 */
-      const DOOR_X1 = STAIR2_X_KEEP + STAIR2_WIDTH / 2; /* 7.4 */
+      const DOOR_X0 = STAIR2_X_KEEP - STAIR2_WIDTH / 2;
+      const DOOR_X1 = STAIR2_X_KEEP + STAIR2_WIDTH / 2;
 
       const CASINO_TABLES = [
         { id: 1, name: 'AI 貴賓賭桌 #1', shortLabel: '桌 #1', x: 26.5, z: -4.2, r: 3.1, color: '#facc15' },
@@ -894,12 +899,10 @@
         WALL_BOXES.push({ minX: minX, maxX: maxX, minY: minY, maxY: maxY, minZ: minZ, maxZ: maxZ });
       }
 
-      /* 一樓控制室下方支撐牆（對齊樓梯兩側 x=4.6 與 x=7.4） */
       addWallBox(-8.5, DOOR_X0, 0, CTRL2_Y - 0.1, 12.0, 23.0);
       addWallBox(DOOR_X1, 8.5, 0, CTRL2_Y - 0.1, 12.0, 23.0);
       addWallBox(DOOR_X0, DOOR_X1, 0, CTRL2_Y - 0.1, 12.5, 23.0);
 
-      /* 二樓控制室四面牆（前牆開口 DOOR_X0 ~ DOOR_X1 與樓梯同寬） */
       addWallBox(CTRL2_X0 - 0.35, CTRL2_X0 + 0.35, CTRL2_Y - 0.2, CTRL2_Y + 4.5, CTRL2_Z0 - 0.2, CTRL2_Z1 + 0.2);
       addWallBox(CTRL2_X1 - 0.35, CTRL2_X1 + 0.35, CTRL2_Y - 0.2, CTRL2_Y + 4.5, CTRL2_Z0 - 0.2, CTRL2_Z1 + 0.2);
       addWallBox(CTRL2_X0 - 0.35, CTRL2_X1 + 0.35, CTRL2_Y - 0.2, CTRL2_Y + 4.5, CTRL2_Z1 - 0.35, CTRL2_Z1 + 0.35);
@@ -1097,7 +1100,7 @@
       wallScreenEl.innerHTML =
         '<div class="wall-standby" id="yt-standby-box">' +
           '<h2>STARLIGHT PALACE CINEMA</h2>' +
-          '<p>大螢幕已固定在影廳前牆上 · 前往二樓控制室輸入 YouTube 連結即可同步播放</p>' +
+          '<p>大螢幕已固定在影廳前牆上 · 前往二樓控制室輸入 YouTube 連結即可同步循環播放</p>' +
         '</div>' +
         '<div id="yt-player-host" style="display:none;"></div>';
 
@@ -1123,7 +1126,47 @@
       let ytApiReady = false;
       let currentVolume = 80;
       let isMuted = false;
+      let captionsEnabled = true;
       let pendingSeekSec = null;
+
+      const ccToggleBtn = document.getElementById('cc-toggle-btn');
+
+      function applyCaptionsState(enabled, shouldBroadcast) {
+        captionsEnabled = Boolean(enabled);
+        if (ccToggleBtn) {
+          ccToggleBtn.textContent = captionsEnabled ? '💬 YT 字幕：開' : '💬 YT 字幕：關';
+          ccToggleBtn.classList.toggle('cc-on', captionsEnabled);
+        }
+        if (ytPlayer) {
+          try {
+            if (captionsEnabled) {
+              if (typeof ytPlayer.loadModule === 'function') ytPlayer.loadModule('captions');
+              if (typeof ytPlayer.setOption === 'function') {
+                ytPlayer.setOption('captions', 'track', {});
+                ytPlayer.setOption('captions', 'reload', true);
+              }
+            } else {
+              if (typeof ytPlayer.setOption === 'function') {
+                ytPlayer.setOption('captions', 'track', {});
+              }
+              if (typeof ytPlayer.unloadModule === 'function') {
+                ytPlayer.unloadModule('captions');
+              }
+            }
+          } catch (e) {}
+        }
+        if (shouldBroadcast) {
+          broadcast({ type: 'captions', enabled: captionsEnabled, by: me ? me.name : '控台' }, false);
+          publishRoomState();
+          if (entered) addChat('控制台', captionsEnabled ? '已開啟 YT 字幕' : '已關閉 YT 字幕');
+        }
+      }
+
+      if (ccToggleBtn) {
+        ccToggleBtn.onclick = function () {
+          applyCaptionsState(!captionsEnabled, true);
+        };
+      }
 
       window.onYouTubeIframeAPIReady = function () {
         ytApiReady = true;
@@ -1136,7 +1179,14 @@
         ytPlayerHost.style.display = 'block';
         ytPlayerHost.innerHTML = '<div id="yt-api-target" style="width:100%;height:100%;"></div>';
 
+        const s = Math.max(0, Math.floor(startSec || 0));
+        const ccPolicy = captionsEnabled ? 1 : 0;
+
         if (ytApiReady && typeof YT !== 'undefined' && YT.Player) {
+          if (ytPlayer && typeof ytPlayer.destroy === 'function') {
+            try { ytPlayer.destroy(); } catch (e) {}
+            ytPlayer = null;
+          }
           ytPlayer = new YT.Player('yt-api-target', {
             width: '1280',
             height: '720',
@@ -1144,9 +1194,12 @@
             playerVars: {
               autoplay: 1,
               playsinline: 1,
+              loop: 1,
+              playlist: vid,
               rel: 0,
               modestbranding: 1,
-              start: Math.max(0, Math.floor(startSec || 0))
+              cc_load_policy: ccPolicy,
+              start: s
             },
             events: {
               onReady: function (ev) {
@@ -1159,17 +1212,25 @@
                     ev.target.unMute();
                     ev.target.setVolume(currentVolume);
                   }
+                  applyCaptionsState(captionsEnabled, false);
                   ev.target.playVideo();
                 } catch (e) {}
+              },
+              onStateChange: function (ev) {
+                if (typeof YT !== 'undefined' && YT.PlayerState && ev.data === YT.PlayerState.ENDED) {
+                  try {
+                    ev.target.seekTo(0, true);
+                    ev.target.playVideo();
+                  } catch (e) {}
+                }
               }
             }
           });
         } else {
           pendingSeekSec = startSec || 0;
-          const s = Math.max(0, Math.floor(startSec || 0));
           ytPlayerHost.innerHTML =
             '<iframe id="yt-fallback-frame" style="width:100%;height:100%;border:none;" ' +
-            'src="https://www.youtube.com/embed/' + vid + '?autoplay=1&playsinline=1&rel=0&modestbranding=1&start=' + s + '" ' +
+            'src="https://www.youtube.com/embed/' + vid + '?autoplay=1&playsinline=1&loop=1&playlist=' + vid + '&rel=0&modestbranding=1&cc_load_policy=' + ccPolicy + '&start=' + s + '" ' +
             'allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
         }
       }
@@ -1294,7 +1355,7 @@
         g.position.set(x, y, z);
         g.rotation.y = rotY;
         scene.add(g);
-        allSeats.push({ x: x, y: y, z: z, rotY: rotY });
+        allSeats.push({ index: allSeats.length, x: x, y: y, z: z, rotY: rotY });
       }
 
       TIERS.forEach(function (tr) {
@@ -1453,7 +1514,7 @@
       const supportWallMat = new THREE.MeshStandardMaterial({ color: '#141824', roughness: 0.65, metalness: 0.2 });
       const supportTrimMat = new THREE.MeshStandardMaterial({ color: '#2b0912', roughness: 0.8 });
 
-      const leftSupportW = DOOR_X0 - CTRL2_X0; /* 4.6 - (-8.5) = 13.1 */
+      const leftSupportW = DOOR_X0 - CTRL2_X0;
       const underSupportMain = new THREE.Mesh(
         new THREE.BoxGeometry(leftSupportW, CTRL2_Y - 0.25, CTRL2_Z1 - CTRL2_Z0),
         supportWallMat
@@ -1472,7 +1533,7 @@
         scene.add(pillar);
       });
 
-      const rightSupportW = CTRL2_X1 - DOOR_X1; /* 8.5 - 7.4 = 1.1 */
+      const rightSupportW = CTRL2_X1 - DOOR_X1;
       const underSupportRight = new THREE.Mesh(
         new THREE.BoxGeometry(rightSupportW, CTRL2_Y - 0.25, CTRL2_Z1 - CTRL2_Z0),
         supportWallMat
@@ -1521,18 +1582,54 @@
       projGroup.add(projBody, projTrim, projLens, projGlass);
       scene.add(projGroup);
 
-      (function buildKeptStairOnly() {
+      /* 二樓樓梯斜坡與下方直角三角形實心填滿（僅限 STAIR2_Z0 ~ STAIR2_Z1，不填前方走道） */
+      (function buildKeptStairAndTriangleFill() {
         const sx = STAIR2_X_KEEP;
-        const rampLen = Math.hypot(STAIR2_Z1 - STAIR2_Z0, CTRL2_Y);
-        const rampAng = Math.atan2(CTRL2_Y, STAIR2_Z1 - STAIR2_Z0);
+        const dz = STAIR2_Z1 - STAIR2_Z0;
+        const rampLen = Math.hypot(dz, CTRL2_Y);
+        const rampAng = Math.atan2(CTRL2_Y, dz);
         const ramp = new THREE.Mesh(new THREE.BoxGeometry(STAIR2_WIDTH, 0.35, rampLen), carpetMat);
         ramp.position.set(sx, CTRL2_Y / 2 - 0.1, (STAIR2_Z0 + STAIR2_Z1) / 2);
         ramp.rotation.x = -rampAng;
         scene.add(ramp);
 
+        const triShape = new THREE.Shape();
+        triShape.moveTo(STAIR2_Z0, 0);
+        triShape.lineTo(STAIR2_Z1, 0);
+        triShape.lineTo(STAIR2_Z1, CTRL2_Y - 0.08);
+        triShape.closePath();
+
+        const triGeo = new THREE.ExtrudeGeometry(triShape, {
+          depth: STAIR2_WIDTH,
+          bevelEnabled: false,
+          curveSegments: 1
+        });
+        triGeo.rotateY(Math.PI / 2);
+        const triMesh = new THREE.Mesh(triGeo, supportWallMat);
+        triMesh.position.set(sx - STAIR2_WIDTH / 2, 0, 0);
+        scene.add(triMesh);
+
+        const sideTrimShape = new THREE.Shape();
+        sideTrimShape.moveTo(STAIR2_Z0, 0);
+        sideTrimShape.lineTo(STAIR2_Z1, 0);
+        sideTrimShape.lineTo(STAIR2_Z1, CTRL2_Y - 0.08);
+        sideTrimShape.closePath();
+        const sideTrimGeo = new THREE.ExtrudeGeometry(sideTrimShape, {
+          depth: 0.12,
+          bevelEnabled: false,
+          curveSegments: 1
+        });
+        sideTrimGeo.rotateY(Math.PI / 2);
+
+        const trimL = new THREE.Mesh(sideTrimGeo, woodMat);
+        trimL.position.set(sx - STAIR2_WIDTH / 2 - 0.04, 0, 0);
+        const trimR = new THREE.Mesh(sideTrimGeo, woodMat);
+        trimR.position.set(sx + STAIR2_WIDTH / 2 - 0.08, 0, 0);
+        scene.add(trimL, trimR);
+
         for (let s = 0; s < 15; s++) {
           const t = (s + 0.5) / 15;
-          const sz = STAIR2_Z0 + t * (STAIR2_Z1 - STAIR2_Z0);
+          const sz = STAIR2_Z0 + t * dz;
           const sy = t * CTRL2_Y;
           const tread = new THREE.Mesh(new THREE.BoxGeometry(STAIR2_WIDTH, 0.08, 0.14), goldMat);
           tread.position.set(sx, sy + 0.02, sz);
@@ -1565,7 +1662,6 @@
       const fHeader = new THREE.Mesh(new THREE.BoxGeometry(CTRL2_X1 - CTRL2_X0, 1.0, 0.36), woodMat);
       fHeader.position.set(0, CTRL2_Y + boothH - 0.5, CTRL2_Z0);
 
-      /* 二樓控制室門：與二樓樓梯同寬（x = 4.6 ~ 7.4，寬 2.8） */
       const doorFrameL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.5, 0.42), goldMat);
       doorFrameL.position.set(DOOR_X0, CTRL2_Y + 1.75, CTRL2_Z0);
       const doorFrameR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.5, 0.42), goldMat);
@@ -1675,7 +1771,6 @@
         casinoWallWN, casinoWallWS, casinoEntryHeader, doorArchTop, eDoorLeafN, eDoorLeafS, casinoNeonSign
       );
 
-      /* 賭場中間大牆壁（東側主牆正中央）巨型排名與賭王特寫大螢幕 */
       const CASINO_WALL_SCREEN_X = CASINO_X_MAX - 0.08;
       const CASINO_WALL_SCREEN_Y = 6.2;
       const CASINO_WALL_SCREEN_Z = 6.0;
@@ -1910,7 +2005,7 @@
 
         return {
           group: root, rig: rig, handL: handL, handR: handR, footL: footL, footR: footR,
-          bucketGroup: bucketGroup, hasPopcorn: false, isSitting: false,
+          bucketGroup: bucketGroup, hasPopcorn: false, isSitting: false, seatIndex: -1,
           tagEl: tagEl,
           bubbleEl: tagEl ? tagEl.querySelector('.bubble-tag') : null,
           nameEl: tagEl ? tagEl.querySelector('.name-tag') : null,
@@ -2542,7 +2637,8 @@
           timeSec: curTime,
           lightsOn: lightsOn,
           discoMode: discoModeIdx,
-          doorOpen: boothDoorOpen
+          doorOpen: boothDoorOpen,
+          captions: captionsEnabled
         };
         if (mqttClient && mqttReady) {
           try { mqttClient.publish(STATE_TOPIC, JSON.stringify(roomPayload), { qos: 0, retain: true }); } catch (e) {}
@@ -2565,6 +2661,7 @@
           rot: Number(me.group.rotation.y.toFixed(2)),
           moving: me.isMoving,
           sitting: me.isSitting,
+          seatIndex: me.isSitting ? mySeatIndex : -1,
           chips: myChips,
           popcorn: me.hasPopcorn
         }, false);
@@ -2582,7 +2679,8 @@
           doorOpen: boothDoorOpen,
           discoMode: discoModeIdx,
           vol: currentVolume,
-          muted: isMuted
+          muted: isMuted,
+          captions: captionsEnabled
         }, false);
       }
 
@@ -2639,12 +2737,13 @@
           p.targetRot = msg.rot || 0;
           p.isMoving = Boolean(msg.moving);
           p.isSitting = Boolean(msg.sitting);
+          p.seatIndex = p.isSitting && typeof msg.seatIndex === 'number' ? msg.seatIndex : -1;
           p.chips = typeof msg.chips === 'number' ? msg.chips : 5000;
           p.hasPopcorn = Boolean(msg.popcorn);
           p.lastSeen = performance.now();
           if (p.nameEl) p.nameEl.textContent = p.name + ' · $' + p.chips.toLocaleString();
         } else if (msg.type === 'cast_yt') {
-          syncRemoteVideo(msg.ytId, msg.timeSec || 0, (msg.by || '觀眾') + ' 已同步播放 YouTube 影片');
+          syncRemoteVideo(msg.ytId, msg.timeSec || 0, (msg.by || '觀眾') + ' 已同步播放 YouTube 影片（循環開啟）');
         } else if (msg.type === 'stop_yt') {
           syncRemoteVideo('', 0, (msg.by || '觀眾') + ' 已清空大螢幕');
         } else if (msg.type === 'seek_sync') {
@@ -2653,6 +2752,11 @@
           if (entered) addChat('同步控制', (msg.by || '控台') + ' 已快進 +' + (msg.delta || 10) + ' 秒');
         } else if (msg.type === 'volume') {
           applyVolume(msg.vol, msg.muted, false);
+        } else if (msg.type === 'captions') {
+          if (typeof msg.enabled === 'boolean' && msg.enabled !== captionsEnabled) {
+            applyCaptionsState(msg.enabled, false);
+            if (entered) addChat('同步控制', msg.enabled ? '已開啟 YT 字幕' : '已關閉 YT 字幕');
+          }
         } else if (msg.type === 'lights') {
           if (typeof msg.on === 'boolean' && msg.on !== lightsOn) {
             applyTheaterLights(msg.on, false);
@@ -2677,6 +2781,9 @@
           }
           if (typeof msg.vol === 'number') {
             applyVolume(msg.vol, Boolean(msg.muted), false);
+          }
+          if (typeof msg.captions === 'boolean' && msg.captions !== captionsEnabled) {
+            applyCaptionsState(msg.captions, false);
           }
         } else if (msg.type === 'chat') {
           if (!entered) return;
@@ -2764,8 +2871,10 @@
         closeYtModal();
         closeCasinoModal();
         cinemaViewMode = 0;
+        mySeatIndex = -1;
         if (me) {
           me.isSitting = false;
+          me.seatIndex = -1;
           me.isMoving = false;
           me.velY = 0;
           me.onGround = true;
@@ -2783,7 +2892,25 @@
         if (entered) addChat('影院系統', '已按下 Esc 脫離卡死，回到中央安全區。');
       }
 
+      function isSeatOccupiedByPeer(seatObj) {
+        if (!seatObj) return false;
+        for (const [, p] of peers.entries()) {
+          if (!p.isSitting) continue;
+          if (typeof p.seatIndex === 'number' && p.seatIndex === seatObj.index) {
+            return true;
+          }
+          const px = p.targetPos ? p.targetPos.x : p.group.position.x;
+          const py = p.targetPos ? p.targetPos.y : p.group.position.y;
+          const pz = p.targetPos ? p.targetPos.z : p.group.position.z;
+          if (Math.abs(py - (seatObj.y + 0.16)) < 0.75 && Math.hypot(px - seatObj.x, pz - seatObj.z) < 0.72) {
+            return true;
+          }
+        }
+        return false;
+      }
+
       let nearestSeat = null;
+      let nearestSeatOccupied = false;
       let nearSnack = false;
       let nearDoor = false;
       let nearElectricDoor = false;
@@ -2816,6 +2943,8 @@
         if (me.isSitting) {
           closeSeatChatBox();
           me.isSitting = false;
+          me.seatIndex = -1;
+          mySeatIndex = -1;
           cinemaViewMode = 0;
           me.group.visible = true;
           me.group.position.z -= 0.5;
@@ -2824,7 +2953,13 @@
           return;
         }
         if (nearestSeat) {
+          if (isSeatOccupiedByPeer(nearestSeat)) {
+            if (entered) addChat('觀眾席', '這個位置已經有人坐下了，請選擇其他空位！');
+            return;
+          }
           me.isSitting = true;
+          me.seatIndex = nearestSeat.index;
+          mySeatIndex = nearestSeat.index;
           cinemaViewMode = 0;
           seatChatOpen = false;
           me.group.position.set(nearestSeat.x, nearestSeat.y + 0.16, nearestSeat.z);
@@ -2870,13 +3005,20 @@
       };
 
       const ytModal = document.getElementById('yt-modal');
+      const ytLinkInput = document.getElementById('yt-link-input');
+
       function openYtModal() {
-        ytModal.style.display = 'flex';
         keys.clear();
-        document.getElementById('yt-link-input').focus();
+        ytModal.style.display = 'flex';
+        ytLinkInput.value = '';
+        setTimeout(function () {
+          ytLinkInput.focus();
+          ytLinkInput.value = '';
+        }, 25);
       }
       function closeYtModal() {
         ytModal.style.display = 'none';
+        if (document.activeElement === ytLinkInput) ytLinkInput.blur();
         renderer.domElement.focus();
       }
       document.getElementById('close-yt-modal').onclick = closeYtModal;
@@ -2884,16 +3026,16 @@
       ytModal.addEventListener('click', function (e) { if (e.target === ytModal) closeYtModal(); });
 
       document.getElementById('yt-cast-btn').onclick = function () {
-        const raw = document.getElementById('yt-link-input').value;
+        const raw = ytLinkInput.value;
         if (!castYouTube(raw, 0)) {
           alert('請輸入有效的 YouTube 網址或 11 碼影片 ID');
           return;
         }
-        document.getElementById('yt-link-input').value = '';
+        ytLinkInput.value = '';
         emptyCinemaSeconds = 0;
         broadcast({ type: 'cast_yt', ytId: activeYtId, timeSec: 0, by: me ? me.name : '觀眾' }, false);
         publishRoomState();
-        addChat('同步控制', '已同步投放 YouTube 影片至所有裝置！');
+        addChat('同步控制', '已同步投放 YouTube 影片至所有裝置（循環播放中）！');
         closeYtModal();
       };
 
@@ -2982,6 +3124,7 @@
       document.getElementById('enter-btn').onclick = function () {
         const nick = nickInput.value.trim() || '影院觀眾';
         myChips = 5000;
+        mySeatIndex = -1;
         updateChipUI();
         me = createCharacter(nick, chosenColor, chosenHat, false);
         me.velY = 0;
@@ -3025,10 +3168,10 @@
           unstuckNow();
           return;
         }
-        if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+        const activeTag = document.activeElement && document.activeElement.tagName;
+        if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
         const c = e.code;
 
-        /* 坐下時按空白鍵（Space）直接切換左下角原版聊天框（無外框、無右側面板） */
         if (c === 'Space' && entered && me && me.isSitting) {
           e.preventDefault();
           if (seatChatOpen) closeSeatChatBox();
@@ -3054,18 +3197,28 @@
           e.preventDefault();
           keys.add(c);
         }
-        if (c === 'KeyE' && entered && me) {
-          if (nearBoothConsole) openYtModal();
-          else if (nearestCasinoTable) openCasinoModal(nearestCasinoTable);
-          else if (nearCasinoDiscoCtrl) setDiscoMode(discoModeIdx + 1, true);
-          else if (nearDoor) toggleBoothDoor();
-          else if (nearElectricDoor) {
+        if ((c === 'KeyE' || e.key === 'e' || e.key === 'E') && entered && me) {
+          e.preventDefault();
+          e.stopPropagation();
+          keys.delete('KeyE');
+          if (nearBoothConsole) {
+            openYtModal();
+          } else if (nearestCasinoTable) {
+            openCasinoModal(nearestCasinoTable);
+          } else if (nearCasinoDiscoCtrl) {
+            setDiscoMode(discoModeIdx + 1, true);
+          } else if (nearDoor) {
+            toggleBoothDoor();
+          } else if (nearElectricDoor) {
             autoElectricDoor = false;
             autoDoorBtn.textContent = '🚪 電動門：手動開關';
             electricDoorOpenRatio = electricDoorOpenRatio > 0.5 ? 0 : 1;
+          } else if (nearSnack) {
+            takeSnack();
+          } else if (nearestSeat || me.isSitting) {
+            toggleSit();
           }
-          else if (nearSnack) takeSnack();
-          else if (nearestSeat || me.isSitting) toggleSit();
+          return;
         }
         if (c === 'KeyV' && entered && me && me.isSitting) {
           cycleCinemaViewMode();
@@ -3326,6 +3479,8 @@
           if ((fwd !== 0 || right !== 0) && me.isSitting) {
             closeSeatChatBox();
             me.isSitting = false;
+            me.seatIndex = -1;
+            mySeatIndex = -1;
             cinemaViewMode = 0;
             applySittingHudVisibility();
           }
@@ -3377,6 +3532,7 @@
           applySittingHudVisibility();
 
           nearestSeat = null;
+          nearestSeatOccupied = false;
           let bestDist = 1.65;
           for (let i = 0; i < allSeats.length; i++) {
             const s = allSeats[i];
@@ -3387,6 +3543,9 @@
                 nearestSeat = s;
               }
             }
+          }
+          if (nearestSeat) {
+            nearestSeatOccupied = isSeatOccupiedByPeer(nearestSeat);
           }
 
           nearestCasinoTable = null;
@@ -3411,7 +3570,7 @@
                              me.group.position.z > CTRL2_Z0;
           nearCasinoDiscoCtrl = Math.hypot(me.group.position.x - CASINO_DISCO_CTRL_POS.x, me.group.position.z - CASINO_DISCO_CTRL_POS.z) <= CASINO_DISCO_CTRL_POS.r && me.group.position.y < 1.2;
 
-          sitBtn.style.display = (nearestSeat || me.isSitting) ? 'inline-block' : 'none';
+          sitBtn.style.display = ((nearestSeat && !nearestSeatOccupied) || me.isSitting) ? 'inline-block' : 'none';
           sitBtn.textContent = me.isSitting ? '🧍 起身' : '🪑 坐下';
           povBtn.style.display = me.isSitting ? 'inline-block' : 'none';
           updatePovButtonLabel();
@@ -3444,6 +3603,9 @@
             statusBanner.textContent = '🍿 爆米花零食店 · 按 E 拿取';
           } else if (me.isSitting) {
             statusBanner.style.display = 'none';
+          } else if (nearestSeat && nearestSeatOccupied) {
+            statusBanner.style.display = 'block';
+            statusBanner.textContent = '🚫 觀眾席此位置已有人坐下';
           } else if (nearestSeat) {
             statusBanner.style.display = 'block';
             statusBanner.textContent = '🪑 靠近座椅 · 按 E 坐下';
