@@ -409,13 +409,6 @@
     .lb-row.me { background: rgba(234, 179, 8, 0.22); border: 1px solid var(--border-main); color: #fff; }
     .lb-pts { color: #fde047; }
 
-    #status-banner {
-      position: absolute; bottom: 64px; left: 50%; transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.92); border: 1px solid var(--border-main);
-      color: #fef9c3; padding: 7px 18px; border-radius: 999px;
-      font-size: 12.5px; font-weight: 800; display: none; white-space: nowrap;
-    }
-
     #sitting-mini-hint {
       position: fixed;
       bottom: 16px;
@@ -505,8 +498,10 @@
       padding: 10px 12px; border-radius: 10px;
       border: 1px solid var(--border-main); background: rgba(30, 41, 59, 0.9);
       color: #fef08a; font-size: 12.5px; font-weight: 900; cursor: pointer;
+      transition: background 0.15s, transform 0.08s;
     }
     .ctrl-act-btn:hover { background: rgba(234, 179, 8, 0.22); }
+    .ctrl-act-btn:active { transform: scale(0.97); }
     .ctrl-act-btn.cc-on {
       background: rgba(234, 179, 8, 0.25);
       border-color: #fde047;
@@ -518,6 +513,18 @@
       margin-top: 10px; width: 100%; padding: 9px 14px; border-radius: 10px;
       border: 1px solid var(--border-soft); background: rgba(30, 41, 59, 0.8);
       color: #e2e8f0; font-size: 12.5px; font-weight: 800; cursor: pointer;
+    }
+    .yt-stop:hover { background: rgba(185, 28, 28, 0.35); border-color: #f87171; }
+    .ctrl-status-bar {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(8, 12, 22, 0.85);
+      border: 1px solid rgba(250, 204, 21, 0.32);
+      font-size: 12px;
+      font-weight: 800;
+      color: #fde68a;
+      text-align: center;
     }
 
     #casino-modal {
@@ -686,29 +693,35 @@
     <div class="yt-card">
       <div class="yt-head">
         <h2>🎛️ 二樓控制室 · 巨幕與影音控制台</h2>
-        <button class="close-x" id="close-yt-modal">✕</button>
+        <button type="button" class="close-x" id="close-yt-modal">✕</button>
       </div>
       <div class="yt-row">
         <input id="yt-link-input" class="yt-input" type="text" autocomplete="off" spellcheck="false" placeholder="貼上 YouTube 網址或 11 碼影片 ID..." />
-        <button id="yt-cast-btn" class="yt-submit">同步播放</button>
+        <button type="button" id="yt-cast-btn" class="yt-submit">同步播放</button>
       </div>
 
       <div class="ctrl-panel-box">
         <div class="ctrl-btn-grid">
-          <button id="skip-ad-btn" class="ctrl-act-btn">⏭️ 跳過廣告 / 快進 +10s</button>
-          <button id="reload-skip-btn" class="ctrl-act-btn">⚡ 快進 +30s / 跳片頭</button>
+          <button type="button" id="pause-toggle-btn" class="ctrl-act-btn">⏸️ 暫停播放</button>
+          <button type="button" id="cc-toggle-btn" class="ctrl-act-btn cc-on">💬 YT 字幕：開</button>
         </div>
-        <div class="ctrl-btn-grid" style="grid-template-columns: 1fr;">
-          <button id="cc-toggle-btn" class="ctrl-act-btn">💬 YT 字幕：開</button>
+        <div class="ctrl-btn-grid">
+          <button type="button" id="skip-ad-btn" class="ctrl-act-btn">⏭️ 快進 +10s</button>
+          <button type="button" id="reload-skip-btn" class="ctrl-act-btn">⚡ 快進 +30s</button>
+        </div>
+        <div class="ctrl-btn-grid">
+          <button type="button" id="modal-light-btn" class="ctrl-act-btn">💡 電影院燈：開</button>
+          <button type="button" id="modal-door-btn" class="ctrl-act-btn">🚪 控制室門：開</button>
         </div>
         <div class="vol-row">
-          <button id="mute-toggle-btn" class="ctrl-act-btn" style="padding:6px 10px;">🔊 音量</button>
+          <button type="button" id="mute-toggle-btn" class="ctrl-act-btn" style="padding:6px 10px;">🔊 音量</button>
           <input id="volume-slider" type="range" min="0" max="100" value="80" />
           <span id="volume-val" style="min-width:42px; text-align:right; color:#fde047;">80%</span>
         </div>
       </div>
 
-      <button id="yt-stop-btn" class="yt-stop">⏹️ 清空大螢幕（切回待機畫面）</button>
+      <button type="button" id="yt-stop-btn" class="yt-stop">⏹️ 清空大螢幕（切回待機畫面）</button>
+      <div class="ctrl-status-bar" id="ctrl-status-bar">控制台狀態：待機中 · 貼上 YouTube 網址後按「同步播放」</div>
     </div>
   </div>
 
@@ -717,7 +730,7 @@
     <div class="casino-card">
       <div class="yt-head">
         <h2 id="casino-table-title">🎰 AI 貴賓賭桌</h2>
-        <button class="close-x" id="close-casino-modal">✕</button>
+        <button type="button" class="close-x" id="close-casino-modal">✕</button>
       </div>
 
       <div class="casino-subbar">
@@ -761,17 +774,15 @@
       <div class="top-left-group">
         <div class="hud-pill" id="online-pill"><span class="dot-live"></span> 影院人數：1</div>
         <div class="hud-pill" id="chip-pill" style="color:#fde047;">💰 籌碼：$5,000</div>
-        <button class="hud-pill hud-btn" id="light-toggle-btn">💡 電影院燈：開</button>
-        <button class="hud-pill hud-btn" id="disco-toggle-btn">🌈 賭場炫彩燈：自動彩虹</button>
-        <button class="hud-pill hud-btn" id="copy-invite-btn">🔗 複製邀請連結</button>
+        <button type="button" class="hud-pill hud-btn" id="light-toggle-btn">💡 電影院燈：開</button>
+        <button type="button" class="hud-pill hud-btn" id="disco-toggle-btn">🌈 賭場炫彩燈：自動彩虹</button>
+        <button type="button" class="hud-pill hud-btn" id="copy-invite-btn">🔗 複製邀請連結</button>
       </div>
       <div class="lb-box">
         <div class="lb-title"><span>🏆 賭場籌碼排行榜</span><span>LIVE</span></div>
         <div class="lb-list" id="lb-list"></div>
       </div>
     </div>
-
-    <div id="status-banner"></div>
 
     <div class="chat-box">
       <div class="chat-log" id="chat-log"></div>
@@ -783,17 +794,17 @@
 
     <div class="bottom-actions">
       <span class="help-hint">WASD 走動 · 左鍵轉視角 · E 互動 · 坐下按空白鍵開聊天 · Esc 脫離</span>
-      <button class="ctx-btn" id="pov-btn">🎥 第一人稱看電影</button>
-      <button class="ctx-btn" id="sit-btn">🪑 坐下</button>
-      <button class="ctx-btn" id="snack-btn">🍿 拿爆米花零食</button>
-      <button class="ctx-btn" id="door-btn">🚪 開關控制室門</button>
-      <button class="ctx-btn" id="auto-door-btn">⚡ 電動門：自動感應</button>
-      <button class="ctx-btn" id="booth-btn">🎛️ 控制台（YT/字幕/快進/音量）</button>
-      <button class="ctx-btn" id="booth-light-btn">💡 電影院燈光開關</button>
-      <button class="ctx-btn" id="casino-table-btn">🎰 開啟 AI 賭桌</button>
-      <button class="ctx-btn" id="shop-disco-btn">🌈 切換賭場炫彩燈</button>
-      <button class="jump-btn" id="unstuck-btn">🆘 脫離卡死 (Esc)</button>
-      <button class="jump-btn" id="jump-btn">跳躍</button>
+      <button type="button" class="ctx-btn" id="pov-btn">🎥 第一人稱看電影</button>
+      <button type="button" class="ctx-btn" id="sit-btn">🪑 坐下</button>
+      <button type="button" class="ctx-btn" id="snack-btn">🍿 拿爆米花零食</button>
+      <button type="button" class="ctx-btn" id="door-btn">🚪 開關控制室門</button>
+      <button type="button" class="ctx-btn" id="auto-door-btn">⚡ 電動門：自動感應</button>
+      <button type="button" class="ctx-btn" id="booth-btn">🎛️ 控制台（YT/字幕/快進/音量）</button>
+      <button type="button" class="ctx-btn" id="booth-light-btn">💡 電影院燈光開關</button>
+      <button type="button" class="ctx-btn" id="casino-table-btn">🎰 開啟 AI 賭桌</button>
+      <button type="button" class="ctx-btn" id="shop-disco-btn">🌈 切換賭場炫彩燈</button>
+      <button type="button" class="jump-btn" id="unstuck-btn">🆘 脫離卡死 (Esc)</button>
+      <button type="button" class="jump-btn" id="jump-btn">跳躍</button>
     </div>
   </div>
 
@@ -827,6 +838,8 @@
       let lightsOn = true;
       let boothDoorOpen = true;
       let cinemaViewMode = 0;
+      let seatYawOffset = 0;
+      let seatPitchOffset = 0;
       let seatChatOpen = false;
       let myChips = 5000;
       let mySeatIndex = -1;
@@ -839,7 +852,7 @@
       ];
       let discoModeIdx = 0;
 
-      const SAFE_SPAWN = { x: 0, y: 0, z: 2.0 };
+      const SAFE_SPAWN = { x: 0, y: 0, z: 4.5 };
 
       const CINEMA_W = 20.0;
       const CINEMA_MIN_Z = -40.0;
@@ -863,8 +876,8 @@
       }
 
       const REAR_STAIR_Z0 = -3.0;
-      const REAR_STAIR_Z1 = 2.5;
-      const REAR_STAIR_MAX_Y = 2.25;
+      const REAR_STAIR_Z1 = 1.0;
+      const REAR_STAIR_TOP_Y = 2.25;
 
       const CTRL2_Y = 5.0;
       const CTRL2_X0 = -8.5;
@@ -881,14 +894,14 @@
       const DOOR_X1 = STAIR2_X_KEEP + STAIR2_WIDTH / 2;
 
       const CASINO_TABLES = [
-        { id: 1, name: 'AI 貴賓賭桌 #1', shortLabel: '桌 #1', x: 26.5, z: -4.2, r: 3.1, color: '#facc15' },
-        { id: 2, name: 'AI 貴賓賭桌 #2', shortLabel: '桌 #2', x: 36.5, z: -4.2, r: 3.1, color: '#facc15' },
-        { id: 3, name: 'AI 貴賓賭桌 #3', shortLabel: '桌 #3', x: 26.5, z: 14.5, r: 3.1, color: '#facc15' },
-        { id: 4, name: 'AI 貴賓賭桌 #4', shortLabel: '桌 #4', x: 36.5, z: 14.5, r: 3.1, color: '#facc15' },
-        { id: 5, name: 'AI 貴賓賭桌 #5', shortLabel: '桌 #5', x: 26.5, z: 1.5,  r: 2.9, color: '#38bdf8' },
-        { id: 6, name: 'AI 貴賓賭桌 #6', shortLabel: '桌 #6', x: 36.5, z: 1.5,  r: 2.9, color: '#38bdf8' },
-        { id: 7, name: 'AI 貴賓賭桌 #7', shortLabel: '桌 #7', x: 26.5, z: 9.8,  r: 2.9, color: '#38bdf8' },
-        { id: 8, name: 'AI 貴賓賭桌 #8', shortLabel: '桌 #8', x: 36.5, z: 9.8,  r: 2.9, color: '#38bdf8' }
+        { id: 1, name: 'AI 貴賓賭桌 #1', shortLabel: '桌 #1', x: 26.5, z: -4.2, r: 3.6, hitR: 1.35, color: '#facc15' },
+        { id: 2, name: 'AI 貴賓賭桌 #2', shortLabel: '桌 #2', x: 36.5, z: -4.2, r: 3.6, hitR: 1.35, color: '#facc15' },
+        { id: 3, name: 'AI 貴賓賭桌 #3', shortLabel: '桌 #3', x: 26.5, z: 14.5, r: 3.6, hitR: 1.35, color: '#facc15' },
+        { id: 4, name: 'AI 貴賓賭桌 #4', shortLabel: '桌 #4', x: 36.5, z: 14.5, r: 3.6, hitR: 1.35, color: '#facc15' },
+        { id: 5, name: 'AI 貴賓賭桌 #5', shortLabel: '桌 #5', x: 26.5, z: 1.5,  r: 3.5, hitR: 1.35, color: '#38bdf8' },
+        { id: 6, name: 'AI 貴賓賭桌 #6', shortLabel: '桌 #6', x: 36.5, z: 1.5,  r: 3.5, hitR: 1.35, color: '#38bdf8' },
+        { id: 7, name: 'AI 貴賓賭桌 #7', shortLabel: '桌 #7', x: 26.5, z: 9.8,  r: 3.5, hitR: 1.35, color: '#38bdf8' },
+        { id: 8, name: 'AI 貴賓賭桌 #8', shortLabel: '桌 #8', x: 36.5, z: 9.8,  r: 3.5, hitR: 1.35, color: '#38bdf8' }
       ];
 
       let autoElectricDoor = true;
@@ -901,67 +914,52 @@
 
       addWallBox(-8.5, DOOR_X0, 0, CTRL2_Y - 0.1, 12.0, 23.0);
       addWallBox(DOOR_X1, 8.5, 0, CTRL2_Y - 0.1, 12.0, 23.0);
-      addWallBox(DOOR_X0, DOOR_X1, 0, CTRL2_Y - 0.1, 12.5, 23.0);
-
       addWallBox(CTRL2_X0 - 0.35, CTRL2_X0 + 0.35, CTRL2_Y - 0.2, CTRL2_Y + 4.5, CTRL2_Z0 - 0.2, CTRL2_Z1 + 0.2);
       addWallBox(CTRL2_X1 - 0.35, CTRL2_X1 + 0.35, CTRL2_Y - 0.2, CTRL2_Y + 4.5, CTRL2_Z0 - 0.2, CTRL2_Z1 + 0.2);
       addWallBox(CTRL2_X0 - 0.35, CTRL2_X1 + 0.35, CTRL2_Y - 0.2, CTRL2_Y + 4.5, CTRL2_Z1 - 0.35, CTRL2_Z1 + 0.35);
       addWallBox(CTRL2_X0 - 0.35, DOOR_X0, CTRL2_Y - 0.2, CTRL2_Y + 4.5, CTRL2_Z0 - 0.35, CTRL2_Z0 + 0.35);
       addWallBox(DOOR_X1, CTRL2_X1 + 0.35, CTRL2_Y - 0.2, CTRL2_Y + 4.5, CTRL2_Z0 - 0.35, CTRL2_Z0 + 0.35);
 
-      addWallBox(-3.68, 0.68, CTRL2_Y, CTRL2_Y + 1.6, 14.38, 15.62);
+      addWallBox(-16.4, -9.6, 0, 1.5, 17.1, 18.9);
+      addWallBox(-16.0, -10.0, 0, 2.8, 20.2, 21.1);
 
-      addWallBox(-16.45, -9.55, 0, 1.5, 17.05, 18.95);
-      addWallBox(-16.2, -9.8, 0, 3.2, 20.4, 21.3);
-      addWallBox(10.8, 18.8, 0, 3.6, 18.5, 22.0);
-      addWallBox(12.8, 16.8, 0, 2.5, 15.3, 16.3);
+      addWallBox(10.8, 18.8, 0, 3.6, 21.6, 22.1);
+      addWallBox(10.8, 11.3, 0, 3.6, 15.5, 22.0);
+      addWallBox(12.8, 16.8, 0, 1.2, 15.2, 16.4);
 
-      addWallBox(20.3, 20.9, 0, 14.0, CASINO_Z_MIN - 0.3, PASSAGE_Z_MIN - 0.15);
-      addWallBox(20.3, 20.9, 0, 14.0, PASSAGE_Z_MAX + 0.15, CASINO_Z_MAX + 0.3);
-      addWallBox(21.65, 23.35, 0, 1.4, 15.8, 18.4);
-      addWallBox(31.0, 32.0, 0, 1.3, 5.5, 6.5);
-
+      addWallBox(30.9, 32.1, 0, 1.3, 5.5, 6.5);
       CASINO_TABLES.forEach(function (t) {
-        addWallBox(t.x - 1.0, t.x + 1.0, 0, 1.2, t.z - 0.7, t.z + 0.7);
+        addWallBox(t.x - 1.05, t.x + 1.05, 0, 1.2, t.z - 0.72, t.z + 0.72);
       });
 
       function hitsWall(nx, ny, nz) {
-        const r = 0.38;
+        const r = 0.34;
         for (let i = 0; i < WALL_BOXES.length; i++) {
           const b = WALL_BOXES[i];
-          if (ny + 1.7 > b.minY && ny + 0.05 < b.maxY) {
+          if (ny + 1.65 > b.minY && ny + 0.05 < b.maxY) {
             if (nx + r > b.minX && nx - r < b.maxX && nz + r > b.minZ && nz - r < b.maxZ) {
               return true;
             }
-          }
-        }
-        if (!boothDoorOpen && ny >= CTRL2_Y - 0.5 && ny <= CTRL2_Y + 3.5) {
-          if (nx + r > DOOR_X0 && nx - r < DOOR_X1 && Math.abs(nz - CTRL2_Z0) < 0.45) {
-            return true;
           }
         }
         return false;
       }
 
       function getFloorHeightAt(x, z, currentY) {
-        if (x >= CTRL2_X0 && x <= CTRL2_X1 && z >= CTRL2_Z0 && z <= CTRL2_Z1 && currentY >= 3.8) {
+        if (x >= CTRL2_X0 && x <= CTRL2_X1 && z >= CTRL2_Z0 && z <= CTRL2_Z1 && currentY >= 3.6) {
           return CTRL2_Y;
         }
-        if (z >= STAIR2_Z0 && z <= STAIR2_Z1 && Math.abs(x - STAIR2_X_KEEP) <= STAIR2_WIDTH / 2 + 0.1) {
+        if (z >= STAIR2_Z0 && z <= STAIR2_Z1 && Math.abs(x - STAIR2_X_KEEP) <= STAIR2_WIDTH / 2 + 0.25) {
           const t = (z - STAIR2_Z0) / (STAIR2_Z1 - STAIR2_Z0);
-          return t * CTRL2_Y;
+          return Math.max(0, Math.min(CTRL2_Y, t * CTRL2_Y));
         }
-        if (z >= REAR_STAIR_Z0 && z <= REAR_STAIR_Z1 && Math.abs(x) <= 16.8 && currentY <= 2.6) {
+        if (z >= REAR_STAIR_Z0 && z <= REAR_STAIR_Z1 && Math.abs(x) <= 19.3) {
           const tRear = (REAR_STAIR_Z1 - z) / (REAR_STAIR_Z1 - REAR_STAIR_Z0);
-          return Math.max(0, Math.min(REAR_STAIR_MAX_Y, tRear * REAR_STAIR_MAX_Y));
-        }
-        if (z >= -18.0 && z <= -3.0 && Math.abs(x) <= 2.0) {
-          const tFront = (z - (-18.0)) / 15.0;
-          return Math.max(0, Math.min(2.25, tFront * 2.25));
+          return Math.max(0, Math.min(REAR_STAIR_TOP_Y, tRear * REAR_STAIR_TOP_Y));
         }
         for (let i = 0; i < TIERS.length; i++) {
           const tr = TIERS[i];
-          if (z >= tr.zStart && z <= tr.zEnd && Math.abs(x) <= 16.8) {
+          if (z >= tr.zStart && z <= tr.zEnd && Math.abs(x) <= 19.3) {
             return tr.y;
           }
         }
@@ -1030,8 +1028,7 @@
       const goldMat = new THREE.MeshStandardMaterial({ color: '#d4af37', metalness: 0.78, roughness: 0.25 });
       const velvetWallMat = new THREE.MeshStandardMaterial({ color: '#2b0912', roughness: 0.85 });
       const woodMat = new THREE.MeshStandardMaterial({ color: '#181b26', roughness: 0.65, metalness: 0.18 });
-      const carpetMat = new THREE.MeshStandardMaterial({ color: '#7f1d1d', roughness: 0.85 });
-      const stepMat = new THREE.MeshStandardMaterial({ color: '#991b1b', roughness: 0.75 });
+      const carpetMat = new THREE.MeshStandardMaterial({ color: '#881337', roughness: 0.85 });
       const tileFloorMat = new THREE.MeshStandardMaterial({ color: '#1e2433', roughness: 0.5, metalness: 0.2 });
       const glassMat = new THREE.MeshPhysicalMaterial({
         color: '#bae6fd', transparent: true, opacity: 0.28, roughness: 0.08, metalness: 0.12
@@ -1070,6 +1067,7 @@
       const SCREEN_Y = 9.8;
       const SCREEN_W_3D = 26.88;
       const SCREEN_H_3D = 15.12;
+      const SCREEN_CENTER_VEC = new THREE.Vector3(0, SCREEN_Y, SCREEN_Z);
 
       const frontWallTop = new THREE.Mesh(new THREE.BoxGeometry(CINEMA_W * 2 + 1.6, 2.0, 0.8), woodMat);
       frontWallTop.position.set(0, 17.8, CINEMA_MIN_Z - 0.4);
@@ -1124,12 +1122,32 @@
       let activeYtId = '';
       let ytPlayer = null;
       let ytApiReady = false;
+      let isVideoPaused = false;
       let currentVolume = 80;
       let isMuted = false;
       let captionsEnabled = true;
       let pendingSeekSec = null;
+      let trackedPlaybackSec = 0;
 
       const ccToggleBtn = document.getElementById('cc-toggle-btn');
+      const pauseToggleBtn = document.getElementById('pause-toggle-btn');
+      const modalLightBtn = document.getElementById('modal-light-btn');
+      const modalDoorBtn = document.getElementById('modal-door-btn');
+      const ctrlStatusBar = document.getElementById('ctrl-status-bar');
+
+      function setConsoleStatus(txt) {
+        if (ctrlStatusBar) ctrlStatusBar.textContent = '控制台狀態：' + txt;
+      }
+
+      function updatePauseBtnLabel() {
+        if (!pauseToggleBtn) return;
+        pauseToggleBtn.textContent = isVideoPaused ? '▶️ 繼續播放' : '⏸️ 暫停播放';
+      }
+
+      function updateModalDoorBtnLabel() {
+        if (!modalDoorBtn) return;
+        modalDoorBtn.textContent = boothDoorOpen ? '🚪 控制室門：開' : '🔒 控制室門：關';
+      }
 
       function applyCaptionsState(enabled, shouldBroadcast) {
         captionsEnabled = Boolean(enabled);
@@ -1147,7 +1165,7 @@
               }
             } else {
               if (typeof ytPlayer.setOption === 'function') {
-                ytPlayer.setOption('captions', 'track', {});
+                ytPlayer.setOption('captions', 'track', { languageCode: '' });
               }
               if (typeof ytPlayer.unloadModule === 'function') {
                 ytPlayer.unloadModule('captions');
@@ -1155,6 +1173,7 @@
             }
           } catch (e) {}
         }
+        setConsoleStatus(captionsEnabled ? 'YT 字幕已開啟' : 'YT 字幕已關閉');
         if (shouldBroadcast) {
           broadcast({ type: 'captions', enabled: captionsEnabled, by: me ? me.name : '控台' }, false);
           publishRoomState();
@@ -1163,9 +1182,40 @@
       }
 
       if (ccToggleBtn) {
-        ccToggleBtn.onclick = function () {
+        ccToggleBtn.addEventListener('click', function () {
           applyCaptionsState(!captionsEnabled, true);
-        };
+        });
+      }
+
+      function applyPauseState(paused, shouldBroadcast) {
+        isVideoPaused = Boolean(paused);
+        updatePauseBtnLabel();
+        if (ytPlayer) {
+          try {
+            if (isVideoPaused && typeof ytPlayer.pauseVideo === 'function') {
+              trackedPlaybackSec = getCurrentVideoTime();
+              ytPlayer.pauseVideo();
+            } else if (!isVideoPaused && typeof ytPlayer.playVideo === 'function') {
+              ytPlayer.playVideo();
+            }
+          } catch (e) {}
+        }
+        setConsoleStatus(isVideoPaused ? '影片已暫停' : '影片播放中');
+        if (shouldBroadcast) {
+          broadcast({ type: 'pause_state', paused: isVideoPaused, timeSec: getCurrentVideoTime(), by: me ? me.name : '控台' }, false);
+          if (entered) addChat('控制台', isVideoPaused ? '已暫停影片播放' : '已恢復影片播放');
+        }
+      }
+
+      if (pauseToggleBtn) {
+        pauseToggleBtn.addEventListener('click', function () {
+          if (!activeYtId) {
+            setConsoleStatus('目前尚未播放影片，請先輸入 YouTube 連結');
+            if (entered) addChat('控制台', '目前尚未播放影片，請先輸入 YouTube 連結。');
+            return;
+          }
+          applyPauseState(!isVideoPaused, true);
+        });
       }
 
       window.onYouTubeIframeAPIReady = function () {
@@ -1180,6 +1230,9 @@
         ytPlayerHost.innerHTML = '<div id="yt-api-target" style="width:100%;height:100%;"></div>';
 
         const s = Math.max(0, Math.floor(startSec || 0));
+        trackedPlaybackSec = s;
+        isVideoPaused = false;
+        updatePauseBtnLabel();
         const ccPolicy = captionsEnabled ? 1 : 0;
 
         if (ytApiReady && typeof YT !== 'undefined' && YT.Player) {
@@ -1199,6 +1252,8 @@
               rel: 0,
               modestbranding: 1,
               cc_load_policy: ccPolicy,
+              cc_lang_pref: 'zh-Hant',
+              hl: 'zh-Hant',
               start: s
             },
             events: {
@@ -1217,11 +1272,21 @@
                 } catch (e) {}
               },
               onStateChange: function (ev) {
-                if (typeof YT !== 'undefined' && YT.PlayerState && ev.data === YT.PlayerState.ENDED) {
-                  try {
-                    ev.target.seekTo(0, true);
-                    ev.target.playVideo();
-                  } catch (e) {}
+                if (typeof YT !== 'undefined' && YT.PlayerState) {
+                  if (ev.data === YT.PlayerState.PAUSED) {
+                    isVideoPaused = true;
+                    trackedPlaybackSec = getCurrentVideoTime();
+                    updatePauseBtnLabel();
+                  } else if (ev.data === YT.PlayerState.PLAYING) {
+                    isVideoPaused = false;
+                    updatePauseBtnLabel();
+                  } else if (ev.data === YT.PlayerState.ENDED) {
+                    trackedPlaybackSec = 0;
+                    try {
+                      ev.target.seekTo(0, true);
+                      ev.target.playVideo();
+                    } catch (e) {}
+                  }
                 }
               }
             }
@@ -1248,12 +1313,16 @@
         if (!vid) return false;
         activeYtId = vid;
         mountYouTubePlayer(vid, startSec || 0);
+        setConsoleStatus('正在同步播放影片 ID：' + vid);
         return true;
       }
 
       function stopYouTube() {
         activeYtId = '';
         pendingSeekSec = null;
+        trackedPlaybackSec = 0;
+        isVideoPaused = false;
+        updatePauseBtnLabel();
         if (ytPlayer && typeof ytPlayer.destroy === 'function') {
           try { ytPlayer.destroy(); } catch (e) {}
           ytPlayer = null;
@@ -1263,21 +1332,31 @@
           ytPlayerHost.style.display = 'none';
         }
         if (ytStandbyBox) ytStandbyBox.style.display = 'flex';
+        setConsoleStatus('已清空大螢幕，回到待機畫面');
       }
 
       function getCurrentVideoTime() {
         if (ytPlayer && typeof ytPlayer.getCurrentTime === 'function') {
-          try { return Number(ytPlayer.getCurrentTime() || 0); } catch (e) {}
+          try {
+            const t = Number(ytPlayer.getCurrentTime());
+            if (!Number.isNaN(t) && t >= 0) {
+              trackedPlaybackSec = t;
+              return t;
+            }
+          } catch (e) {}
         }
-        return 0;
+        return trackedPlaybackSec;
       }
 
       function seekVideoTo(sec) {
         const target = Math.max(0, Number(sec) || 0);
+        trackedPlaybackSec = target;
         if (ytPlayer && typeof ytPlayer.seekTo === 'function') {
           try {
             ytPlayer.seekTo(target, true);
-            ytPlayer.playVideo();
+            if (!isVideoPaused && typeof ytPlayer.playVideo === 'function') {
+              ytPlayer.playVideo();
+            }
             return;
           } catch (e) {}
         }
@@ -1297,26 +1376,34 @@
         if (muteBtn) muteBtn.textContent = isMuted ? '🔇 靜音中' : '🔊 音量';
         if (ytPlayer) {
           try {
-            if (isMuted) ytPlayer.mute();
-            else {
-              ytPlayer.unMute();
-              ytPlayer.setVolume(currentVolume);
+            if (isMuted) {
+              if (typeof ytPlayer.mute === 'function') ytPlayer.mute();
+            } else {
+              if (typeof ytPlayer.unMute === 'function') ytPlayer.unMute();
+              if (typeof ytPlayer.setVolume === 'function') ytPlayer.setVolume(currentVolume);
             }
           } catch (e) {}
         }
+        setConsoleStatus(isMuted ? '已切換為靜音' : ('音量已調整至 ' + currentVolume + '%'));
         if (shouldBroadcast) {
           broadcast({ type: 'volume', vol: currentVolume, muted: isMuted }, false);
         }
       }
 
       function fastForwardVideo(deltaSec, shouldBroadcast) {
-        if (!activeYtId) return;
+        if (!activeYtId) {
+          setConsoleStatus('目前尚未播放影片，無法快進');
+          if (entered) addChat('同步控制', '目前沒有正在播放的影片。');
+          return;
+        }
         const cur = getCurrentVideoTime();
-        const nextSec = cur + deltaSec;
+        const nextSec = Math.max(0, cur + deltaSec);
+        trackedPlaybackSec = nextSec;
         seekVideoTo(nextSec);
+        setConsoleStatus('已快進 +' + deltaSec + ' 秒（進度 ' + Math.floor(nextSec) + 's）');
         if (shouldBroadcast) {
           broadcast({ type: 'seek_sync', ytId: activeYtId, timeSec: nextSec, delta: deltaSec, by: me ? me.name : '控台' }, false);
-          if (entered) addChat('控制台', '已跳過廣告／快進 +' + deltaSec + ' 秒（同步至 ' + Math.floor(nextSec) + 's）');
+          if (entered) addChat('控制台', '已快進 +' + deltaSec + ' 秒（目前進度 ' + Math.floor(nextSec) + 's）');
         }
       }
 
@@ -1360,44 +1447,43 @@
 
       TIERS.forEach(function (tr) {
         if (tr.y > 0) {
-          const tierL = new THREE.Mesh(new THREE.BoxGeometry(14.6, tr.y, 2.5), carpetMat);
-          tierL.position.set(-9.2, tr.y / 2, (tr.zStart + tr.zEnd) / 2);
-          const tierR = new THREE.Mesh(new THREE.BoxGeometry(14.6, tr.y, 2.5), carpetMat);
-          tierR.position.set(9.2, tr.y / 2, (tr.zStart + tr.zEnd) / 2);
-          scene.add(tierL, tierR);
+          const fullTier = new THREE.Mesh(new THREE.BoxGeometry(38.6, tr.y, 2.5), carpetMat);
+          fullTier.position.set(0, tr.y / 2, (tr.zStart + tr.zEnd) / 2);
+          scene.add(fullTier);
+
+          const goldEdgeFront = new THREE.Mesh(new THREE.BoxGeometry(38.64, 0.07, 0.14), goldMat);
+          goldEdgeFront.position.set(0, tr.y + 0.01, tr.zStart + 0.06);
+          const goldEdgeBack = new THREE.Mesh(new THREE.BoxGeometry(38.64, 0.07, 0.14), goldMat);
+          goldEdgeBack.position.set(0, tr.y + 0.01, tr.zEnd - 0.06);
+          scene.add(goldEdgeFront, goldEdgeBack);
         }
         const seatZ = (tr.zStart + tr.zEnd) / 2 + 0.25;
-        for (let i = 0; i < 7; i++) {
-          buildChairMesh(-15.0 + i * 1.85, tr.y, seatZ, 0);
-          buildChairMesh(3.2 + i * 1.85, tr.y, seatZ, 0);
+        for (let i = 0; i < 9; i++) {
+          buildChairMesh(-17.4 + i * 1.9, tr.y, seatZ, 0);
+          buildChairMesh(2.2 + i * 1.9, tr.y, seatZ, 0);
         }
       });
 
-      for (let s = 0; s < 12; s++) {
-        const frac = (s + 1) / 12;
-        const h = Math.max(0.08, frac * REAR_STAIR_MAX_Y);
-        const stepDepth = (REAR_STAIR_Z1 - REAR_STAIR_Z0) / 12;
-        const stepZ = REAR_STAIR_Z1 - (s + 0.5) * stepDepth;
-        const rearStep = new THREE.Mesh(new THREE.BoxGeometry(33.6, h, stepDepth + 0.03), stepMat);
-        rearStep.position.set(0, h / 2, stepZ);
-        const goldStrip = new THREE.Mesh(new THREE.BoxGeometry(33.6, 0.05, 0.1), goldMat);
-        goldStrip.position.set(0, h + 0.025, stepZ - stepDepth * 0.45);
-        scene.add(rearStep, goldStrip);
-      }
+      (function buildRearStairsToBleachers() {
+        const stepCount = 10;
+        const dz = REAR_STAIR_Z1 - REAR_STAIR_Z0;
+        const stepDepth = dz / stepCount;
+        for (let s = 0; s < stepCount; s++) {
+          const tTop = (s + 1) / stepCount;
+          const h = tTop * REAR_STAIR_TOP_Y;
+          const zBack = REAR_STAIR_Z1 - s * stepDepth;
+          const zFront = zBack - stepDepth;
+          const stepMesh = new THREE.Mesh(new THREE.BoxGeometry(38.6, h, stepDepth + 0.02), carpetMat);
+          stepMesh.position.set(0, h / 2, (zFront + zBack) / 2);
+          scene.add(stepMesh);
 
-      for (let s = 0; s < 12; s++) {
-        const frac = (s + 1) / 12;
-        const h = Math.max(0.08, frac * 2.25);
-        const stepDepth = 15.0 / 12;
-        const stepZ = -18.0 + (s + 0.5) * stepDepth;
-        const cStep = new THREE.Mesh(new THREE.BoxGeometry(3.8, h, stepDepth + 0.03), stepMat);
-        cStep.position.set(0, h / 2, stepZ);
-        const cStrip = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.05, 0.1), goldMat);
-        cStrip.position.set(0, h + 0.025, stepZ - stepDepth * 0.45);
-        scene.add(cStep, cStrip);
-      }
+          const nosing = new THREE.Mesh(new THREE.BoxGeometry(38.64, 0.06, 0.14), goldMat);
+          nosing.position.set(0, h + 0.01, zFront + 0.07);
+          scene.add(nosing);
+        }
+      })();
 
-      const SNACK_POS = { x: -13.0, z: 16.0, r: 3.4 };
+      const SNACK_POS = { x: -13.0, z: 16.0, r: 4.2 };
       const snackShop = new THREE.Group();
       const counterBase = new THREE.Mesh(new THREE.BoxGeometry(6.6, 1.15, 1.7), new THREE.MeshStandardMaterial({ color: '#5c0f18', roughness: 0.5 }));
       counterBase.position.set(-13.0, 0.575, 18.0);
@@ -1511,7 +1597,7 @@
       wcTag.innerHTML = '<div class="sign-title">🚻 洗手間</div>';
       labelsLayer.appendChild(wcTag);
 
-      const supportWallMat = new THREE.MeshStandardMaterial({ color: '#141824', roughness: 0.65, metalness: 0.2 });
+      const supportWallMat = new THREE.MeshStandardMaterial({ color: '#1b2030', roughness: 0.65, metalness: 0.2 });
       const supportTrimMat = new THREE.MeshStandardMaterial({ color: '#2b0912', roughness: 0.8 });
 
       const leftSupportW = DOOR_X0 - CTRL2_X0;
@@ -1543,13 +1629,7 @@
       const underPillarR = new THREE.Mesh(new THREE.BoxGeometry(0.32, CTRL2_Y - 0.25, 0.36), goldMat);
       underPillarR.position.set(DOOR_X1 + 0.16, (CTRL2_Y - 0.25) / 2, CTRL2_Z0 - 0.05);
 
-      const underStairBack = new THREE.Mesh(
-        new THREE.BoxGeometry(STAIR2_WIDTH, CTRL2_Y - 0.25, CTRL2_Z1 - 12.5),
-        supportWallMat
-      );
-      underStairBack.position.set(STAIR2_X_KEEP, (CTRL2_Y - 0.25) / 2, (12.5 + CTRL2_Z1) / 2);
-
-      scene.add(underSupportMain, underVelvetFront, underSupportRight, underPillarR, underStairBack);
+      scene.add(underSupportMain, underVelvetFront, underSupportRight, underPillarR);
 
       const ctrlFloor = new THREE.Mesh(
         new THREE.BoxGeometry(CTRL2_X1 - CTRL2_X0, 0.5, CTRL2_Z1 - CTRL2_Z0),
@@ -1582,57 +1662,23 @@
       projGroup.add(projBody, projTrim, projLens, projGlass);
       scene.add(projGroup);
 
-      /* 二樓樓梯斜坡與下方直角三角形實心填滿（僅限 STAIR2_Z0 ~ STAIR2_Z1，不填前方走道） */
-      (function buildKeptStairAndTriangleFill() {
+      (function buildSecondFloorRamp() {
         const sx = STAIR2_X_KEEP;
         const dz = STAIR2_Z1 - STAIR2_Z0;
         const rampLen = Math.hypot(dz, CTRL2_Y);
         const rampAng = Math.atan2(CTRL2_Y, dz);
-        const ramp = new THREE.Mesh(new THREE.BoxGeometry(STAIR2_WIDTH, 0.35, rampLen), carpetMat);
-        ramp.position.set(sx, CTRL2_Y / 2 - 0.1, (STAIR2_Z0 + STAIR2_Z1) / 2);
-        ramp.rotation.x = -rampAng;
-        scene.add(ramp);
 
-        const triShape = new THREE.Shape();
-        triShape.moveTo(STAIR2_Z0, 0);
-        triShape.lineTo(STAIR2_Z1, 0);
-        triShape.lineTo(STAIR2_Z1, CTRL2_Y - 0.08);
-        triShape.closePath();
+        const topCarpet = new THREE.Mesh(new THREE.BoxGeometry(STAIR2_WIDTH + 0.04, 0.14, rampLen), carpetMat);
+        topCarpet.position.set(sx, CTRL2_Y / 2 + 0.04, (STAIR2_Z0 + STAIR2_Z1) / 2);
+        topCarpet.rotation.x = -rampAng;
+        scene.add(topCarpet);
 
-        const triGeo = new THREE.ExtrudeGeometry(triShape, {
-          depth: STAIR2_WIDTH,
-          bevelEnabled: false,
-          curveSegments: 1
-        });
-        triGeo.rotateY(Math.PI / 2);
-        const triMesh = new THREE.Mesh(triGeo, supportWallMat);
-        triMesh.position.set(sx - STAIR2_WIDTH / 2, 0, 0);
-        scene.add(triMesh);
-
-        const sideTrimShape = new THREE.Shape();
-        sideTrimShape.moveTo(STAIR2_Z0, 0);
-        sideTrimShape.lineTo(STAIR2_Z1, 0);
-        sideTrimShape.lineTo(STAIR2_Z1, CTRL2_Y - 0.08);
-        sideTrimShape.closePath();
-        const sideTrimGeo = new THREE.ExtrudeGeometry(sideTrimShape, {
-          depth: 0.12,
-          bevelEnabled: false,
-          curveSegments: 1
-        });
-        sideTrimGeo.rotateY(Math.PI / 2);
-
-        const trimL = new THREE.Mesh(sideTrimGeo, woodMat);
-        trimL.position.set(sx - STAIR2_WIDTH / 2 - 0.04, 0, 0);
-        const trimR = new THREE.Mesh(sideTrimGeo, woodMat);
-        trimR.position.set(sx + STAIR2_WIDTH / 2 - 0.08, 0, 0);
-        scene.add(trimL, trimR);
-
-        for (let s = 0; s < 15; s++) {
-          const t = (s + 0.5) / 15;
+        for (let s = 0; s < 16; s++) {
+          const t = (s + 0.5) / 16;
           const sz = STAIR2_Z0 + t * dz;
           const sy = t * CTRL2_Y;
-          const tread = new THREE.Mesh(new THREE.BoxGeometry(STAIR2_WIDTH, 0.08, 0.14), goldMat);
-          tread.position.set(sx, sy + 0.02, sz);
+          const tread = new THREE.Mesh(new THREE.BoxGeometry(STAIR2_WIDTH + 0.04, 0.07, 0.18), goldMat);
+          tread.position.set(sx, sy + 0.1, sz);
           scene.add(tread);
         }
       })();
@@ -1692,21 +1738,21 @@
         doorFrameL, doorFrameR, doorFrameTop, doorPivot
       );
 
-      const BOOTH_CONSOLE_POS = { x: -1.5, y: CTRL2_Y, z: 16.4, r: 3.2 };
+      const BOOTH_CONSOLE_POS = { x: -1.5, y: CTRL2_Y, z: 14.2, r: 6.2 };
       const consoleDesk = new THREE.Mesh(
         new THREE.BoxGeometry(4.2, 1.05, 1.1),
         new THREE.MeshStandardMaterial({ color: '#0f172a', metalness: 0.65, roughness: 0.3 })
       );
-      consoleDesk.position.set(-1.5, CTRL2_Y + 0.525, 15.0);
+      consoleDesk.position.set(-1.5, CTRL2_Y + 0.525, 14.2);
       const consoleTrim = new THREE.Mesh(new THREE.BoxGeometry(4.28, 0.08, 1.18), goldMat);
-      consoleTrim.position.set(-1.5, CTRL2_Y + 1.06, 15.0);
+      consoleTrim.position.set(-1.5, CTRL2_Y + 1.06, 14.2);
       const ytMonitor = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.78, 0.08), new THREE.MeshBasicMaterial({ color: '#38bdf8' }));
-      ytMonitor.position.set(-2.3, CTRL2_Y + 1.5, 14.9);
+      ytMonitor.position.set(-2.3, CTRL2_Y + 1.5, 14.1);
       const lightSwitchBox = new THREE.Mesh(
         new THREE.BoxGeometry(0.95, 0.24, 0.45),
         new THREE.MeshStandardMaterial({ color: '#eab308', emissive: '#ca8a04', emissiveIntensity: 0.45 })
       );
-      lightSwitchBox.position.set(-0.5, CTRL2_Y + 1.2, 15.0);
+      lightSwitchBox.position.set(-0.5, CTRL2_Y + 1.2, 14.2);
       scene.add(consoleDesk, consoleTrim, ytMonitor, lightSwitchBox);
 
       const boothTag = document.createElement('div');
@@ -1838,7 +1884,7 @@
       casinoHoleMesh.rotation.y = -Math.PI / 2;
       scene.add(casinoHoleMesh);
 
-      const CASINO_DISCO_CTRL_POS = { x: 31.5, z: 6.0, r: 2.6 };
+      const CASINO_DISCO_CTRL_POS = { x: 31.5, z: 6.0, r: 3.4 };
       const discoPedestal = new THREE.Mesh(
         new THREE.BoxGeometry(1.1, 1.0, 0.9),
         new THREE.MeshStandardMaterial({ color: '#0f172a', metalness: 0.65, roughness: 0.3 })
@@ -1855,7 +1901,8 @@
 
       const discoCtrlTag = document.createElement('div');
       discoCtrlTag.className = 'floating-tag';
-      discoCtrlTag.innerHTML = '<div class="sign-title">🌈 燈控台</div>';
+      discoCtrlTag.innerHTML = '<div class="sign-title">🌈 燈控台</div><div class="sign-sub">按 E 切換</div>';
+      discoCtrlTag.style.display = 'none';
       labelsLayer.appendChild(discoCtrlTag);
 
       const discoStrips = [];
@@ -1915,7 +1962,8 @@
 
         const tag = document.createElement('div');
         tag.className = 'floating-tag';
-        tag.innerHTML = '<div class="sign-title">🤖 ' + t.shortLabel + '</div>';
+        tag.innerHTML = '<div class="sign-title">🤖 ' + t.shortLabel + '</div><div class="sign-sub">按 E 賭桌</div>';
+        tag.style.display = 'none';
         labelsLayer.appendChild(tag);
         t.tagEl = tag;
       });
@@ -2559,6 +2607,7 @@
           snackWarmLight.intensity = 1.5;
           sconceBulbs.forEach(function (b) { b.material.color.set('#fef08a'); });
           lightBtn.textContent = '💡 電影院燈：開';
+          if (modalLightBtn) modalLightBtn.textContent = '💡 電影院燈：開';
         } else {
           scene.background = new THREE.Color('#010104');
           scene.fog.color.set('#010104');
@@ -2574,7 +2623,9 @@
           snackWarmLight.intensity = 0.45;
           sconceBulbs.forEach(function (b) { b.material.color.set('#05070d'); });
           lightBtn.textContent = '🌑 電影院燈：極暗（爆米花微光）';
+          if (modalLightBtn) modalLightBtn.textContent = '🌑 電影院燈：極暗';
         }
+        setConsoleStatus(lightsOn ? '電影院燈光已開啟' : '電影院已切換為極暗觀影模式');
         if (shouldBroadcast) {
           broadcast({ type: 'lights', on: lightsOn, by: me ? me.name : '觀眾' }, false);
           publishRoomState();
@@ -2584,8 +2635,9 @@
       function toggleTheaterLights() {
         applyTheaterLights(!lightsOn, true);
       }
-      lightBtn.onclick = toggleTheaterLights;
-      document.getElementById('booth-light-btn').onclick = toggleTheaterLights;
+      lightBtn.addEventListener('click', toggleTheaterLights);
+      document.getElementById('booth-light-btn').addEventListener('click', toggleTheaterLights);
+      if (modalLightBtn) modalLightBtn.addEventListener('click', toggleTheaterLights);
 
       const discoToggleBtn = document.getElementById('disco-toggle-btn');
       const shopDiscoBtn = document.getElementById('shop-disco-btn');
@@ -2606,14 +2658,14 @@
       const peers = new Map();
       const seenIds = new Set();
       let seq = 0;
-      const TOPIC = 'starlight_palace_3d/hall_1/v25';
-      const STATE_TOPIC = 'starlight_palace_3d/hall_1/v25_retained_room';
+      const TOPIC = 'starlight_palace_3d/hall_1/v30';
+      const STATE_TOPIC = 'starlight_palace_3d/hall_1/v30_retained_room';
       let mqttClient = null;
       let mqttReady = false;
       const connBadge = document.getElementById('conn-badge');
 
       let bc = null;
-      try { bc = new BroadcastChannel('starlight_palace_bc_v25'); } catch (e) {}
+      try { bc = new BroadcastChannel('starlight_palace_bc_v30'); } catch (e) {}
 
       function broadcast(payload, retainFlag) {
         seq += 1;
@@ -2750,6 +2802,9 @@
           if (msg.ytId && msg.ytId !== activeYtId) castYouTube(msg.ytId, msg.timeSec || 0);
           else seekVideoTo(msg.timeSec || 0);
           if (entered) addChat('同步控制', (msg.by || '控台') + ' 已快進 +' + (msg.delta || 10) + ' 秒');
+        } else if (msg.type === 'pause_state') {
+          if (typeof msg.timeSec === 'number' && msg.timeSec > 0) trackedPlaybackSec = msg.timeSec;
+          applyPauseState(Boolean(msg.paused), false);
         } else if (msg.type === 'volume') {
           applyVolume(msg.vol, msg.muted, false);
         } else if (msg.type === 'captions') {
@@ -2768,6 +2823,7 @@
           }
         } else if (msg.type === 'door') {
           boothDoorOpen = Boolean(msg.open);
+          updateModalDoorBtnLabel();
         } else if (msg.type === 'world' || msg.type === 'room_state') {
           if (typeof msg.ytId === 'string') {
             syncRemoteVideo(msg.ytId, msg.timeSec || 0, msg.ytId ? '已同步至目前影片播放時間' : '');
@@ -2775,7 +2831,10 @@
           if (typeof msg.lightsOn === 'boolean' && msg.lightsOn !== lightsOn) {
             applyTheaterLights(msg.lightsOn, false);
           }
-          if (typeof msg.doorOpen === 'boolean') boothDoorOpen = msg.doorOpen;
+          if (typeof msg.doorOpen === 'boolean') {
+            boothDoorOpen = msg.doorOpen;
+            updateModalDoorBtnLabel();
+          }
           if (typeof msg.discoMode === 'number' && msg.discoMode !== discoModeIdx) {
             setDiscoMode(msg.discoMode, false);
           }
@@ -2827,8 +2886,29 @@
       let camPitch = 0.24;
       let camDist = 6.2;
 
+      /* 依目前座位眼睛位置直接指向銀幕中心，取得該座位的真實視角 */
+      function applySeatScreenCamera(eyePos, yawOff, pitchOff) {
+        camera.position.copy(eyePos);
+        camera.lookAt(SCREEN_CENTER_VEC);
+        if (Math.abs(yawOff) > 0.0001 || Math.abs(pitchOff) > 0.0001) {
+          const euler = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ');
+          euler.y += yawOff;
+          euler.x = Math.max(-1.2, Math.min(1.2, euler.x + pitchOff));
+          camera.quaternion.setFromEuler(euler);
+        }
+      }
+
       function snapCameraToPlayer() {
         if (!me) return;
+        if (me.isSitting && cinemaViewMode === 0) {
+          const eyeY = me.group.position.y + 1.24;
+          applySeatScreenCamera(
+            new THREE.Vector3(me.group.position.x, eyeY, me.group.position.z - 0.14),
+            seatYawOffset,
+            seatPitchOffset
+          );
+          return;
+        }
         const lookAtTarget = new THREE.Vector3(me.group.position.x, me.group.position.y + 1.48, me.group.position.z);
         const camX = lookAtTarget.x + Math.sin(camYaw) * Math.cos(camPitch) * camDist;
         const camY = Math.max(0.5, lookAtTarget.y + Math.sin(camPitch) * camDist);
@@ -2871,6 +2951,8 @@
         closeYtModal();
         closeCasinoModal();
         cinemaViewMode = 0;
+        seatYawOffset = 0;
+        seatPitchOffset = 0;
         mySeatIndex = -1;
         if (me) {
           me.isSitting = false;
@@ -2946,6 +3028,8 @@
           me.seatIndex = -1;
           mySeatIndex = -1;
           cinemaViewMode = 0;
+          seatYawOffset = 0;
+          seatPitchOffset = 0;
           me.group.visible = true;
           me.group.position.z -= 0.5;
           applySittingHudVisibility();
@@ -2961,10 +3045,13 @@
           me.seatIndex = nearestSeat.index;
           mySeatIndex = nearestSeat.index;
           cinemaViewMode = 0;
+          seatYawOffset = 0;
+          seatPitchOffset = 0;
           seatChatOpen = false;
           me.group.position.set(nearestSeat.x, nearestSeat.y + 0.16, nearestSeat.z);
           me.group.rotation.y = nearestSeat.rotY === 0 ? Math.PI : 0;
           applySittingHudVisibility();
+          snapCameraToPlayer();
           sendState();
         }
       }
@@ -2976,6 +3063,10 @@
           return;
         }
         cinemaViewMode = (cinemaViewMode + 1) % 3;
+        if (cinemaViewMode === 0) {
+          seatYawOffset = 0;
+          seatPitchOffset = 0;
+        }
         updatePovButtonLabel();
       }
       povBtn.onclick = cycleCinemaViewMode;
@@ -2990,189 +3081,161 @@
 
       function toggleBoothDoor() {
         boothDoorOpen = !boothDoorOpen;
+        updateModalDoorBtnLabel();
+        setConsoleStatus(boothDoorOpen ? '控制室門已開啟' : '控制室門已關閉');
         broadcast({ type: 'door', open: boothDoorOpen }, false);
         publishRoomState();
+        addChat('控制室門', boothDoorOpen ? '已開啟二樓控制室門' : '已關閉二樓控制室門');
       }
-      document.getElementById('door-btn').onclick = toggleBoothDoor;
+      document.getElementById('door-btn').addEventListener('click', toggleBoothDoor);
+      if (modalDoorBtn) modalDoorBtn.addEventListener('click', toggleBoothDoor);
 
       const autoDoorBtn = document.getElementById('auto-door-btn');
+      function updateAutoDoorBtnLabel() {
+        if (!autoDoorBtn) return;
+        autoDoorBtn.textContent = autoElectricDoor ? '⚡ 電動門：自動感應' : '🔒 電動門：手動鎖定';
+      }
+      updateAutoDoorBtnLabel();
       autoDoorBtn.onclick = function () {
         autoElectricDoor = !autoElectricDoor;
-        autoDoorBtn.textContent = autoElectricDoor ? '⚡ 電動門：自動感應' : '🚪 電動門：手動開關';
-        if (!autoElectricDoor) {
-          electricDoorOpenRatio = electricDoorOpenRatio > 0.5 ? 0 : 1;
-        }
+        updateAutoDoorBtnLabel();
+        addChat('賭場電動門', autoElectricDoor ? '已切換為自動感應開關' : '已切換為手動鎖定');
       };
 
       const ytModal = document.getElementById('yt-modal');
       const ytLinkInput = document.getElementById('yt-link-input');
-
       function openYtModal() {
-        keys.clear();
+        updatePauseBtnLabel();
+        updateModalDoorBtnLabel();
         ytModal.style.display = 'flex';
-        ytLinkInput.value = '';
-        setTimeout(function () {
-          ytLinkInput.focus();
-          ytLinkInput.value = '';
-        }, 25);
+        keys.clear();
+        setTimeout(function () { ytLinkInput.focus(); }, 30);
       }
       function closeYtModal() {
         ytModal.style.display = 'none';
-        if (document.activeElement === ytLinkInput) ytLinkInput.blur();
+        ytLinkInput.blur();
         renderer.domElement.focus();
       }
-      document.getElementById('close-yt-modal').onclick = closeYtModal;
-      document.getElementById('booth-btn').onclick = openYtModal;
+      document.getElementById('booth-btn').addEventListener('click', openYtModal);
+      document.getElementById('close-yt-modal').addEventListener('click', closeYtModal);
       ytModal.addEventListener('click', function (e) { if (e.target === ytModal) closeYtModal(); });
 
-      document.getElementById('yt-cast-btn').onclick = function () {
-        const raw = ytLinkInput.value;
-        if (!castYouTube(raw, 0)) {
-          alert('請輸入有效的 YouTube 網址或 11 碼影片 ID');
+      function submitYtCast() {
+        const raw = ytLinkInput.value.trim();
+        const vid = extractYtId(raw);
+        if (!vid) {
+          setConsoleStatus('連結無效，請貼上 YouTube 網址或 11 碼影片 ID');
+          addChat('同步控制', '請貼上有效的 YouTube 連結或 11 碼影片 ID。');
           return;
         }
-        ytLinkInput.value = '';
-        emptyCinemaSeconds = 0;
-        broadcast({ type: 'cast_yt', ytId: activeYtId, timeSec: 0, by: me ? me.name : '觀眾' }, false);
+        castYouTube(vid, 0);
+        broadcast({ type: 'cast_yt', ytId: vid, timeSec: 0, by: me ? me.name : '控台' }, false);
         publishRoomState();
-        addChat('同步控制', '已同步投放 YouTube 影片至所有裝置（循環播放中）！');
+        addChat('同步控制', '已同步播放 YouTube 影片（自動循環）');
         closeYtModal();
-      };
-
-      document.getElementById('skip-ad-btn').onclick = function () {
-        fastForwardVideo(10, true);
-      };
-      document.getElementById('reload-skip-btn').onclick = function () {
-        fastForwardVideo(30, true);
-      };
-
-      document.getElementById('volume-slider').addEventListener('input', function (e) {
-        applyVolume(Number(e.target.value), false, true);
+      }
+      document.getElementById('yt-cast-btn').addEventListener('click', submitYtCast);
+      ytLinkInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          submitYtCast();
+        }
       });
-      document.getElementById('mute-toggle-btn').onclick = function () {
-        applyVolume(currentVolume, !isMuted, true);
-      };
 
-      document.getElementById('yt-stop-btn').onclick = function () {
+      document.getElementById('skip-ad-btn').addEventListener('click', function () {
+        fastForwardVideo(10, true);
+      });
+      document.getElementById('reload-skip-btn').addEventListener('click', function () {
+        fastForwardVideo(30, true);
+      });
+
+      const volSlider = document.getElementById('volume-slider');
+      const muteBtn = document.getElementById('mute-toggle-btn');
+      volSlider.addEventListener('input', function () {
+        applyVolume(Number(volSlider.value), false, true);
+      });
+      muteBtn.addEventListener('click', function () {
+        applyVolume(currentVolume, !isMuted, true);
+      });
+
+      document.getElementById('yt-stop-btn').addEventListener('click', function () {
         stopYouTube();
-        emptyCinemaSeconds = 0;
-        broadcast({ type: 'stop_yt', by: me ? me.name : '觀眾' }, false);
+        broadcast({ type: 'stop_yt', by: me ? me.name : '控台' }, false);
         publishRoomState();
         addChat('同步控制', '已清空大螢幕並切回待機畫面。');
-        closeYtModal();
+      });
+
+      document.getElementById('casino-table-btn').onclick = function () {
+        openCasinoModal(nearestCasinoTable || CASINO_TABLES[0]);
       };
 
-      const lbList = document.getElementById('lb-list');
-      let lastLb = '';
-      let currentLeaderboardList = [];
-      let currentChipKing = { name: '影院觀眾', chips: 5000, color: '#38bdf8' };
+      const keys = new Set();
+      let jumpPressed = false;
+      let dragging = false;
+      let prevX = 0;
+      let prevY = 0;
 
-      function updateLeaderboard() {
-        if (!me) return;
-        const list = [{ name: me.name, color: me.color, chips: myChips, isMe: true }];
-        peers.forEach(function (p) { list.push({ name: p.name, color: p.color, chips: p.chips || 5000, isMe: false }); });
-        list.sort(function (a, b) { return b.chips - a.chips; });
-        currentLeaderboardList = list;
-        if (list.length > 0) {
-          currentChipKing = { name: list[0].name, chips: list[0].chips, color: list[0].color };
+      function triggerInteractE() {
+        if (!entered || !me) return;
+        if (me.isSitting) { toggleSit(); return; }
+        if (nearBoothConsole) { openYtModal(); return; }
+        if (nearestCasinoTable) { openCasinoModal(nearestCasinoTable); return; }
+        if (nearCasinoDiscoCtrl) { setDiscoMode(discoModeIdx + 1, true); return; }
+        if (nearSnack) { takeSnack(); return; }
+        if (nearDoor) { toggleBoothDoor(); return; }
+        if (nearElectricDoor) {
+          autoElectricDoor = !autoElectricDoor;
+          updateAutoDoorBtnLabel();
+          addChat('賭場電動門', autoElectricDoor ? '已切換為自動感應開關' : '已切換為手動鎖定');
+          return;
         }
-        const html = list.map(function (item, idx) {
-          const crown = idx === 0 ? '👑 ' : ('#' + (idx + 1) + ' ');
-          return '<div class="lb-row ' + (item.isMe ? 'me' : '') + '">' +
-            '<span>' + crown + item.name + '</span>' +
-            '<span class="lb-pts">$' + Number(item.chips || 0).toLocaleString() + '</span>' +
-          '</div>';
-        }).join('');
-        if (html !== lastLb) {
-          lbList.innerHTML = html;
-          lastLb = html;
-        }
+        if (nearestSeat) { toggleSit(); }
       }
-
-      const chatLog = document.getElementById('chat-log');
-
-      function addChat(who, text) {
-        const el = document.createElement('div');
-        el.className = 'chat-line';
-        el.textContent = who + '：' + text;
-        chatLog.appendChild(el);
-        chatLog.scrollTop = chatLog.scrollHeight;
-      }
-
-      function sendChatMessage(txt) {
-        if (!txt || !me) return;
-        addChat(me.name, txt);
-        if (me.bubbleEl) {
-          me.bubbleEl.textContent = txt;
-          me.bubbleEl.style.display = 'block';
-          me.bubbleTimer = 3.5;
-        }
-        broadcast({ type: 'chat', name: me.name, text: txt }, false);
-      }
-
-      document.getElementById('chat-form').onsubmit = function (e) {
-        e.preventDefault();
-        const inp = document.getElementById('chat-input');
-        const txt = inp.value.trim();
-        if (!txt || !me) return;
-        inp.value = '';
-        inp.blur();
-        renderer.domElement.focus();
-        sendChatMessage(txt);
-      };
 
       document.getElementById('enter-btn').onclick = function () {
-        const nick = nickInput.value.trim() || '影院觀眾';
-        myChips = 5000;
-        mySeatIndex = -1;
-        updateChipUI();
-        me = createCharacter(nick, chosenColor, chosenHat, false);
+        const n = nickInput.value.trim() || '影院觀眾';
+        me = createCharacter(n, chosenColor, chosenHat, true);
         me.velY = 0;
         me.onGround = true;
         me.group.position.set(SAFE_SPAWN.x, SAFE_SPAWN.y, SAFE_SPAWN.z);
         me.group.rotation.y = Math.PI;
         scene.add(me.group);
 
-        camYaw = Math.PI;
-        camPitch = 0.24;
-        camDist = 6.2;
-        snapCameraToPlayer();
+        myChips = 5000;
+        updateChipUI();
+        applySittingHudVisibility();
 
-        entered = true;
         document.getElementById('start-screen').style.display = 'none';
         document.getElementById('hud').style.display = 'block';
+        entered = true;
         renderer.domElement.focus();
 
-        addChat('影院系統', '歡迎 ' + nick + '！已發放 $5,000 籌碼；賭場無人 2 分鐘將自動重算統計。');
-        updateLeaderboard();
+        addChat('影院系統', '歡迎 ' + n + '！已領取初始籌碼 $5,000，支援 21 點與三張撲克 AI 賭桌。');
         broadcast({ type: 'hello' }, false);
-        sendState();
+        sendWorldSnapshot();
       };
 
-      document.getElementById('copy-invite-btn').onclick = function () {
-        const cleanUrl = window.location.origin + window.location.pathname;
-        if (navigator.clipboard) navigator.clipboard.writeText(cleanUrl).catch(function () {});
-        addChat('影院系統', '已複製純淨邀請連結！');
-      };
-
-      document.getElementById('unstuck-btn').onclick = unstuckNow;
-
-      const keys = new Set();
       window.addEventListener('keydown', function (e) {
-        if (e.code === 'Escape') {
-          e.preventDefault();
-          if (seatChatOpen) {
-            closeSeatChatBox();
-            return;
+        const tag = document.activeElement && document.activeElement.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA') {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            unstuckNow();
           }
+          return;
+        }
+
+        if (e.key === 'Escape') {
+          e.preventDefault();
           unstuckNow();
           return;
         }
-        const activeTag = document.activeElement && document.activeElement.tagName;
-        if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
-        const c = e.code;
 
-        if (c === 'Space' && entered && me && me.isSitting) {
+        if (ytModal.style.display === 'flex') {
+          return;
+        }
+
+        if (me && me.isSitting && e.code === 'Space') {
           e.preventDefault();
           if (seatChatOpen) closeSeatChatBox();
           else openSeatChatBox();
@@ -3182,86 +3245,512 @@
         if (casinoModal.style.display === 'flex' && activeCasinoTable) {
           const st = aiTableSessions[activeCasinoTable.id];
           if (st && st.phase === 'player_turn' && st.gameType === 'bj') {
-            if (c === 'KeyH') {
-              const hb = document.getElementById('bj-hit-btn');
-              if (hb && !hb.disabled) { e.preventDefault(); hb.click(); return; }
+            if (e.code === 'KeyH' || e.key === 'h' || e.key === 'H') {
+              const hitEl = document.getElementById('bj-hit-btn');
+              if (hitEl) { e.preventDefault(); hitEl.click(); return; }
             }
-            if (c === 'KeyS') {
-              const sb = document.getElementById('bj-stand-btn');
-              if (sb && !sb.disabled) { e.preventDefault(); sb.click(); return; }
+            if (e.code === 'KeyS' || e.key === 's' || e.key === 'S') {
+              const standEl = document.getElementById('bj-stand-btn');
+              if (standEl) { e.preventDefault(); standEl.click(); return; }
             }
-          }
-        }
-
-        if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(c)) {
-          e.preventDefault();
-          keys.add(c);
-        }
-        if ((c === 'KeyE' || e.key === 'e' || e.key === 'E') && entered && me) {
-          e.preventDefault();
-          e.stopPropagation();
-          keys.delete('KeyE');
-          if (nearBoothConsole) {
-            openYtModal();
-          } else if (nearestCasinoTable) {
-            openCasinoModal(nearestCasinoTable);
-          } else if (nearCasinoDiscoCtrl) {
-            setDiscoMode(discoModeIdx + 1, true);
-          } else if (nearDoor) {
-            toggleBoothDoor();
-          } else if (nearElectricDoor) {
-            autoElectricDoor = false;
-            autoDoorBtn.textContent = '🚪 電動門：手動開關';
-            electricDoorOpenRatio = electricDoorOpenRatio > 0.5 ? 0 : 1;
-          } else if (nearSnack) {
-            takeSnack();
-          } else if (nearestSeat || me.isSitting) {
-            toggleSit();
           }
           return;
         }
-        if (c === 'KeyV' && entered && me && me.isSitting) {
-          cycleCinemaViewMode();
+
+        keys.add(e.code);
+        if (e.code === 'Space') { e.preventDefault(); jumpPressed = true; }
+        if (e.code === 'KeyE' || e.key === 'e' || e.key === 'E') {
+          e.preventDefault();
+          triggerInteractE();
         }
-        if (c === 'Space' && entered && me && me.onGround && !me.isSitting) {
-          me.velY = 8.0;
-          me.onGround = false;
+        if (e.code === 'KeyV' || e.key === 'v' || e.key === 'V') {
+          if (entered && me && me.isSitting) {
+            cycleCinemaViewMode();
+          }
         }
-      }, { passive: false });
+      });
 
       window.addEventListener('keyup', function (e) { keys.delete(e.code); });
-      window.addEventListener('blur', function () { keys.clear(); dragging = false; });
 
-      document.getElementById('jump-btn').onclick = function () {
-        if (entered && me && me.onGround && !me.isSitting) {
-          me.velY = 8.0;
-          me.onGround = false;
+      renderer.domElement.addEventListener('pointerdown', function (e) {
+        if (!entered) return;
+        renderer.domElement.focus();
+        dragging = true;
+        prevX = e.clientX;
+        prevY = e.clientY;
+      });
+      window.addEventListener('pointermove', function (e) {
+        if (!dragging) return;
+        const dx = e.clientX - prevX;
+        const dy = e.clientY - prevY;
+        prevX = e.clientX;
+        prevY = e.clientY;
+        if (entered && me && me.isSitting && cinemaViewMode === 0) {
+          seatYawOffset = Math.max(-0.85, Math.min(0.85, seatYawOffset - dx * 0.0045));
+          seatPitchOffset = Math.max(-0.55, Math.min(0.55, seatPitchOffset - dy * 0.004));
+        } else {
+          camYaw -= dx * 0.0065;
+          camPitch = Math.max(-0.35, Math.min(1.15, camPitch + dy * 0.0055));
+        }
+      });
+      window.addEventListener('pointerup', function () { dragging = false; });
+
+      document.getElementById('jump-btn').onclick = function () { jumpPressed = true; };
+      document.getElementById('unstuck-btn').onclick = unstuckNow;
+
+      document.getElementById('copy-invite-btn').onclick = function () {
+        const url = window.location.href;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(function () {
+            addChat('邀請連結', '已複製目前網址，傳給朋友即可一起進同一個星光影城！');
+          }).catch(function () {
+            addChat('邀請連結', url);
+          });
+        } else {
+          addChat('邀請連結', url);
         }
       };
 
-      let dragging = false;
-      let px = 0, py = 0;
+      const chatLog = document.getElementById('chat-log');
+      function addChat(sender, text) {
+        const line = document.createElement('div');
+        line.className = 'chat-line';
+        line.textContent = sender + '：' + text;
+        chatLog.appendChild(line);
+        while (chatLog.children.length > 24) chatLog.removeChild(chatLog.firstChild);
+        chatLog.scrollTop = chatLog.scrollHeight;
+      }
 
-      renderer.domElement.addEventListener('pointerdown', function (e) {
-        if (document.activeElement && document.activeElement.tagName === 'INPUT') {
-          document.activeElement.blur();
+      document.getElementById('chat-form').onsubmit = function (e) {
+        e.preventDefault();
+        if (!entered || !me) return;
+        const inp = document.getElementById('chat-input');
+        const txt = inp.value.trim();
+        if (!txt) return;
+        addChat(me.name, txt);
+        broadcast({ type: 'chat', name: me.name, text: txt }, false);
+        inp.value = '';
+        if (me.isSitting) {
+          closeSeatChatBox();
         }
-        renderer.domElement.focus();
-        dragging = true;
-        px = e.clientX;
-        py = e.clientY;
-      });
-      window.addEventListener('pointerup', function () { dragging = false; });
-      window.addEventListener('pointermove', function (e) {
-        if (!dragging) return;
-        camYaw -= (e.clientX - px) * 0.008;
-        camPitch = Math.max(-0.35, Math.min(1.38, camPitch + (e.clientY - py) * 0.0075));
-        px = e.clientX;
-        py = e.clientY;
-      });
-      renderer.domElement.addEventListener('wheel', function (e) {
-        camDist = Math.max(3.4, Math.min(15, camDist + e.deltaY * 0.0045));
-      }, { passive: true });
+      };
+
+      let casinoEmptySec = 0;
+      let casinoCycleIndex = 1;
+      const ccbResetTimer = document.getElementById('ccb-reset-timer');
+      const ccbKingAvatar = document.getElementById('ccb-king-avatar');
+      const ccbKingName = document.getElementById('ccb-king-name');
+      const ccbKingChips = document.getElementById('ccb-king-chips');
+      const ccbKingMeta = document.getElementById('ccb-king-meta');
+      const ccbRankList = document.getElementById('ccb-rank-list');
+      const ccbCasinoPop = document.getElementById('ccb-casino-pop');
+      const ccbCycleCount = document.getElementById('ccb-cycle-count');
+
+      function updateLeaderboardAndCasinoBoard(dt) {
+        const list = document.getElementById('lb-list');
+        const rows = [];
+        let casinoPop = 0;
+
+        if (entered && me) {
+          rows.push({ name: me.name, chips: myChips, isMe: true, icon: chosenHatIcon });
+          if (me.group.position.x > 20.5) casinoPop += 1;
+        }
+        peers.forEach(function (p) {
+          rows.push({ name: p.name, chips: typeof p.chips === 'number' ? p.chips : 5000, isMe: false, icon: '🎟️' });
+          if (p.group.position.x > 20.5) casinoPop += 1;
+        });
+
+        rows.sort(function (a, b) { return b.chips - a.chips; });
+
+        if (list) {
+          list.innerHTML = '';
+          rows.forEach(function (r, idx) {
+            const div = document.createElement('div');
+            div.className = 'lb-row' + (r.isMe ? ' me' : '');
+            div.innerHTML = '<span>#' + (idx + 1) + ' ' + r.name + '</span><span class="lb-pts">$' + r.chips.toLocaleString() + '</span>';
+            list.appendChild(div);
+          });
+        }
+        document.getElementById('online-pill').innerHTML = '<span class="dot-live"></span> 影院人數：' + rows.length;
+
+        if (casinoPop === 0) {
+          casinoEmptySec += dt;
+          if (casinoEmptySec >= 120) {
+            casinoEmptySec = 0;
+            casinoCycleIndex += 1;
+            shuffleShoe();
+            resetAllAiTableSessions();
+            if (entered) {
+              myChips = 5000;
+              updateChipUI();
+              sendState();
+              addChat('皇家賭場', '賭場無人停留滿 2 分鐘，已自動洗牌並重算第 ' + casinoCycleIndex + ' 輪統計！');
+            }
+          }
+        } else {
+          casinoEmptySec = 0;
+        }
+
+        const remainSec = Math.max(0, Math.ceil(120 - casinoEmptySec));
+        if (ccbResetTimer) ccbResetTimer.textContent = '空場重算倒數：' + remainSec + 's';
+        if (ccbCasinoPop) ccbCasinoPop.textContent = '目前賭場人數：' + casinoPop + ' 人';
+        if (ccbCycleCount) ccbCycleCount.textContent = '統計重算次數：第 ' + casinoCycleIndex + ' 輪';
+
+        if (rows.length > 0) {
+          const king = rows[0];
+          if (ccbKingAvatar) ccbKingAvatar.textContent = king.icon || '👑';
+          if (ccbKingName) ccbKingName.textContent = king.name;
+          if (ccbKingChips) ccbKingChips.textContent = '$' + king.chips.toLocaleString();
+          if (ccbKingMeta) {
+            ccbKingMeta.textContent = casinoPop > 0
+              ? '目前賭場有 ' + casinoPop + ' 位玩家在場 · 籌碼領先全場'
+              : '賭場目前空場 · ' + remainSec + ' 秒後若無人進入將自動重算';
+          }
+          if (ccbRankList) {
+            ccbRankList.innerHTML = '';
+            rows.slice(0, 5).forEach(function (r, idx) {
+              const item = document.createElement('div');
+              item.className = 'ccb-rank-item' + (idx === 0 ? ' top1' : '');
+              const medal = idx === 0 ? '👑 #1 ' : ('#' + (idx + 1) + ' ');
+              item.innerHTML = '<span>' + medal + r.name + '</span><span>$' + r.chips.toLocaleString() + '</span>';
+              ccbRankList.appendChild(item);
+            });
+          }
+        }
+      }
+
+      const projVec = new THREE.Vector3();
+      function placeTag(el, x, y, z, distLimit) {
+        if (!el) return;
+        if (me && me.isSitting) {
+          el.style.display = 'none';
+          return;
+        }
+        projVec.set(x, y, z);
+        const dist = camera.position.distanceTo(projVec);
+        projVec.project(camera);
+        if (projVec.z > 1 || dist > (distLimit || 42)) {
+          el.style.display = 'none';
+          return;
+        }
+        const sx = (projVec.x * 0.5 + 0.5) * window.innerWidth;
+        const sy = (-projVec.y * 0.5 + 0.5) * window.innerHeight;
+        if (sx < -120 || sx > window.innerWidth + 120 || sy < -100 || sy > window.innerHeight + 100) {
+          el.style.display = 'none';
+          return;
+        }
+        el.style.display = 'block';
+        el.style.left = sx.toFixed(1) + 'px';
+        el.style.top = sy.toFixed(1) + 'px';
+      }
+
+      function updateDiscoLights(now) {
+        const mode = DISCO_MODES[discoModeIdx].id;
+        const t = now * 0.00006;
+        if (mode === 'off') {
+          casinoLight1.intensity = 0;
+          casinoLight2.intensity = 0;
+          casinoLight3.intensity = 0;
+          casinoHallLight.intensity = 0;
+          casinoBaseLightA.intensity = 0.8;
+          casinoBaseLightB.intensity = 0.8;
+          discoStrips.forEach(function (s) { s.material.color.set('#1e293b'); });
+          discoPanelBtn.material.color.set('#475569');
+          return;
+        }
+        casinoBaseLightA.intensity = 2.4;
+        casinoBaseLightB.intensity = 2.4;
+        casinoLight1.intensity = 2.6;
+        casinoLight2.intensity = 2.6;
+        casinoLight3.intensity = 2.6;
+        casinoHallLight.intensity = 2.1;
+
+        let c1, c2, c3;
+        if (mode === 'rainbow') {
+          c1 = new THREE.Color().setHSL(t % 1, 0.95, 0.58);
+          c2 = new THREE.Color().setHSL((t + 0.33) % 1, 0.95, 0.58);
+          c3 = new THREE.Color().setHSL((t + 0.66) % 1, 0.95, 0.58);
+        } else if (mode === 'cyber') {
+          c1 = new THREE.Color('#38bdf8');
+          c2 = new THREE.Color('#a855f7');
+          c3 = new THREE.Color('#22d3ee');
+        } else {
+          c1 = new THREE.Color('#f472b6');
+          c2 = new THREE.Color('#facc15');
+          c3 = new THREE.Color('#fb7185');
+        }
+        casinoLight1.color.copy(c1);
+        casinoLight2.color.copy(c2);
+        casinoLight3.color.copy(c3);
+        casinoHallLight.color.copy(c2);
+        discoStrips.forEach(function (s, idx) {
+          s.material.color.copy(idx % 2 === 0 ? c1 : c2);
+        });
+        discoPanelBtn.material.color.copy(c1);
+      }
+
+      let lastTime = performance.now();
+      let syncAcc = 0;
+
+      function animate(now) {
+        requestAnimationFrame(animate);
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        const targetDoorAngle = boothDoorOpen ? -1.42 : 0;
+        doorPivot.rotation.y += (targetDoorAngle - doorPivot.rotation.y) * Math.min(1, dt * 10);
+
+        let wantElectricDoorOpen = false;
+        if (autoElectricDoor) {
+          if (me && Math.abs(me.group.position.x - CASINO_X_MIN) < 3.4 && Math.abs(me.group.position.z - 6.0) < 3.2) {
+            wantElectricDoorOpen = true;
+          }
+          peers.forEach(function (p) {
+            if (Math.abs(p.group.position.x - CASINO_X_MIN) < 3.4 && Math.abs(p.group.position.z - 6.0) < 3.2) {
+              wantElectricDoorOpen = true;
+            }
+          });
+        }
+        const targetEDoorRatio = wantElectricDoorOpen ? 1 : 0;
+        electricDoorOpenRatio += (targetEDoorRatio - electricDoorOpenRatio) * Math.min(1, dt * 8);
+        const slideDist = doorHalfW * 0.92 * electricDoorOpenRatio;
+        eDoorLeafN.position.z = (PASSAGE_Z_MIN + doorHalfW / 2) - slideDist;
+        eDoorLeafS.position.z = (PASSAGE_Z_MAX - doorHalfW / 2) + slideDist;
+
+        updateDiscoLights(now);
+
+        if (entered && me) {
+          if (!me.isSitting) {
+            me.group.visible = true;
+            let moveF = 0;
+            let moveR = 0;
+            if (keys.has('KeyW') || keys.has('ArrowUp')) moveF += 1;
+            if (keys.has('KeyS') || keys.has('ArrowDown')) moveF -= 1;
+            if (keys.has('KeyA') || keys.has('ArrowLeft')) moveR -= 1;
+            if (keys.has('KeyD') || keys.has('ArrowRight')) moveR += 1;
+
+            const fwdX = -Math.sin(camYaw);
+            const fwdZ = -Math.cos(camYaw);
+            const rightX = Math.cos(camYaw);
+            const rightZ = -Math.sin(camYaw);
+
+            let vx = fwdX * moveF + rightX * moveR;
+            let vz = fwdZ * moveF + rightZ * moveR;
+            const len = Math.hypot(vx, vz);
+
+            if (len > 0.001) {
+              vx /= len;
+              vz /= len;
+              const speed = 7.4;
+              const nextX = me.group.position.x + vx * speed * dt;
+              const nextZ = me.group.position.z + vz * speed * dt;
+              const curY = me.group.position.y;
+
+              if (!hitsWall(nextX, curY, me.group.position.z)) me.group.position.x = nextX;
+              if (!hitsWall(me.group.position.x, curY, nextZ)) me.group.position.z = nextZ;
+
+              const floorAtNext = getFloorHeightAt(me.group.position.x, me.group.position.z, curY);
+              if (floorAtNext > curY + 0.05) {
+                if (floorAtNext - curY <= 0.85) {
+                  me.group.position.y = floorAtNext;
+                } else {
+                  me.group.position.x -= vx * speed * dt;
+                  me.group.position.z -= vz * speed * dt;
+                }
+              }
+
+              me.group.rotation.y = Math.atan2(vx, vz);
+              me.isMoving = true;
+            } else {
+              me.isMoving = false;
+            }
+
+            if (jumpPressed && me.onGround) {
+              me.velY = 7.6;
+              me.onGround = false;
+            }
+            jumpPressed = false;
+
+            me.velY -= 19.5 * dt;
+            me.group.position.y += me.velY * dt;
+
+            const supportY = getFloorHeightAt(me.group.position.x, me.group.position.z, me.group.position.y + 0.25);
+            if (me.group.position.y <= supportY) {
+              me.group.position.y = supportY;
+              me.velY = 0;
+              me.onGround = true;
+            }
+
+            const inCasinoZone =
+              (me.group.position.x > 19.3 && me.group.position.z >= PASSAGE_Z_MIN - 0.8 && me.group.position.z <= PASSAGE_Z_MAX + 0.8) ||
+              me.group.position.x > 20.6;
+            if (inCasinoZone) {
+              me.group.position.x = Math.max(19.0, Math.min(42.2, me.group.position.x));
+              me.group.position.z = Math.max(CASINO_Z_MIN + 0.8, Math.min(CASINO_Z_MAX - 0.8, me.group.position.z));
+            } else {
+              me.group.position.x = Math.max(-19.1, Math.min(19.3, me.group.position.x));
+              me.group.position.z = Math.max(CINEMA_MIN_Z + 0.8, Math.min(CINEMA_MAX_Z - 0.8, me.group.position.z));
+            }
+
+            if (me.group.position.y < -1.0 || me.group.position.y > 16.0 || Number.isNaN(me.group.position.y)) {
+              unstuckNow();
+            }
+
+            const lookAtTarget = new THREE.Vector3(me.group.position.x, me.group.position.y + 1.48, me.group.position.z);
+            const camX = lookAtTarget.x + Math.sin(camYaw) * Math.cos(camPitch) * camDist;
+            const camY = Math.max(0.5, lookAtTarget.y + Math.sin(camPitch) * camDist);
+            const camZ = lookAtTarget.z + Math.cos(camYaw) * Math.cos(camPitch) * camDist;
+            camera.position.set(camX, camY, camZ);
+            camera.lookAt(lookAtTarget);
+          } else {
+            if (cinemaViewMode === 0) {
+              me.group.visible = false;
+              const eyeY = me.group.position.y + 1.24;
+              applySeatScreenCamera(
+                new THREE.Vector3(me.group.position.x, eyeY, me.group.position.z - 0.14),
+                seatYawOffset,
+                seatPitchOffset
+              );
+            } else if (cinemaViewMode === 1) {
+              me.group.visible = false;
+              camera.position.copy(PROJECTOR_CAM_POS);
+              camera.lookAt(0, SCREEN_Y - 0.2, SCREEN_Z);
+            } else {
+              me.group.visible = true;
+              const lookAtTarget = new THREE.Vector3(me.group.position.x, me.group.position.y + 1.4, me.group.position.z);
+              camera.position.set(
+                lookAtTarget.x + Math.sin(camYaw) * Math.cos(camPitch) * 4.4,
+                Math.max(0.8, lookAtTarget.y + Math.sin(camPitch) * 4.4),
+                lookAtTarget.z + Math.cos(camYaw) * Math.cos(camPitch) * 4.4
+              );
+              camera.lookAt(lookAtTarget);
+            }
+          }
+
+          animateCharacter(me, dt, now);
+
+          nearestSeat = null;
+          nearestSeatOccupied = false;
+          let bestSeatD = 2.15;
+          for (let i = 0; i < allSeats.length; i++) {
+            const s = allSeats[i];
+            const d = Math.hypot(me.group.position.x - s.x, me.group.position.z - s.z);
+            if (d < bestSeatD && Math.abs(me.group.position.y - s.y) < 1.2) {
+              bestSeatD = d;
+              nearestSeat = s;
+            }
+          }
+          if (nearestSeat) {
+            nearestSeatOccupied = isSeatOccupiedByPeer(nearestSeat);
+          }
+
+          nearSnack = Math.hypot(me.group.position.x - SNACK_POS.x, me.group.position.z - SNACK_POS.z) < SNACK_POS.r;
+          nearDoor = Math.hypot(me.group.position.x - STAIR2_X_KEEP, me.group.position.z - CTRL2_Z0) < 3.4 && Math.abs(me.group.position.y - CTRL2_Y) < 2.4;
+          nearElectricDoor = Math.abs(me.group.position.x - CASINO_X_MIN) < 3.4 && Math.abs(me.group.position.z - 6.0) < 3.4;
+          nearBoothConsole = Math.hypot(me.group.position.x - BOOTH_CONSOLE_POS.x, me.group.position.z - BOOTH_CONSOLE_POS.z) < BOOTH_CONSOLE_POS.r && Math.abs(me.group.position.y - CTRL2_Y) < 3.0;
+          nearCasinoDiscoCtrl = Math.hypot(me.group.position.x - CASINO_DISCO_CTRL_POS.x, me.group.position.z - CASINO_DISCO_CTRL_POS.z) < CASINO_DISCO_CTRL_POS.r && Math.abs(me.group.position.y) < 1.6;
+
+          nearestCasinoTable = null;
+          let bestTblD = 3.8;
+          for (let tIdx = 0; tIdx < CASINO_TABLES.length; tIdx++) {
+            const ct = CASINO_TABLES[tIdx];
+            const td = Math.hypot(me.group.position.x - ct.x, me.group.position.z - ct.z);
+            if (td < bestTblD) {
+              bestTblD = td;
+              nearestCasinoTable = ct;
+            }
+          }
+
+          const sitBtn = document.getElementById('sit-btn');
+          const snackBtn = document.getElementById('snack-btn');
+          const doorBtn = document.getElementById('door-btn');
+          const autoDoorB = document.getElementById('auto-door-btn');
+          const boothBtn = document.getElementById('booth-btn');
+          const boothLightBtn = document.getElementById('booth-light-btn');
+          const casinoTblBtn = document.getElementById('casino-table-btn');
+          const shopDiscoB = document.getElementById('shop-disco-btn');
+
+          povBtn.style.display = me.isSitting ? 'inline-block' : 'none';
+          if (me.isSitting) updatePovButtonLabel();
+
+          if (me.isSitting) {
+            sitBtn.style.display = 'inline-block';
+            sitBtn.textContent = '🚶 起身 (E)';
+          } else if (nearestSeat) {
+            sitBtn.style.display = 'inline-block';
+            sitBtn.textContent = nearestSeatOccupied ? '🚫 已有觀眾坐下' : '🪑 坐下 (E)';
+          } else {
+            sitBtn.style.display = 'none';
+          }
+
+          snackBtn.style.display = nearSnack ? 'inline-block' : 'none';
+          doorBtn.style.display = nearDoor ? 'inline-block' : 'none';
+          autoDoorB.style.display = nearElectricDoor ? 'inline-block' : 'none';
+          boothBtn.style.display = nearBoothConsole ? 'inline-block' : 'none';
+          boothLightBtn.style.display = nearBoothConsole ? 'inline-block' : 'none';
+          casinoTblBtn.style.display = nearestCasinoTable ? 'inline-block' : 'none';
+          shopDiscoB.style.display = nearCasinoDiscoCtrl ? 'inline-block' : 'none';
+
+          syncAcc += dt;
+          if (syncAcc >= 0.12) {
+            syncAcc = 0;
+            sendState();
+          }
+        }
+
+        const staleIds = [];
+        peers.forEach(function (p, id) {
+          if (now - p.lastSeen > 12000) {
+            staleIds.push(id);
+            return;
+          }
+          if (p.targetPos) {
+            p.group.position.lerp(p.targetPos, Math.min(1, dt * 11));
+            if (p.isSitting) {
+              p.group.rotation.y = p.targetRot || Math.PI;
+            } else if (typeof p.targetRot === 'number') {
+              p.group.rotation.y = p.targetRot;
+            }
+          }
+          animateCharacter(p, dt, now);
+          if (p.bubbleTimer > 0) {
+            p.bubbleTimer -= dt;
+            if (p.bubbleTimer <= 0 && p.bubbleEl) p.bubbleEl.style.display = 'none';
+          }
+          placeTag(p.tagEl, p.group.position.x, p.group.position.y + 2.55, p.group.position.z, 38);
+        });
+        staleIds.forEach(function (id) { removePeer(id, ' 連線逾時離開。'); });
+
+        placeTag(snackTag, -13.0, 3.65, 18.0, 26);
+        placeTag(wcTag, 14.8, 3.85, 18.5, 24);
+        placeTag(boothTag, -1.5, CTRL2_Y + 2.2, 14.2, 24);
+        placeTag(passageTag, 20.5, 4.3, 6.0, 34);
+
+        const playerInsideCasino = Boolean(entered && me && me.group.position.x > 20.6);
+        if (!playerInsideCasino) {
+          discoCtrlTag.style.display = 'none';
+        } else {
+          placeTag(discoCtrlTag, 31.5, 1.85, 6.0, 22);
+        }
+
+        CASINO_TABLES.forEach(function (ct) {
+          if (!playerInsideCasino) {
+            ct.tagEl.style.display = 'none';
+            return;
+          }
+          const distToTable = Math.hypot(me.group.position.x - ct.x, me.group.position.z - ct.z);
+          if (distToTable > 8.5) {
+            ct.tagEl.style.display = 'none';
+            return;
+          }
+          placeTag(ct.tagEl, ct.x, 1.85, ct.z, 14);
+        });
+
+        updateLeaderboardAndCasinoBoard(dt);
+
+        renderer.render(scene, camera);
+        cssRenderer.render(cssScene, camera);
+      }
 
       window.addEventListener('resize', function () {
         camera.aspect = window.innerWidth / window.innerHeight;
@@ -3269,498 +3758,12 @@
         renderer.setSize(window.innerWidth, window.innerHeight);
         cssRenderer.setSize(window.innerWidth, window.innerHeight);
       });
+
       window.addEventListener('beforeunload', function () {
-        if (entered) {
-          broadcast({ type: 'bye' }, false);
-        }
+        if (entered) broadcast({ type: 'bye' }, false);
       });
 
-      function placeLabel(worldVec, el, visibleCond) {
-        if (!el || !entered || visibleCond === false) {
-          if (el) el.style.display = 'none';
-          return;
-        }
-        const p = worldVec.clone().project(camera);
-        if (p.z > 1) {
-          el.style.display = 'none';
-          return;
-        }
-        el.style.display = 'block';
-        el.style.left = ((p.x * 0.5 + 0.5) * window.innerWidth) + 'px';
-        el.style.top = ((-p.y * 0.5 + 0.5) * window.innerHeight) + 'px';
-      }
-
-      function isWalkable(nx, ny, nz) {
-        if (ny >= 3.6) {
-          const insideCtrlRoom = nx >= CTRL2_X0 + 0.75 && nx <= CTRL2_X1 - 0.75 &&
-                                   nz >= CTRL2_Z0 + 0.55 && nz <= CTRL2_Z1 - 0.75;
-          const onStair2 = Math.abs(nx - STAIR2_X_KEEP) <= STAIR2_WIDTH / 2 - 0.05 &&
-                           nz >= STAIR2_Z0 && nz <= CTRL2_Z0 + 0.6;
-          if (!insideCtrlRoom && !onStair2) return false;
-          if (hitsWall(nx, ny, nz)) return false;
-          return true;
-        }
-
-        const inCinema = nx >= -CINEMA_W + 0.5 && nx <= CINEMA_W + 0.2 &&
-                         nz >= CINEMA_MIN_Z + 1.5 && nz <= CINEMA_MAX_Z - 0.5;
-        const inPassage = nx >= CINEMA_W - 0.3 && nx <= CASINO_X_MIN + 0.3 &&
-                          nz >= PASSAGE_Z_MIN + 0.2 && nz <= PASSAGE_Z_MAX - 0.2 && ny < 1.5;
-        const inCasino = nx >= CASINO_X_MIN - 0.2 && nx <= CASINO_X_MAX - 0.5 &&
-                         nz >= CASINO_Z_MIN + 0.5 && nz <= CASINO_Z_MAX - 0.5 && ny < 1.5;
-
-        if (!inCinema && !inPassage && !inCasino) return false;
-        if (hitsWall(nx, ny, nz)) return false;
-        return true;
-      }
-
-      function isPosInCinemaHall(x, z) {
-        return x <= 20.2 && z >= CINEMA_MIN_Z && z <= CINEMA_MAX_Z;
-      }
-
-      function isPosInCasinoHall(x, z, y) {
-        return x >= CASINO_X_MIN && x <= CASINO_X_MAX &&
-               z >= CASINO_Z_MIN && z <= CASINO_Z_MAX &&
-               (typeof y !== 'number' || y < 2.0);
-      }
-
-      const EMPTY_CINEMA_LIMIT_SEC = 600;
-      let emptyCinemaSeconds = 0;
-
-      const CASINO_EMPTY_RESET_SEC = 120;
-      let emptyCasinoSeconds = 0;
-      let casinoRecomputeRound = 1;
-      let secAccum = 0;
-
-      let lastT = performance.now();
-      let syncTimer = 0;
-      let timeSyncTimer = 0;
-      const statusBanner = document.getElementById('status-banner');
-      const onlinePill = document.getElementById('online-pill');
-      const sitBtn = document.getElementById('sit-btn');
-      const snackBtn = document.getElementById('snack-btn');
-      const doorBtn = document.getElementById('door-btn');
-      const boothBtn = document.getElementById('booth-btn');
-      const boothLightBtn = document.getElementById('booth-light-btn');
-      const casinoTableBtn = document.getElementById('casino-table-btn');
-
-      function updateCasinoCenterBoard(casinoPopCount) {
-        const kingNameEl = document.getElementById('ccb-king-name');
-        const kingChipsEl = document.getElementById('ccb-king-chips');
-        const kingAvatarEl = document.getElementById('ccb-king-avatar');
-        const kingMetaEl = document.getElementById('ccb-king-meta');
-        const rankListEl = document.getElementById('ccb-rank-list');
-        const timerEl = document.getElementById('ccb-reset-timer');
-        const popEl = document.getElementById('ccb-casino-pop');
-        const roundEl = document.getElementById('ccb-cycle-count');
-
-        if (kingNameEl) kingNameEl.textContent = currentChipKing.name || '影院觀眾';
-        if (kingChipsEl) kingChipsEl.textContent = '$' + Number(currentChipKing.chips || 0).toLocaleString();
-        if (kingAvatarEl && currentChipKing.color) {
-          kingAvatarEl.style.background = currentChipKing.color;
-        }
-        if (kingMetaEl) {
-          kingMetaEl.textContent = casinoPopCount > 0
-            ? '賭場有人對戰中 · 離開滿 2 分鐘自動重算'
-            : '賭場目前無人 · 倒數結束將自動重算全場';
-        }
-        if (rankListEl && currentLeaderboardList.length > 0) {
-          rankListEl.innerHTML = currentLeaderboardList.slice(0, 5).map(function (item, idx) {
-            const badge = idx === 0 ? '👑 #1 ' : ('#' + (idx + 1) + ' ');
-            return '<div class="ccb-rank-item ' + (idx === 0 ? 'top1' : '') + '">' +
-              '<span>' + badge + item.name + '</span>' +
-              '<span>$' + Number(item.chips || 0).toLocaleString() + '</span>' +
-            '</div>';
-          }).join('');
-        }
-        const rem = Math.max(0, CASINO_EMPTY_RESET_SEC - emptyCasinoSeconds);
-        if (timerEl) timerEl.textContent = '空場重算倒數：' + rem + 's';
-        if (popEl) popEl.textContent = '目前賭場人數：' + casinoPopCount + ' 人';
-        if (roundEl) roundEl.textContent = '統計重算次數：第 ' + casinoRecomputeRound + ' 輪';
-      }
-
-      function updateDiscoLights(now) {
-        casinoBaseLightA.intensity = 2.4;
-        casinoBaseLightB.intensity = 2.4;
-        const mode = DISCO_MODES[discoModeIdx].id;
-        if (mode === 'off') {
-          casinoLight1.intensity = 0.6;
-          casinoLight2.intensity = 0.6;
-          casinoLight3.intensity = 0.6;
-          casinoHallLight.intensity = 0.6;
-          discoStrips.forEach(function (bar) { bar.material.color.set('#475569'); });
-          discoPanelBtn.material.color.set('#475569');
-          return;
-        }
-        casinoLight1.intensity = 2.8;
-        casinoLight2.intensity = 2.8;
-        casinoLight3.intensity = 2.8;
-        casinoHallLight.intensity = 2.2;
-
-        if (mode === 'rainbow') {
-          const h1 = ((now * 0.00018) % 1);
-          const h2 = ((now * 0.00018 + 0.33) % 1);
-          const h3 = ((now * 0.00018 + 0.66) % 1);
-          casinoLight1.color.setHSL(h1, 0.9, 0.58);
-          casinoLight2.color.setHSL(h2, 0.9, 0.58);
-          casinoLight3.color.setHSL(h3, 0.9, 0.58);
-          casinoHallLight.color.setHSL((h1 + 0.5) % 1, 0.85, 0.6);
-          discoPanelBtn.material.color.setHSL(h1, 0.95, 0.6);
-          discoStrips.forEach(function (bar, idx) {
-            bar.material.color.setHSL((h1 + idx * 0.14) % 1, 0.95, 0.6);
-          });
-        } else if (mode === 'cyber') {
-          const pulse = 0.5 + 0.5 * Math.sin(now * 0.004);
-          casinoLight1.color.set('#06b6d4');
-          casinoLight2.color.set('#8b5cf6');
-          casinoLight3.color.set('#3b82f6');
-          casinoHallLight.color.set('#a855f7');
-          discoPanelBtn.material.color.set('#22d3ee');
-          discoStrips.forEach(function (bar, idx) {
-            bar.material.color.set(idx % 2 === 0 ? '#22d3ee' : '#a855f7');
-          });
-          casinoLight1.intensity = 2.2 + pulse * 1.1;
-          casinoLight2.intensity = 2.2 + (1 - pulse) * 1.1;
-        } else if (mode === 'neon') {
-          const pulse = 0.5 + 0.5 * Math.cos(now * 0.0045);
-          casinoLight1.color.set('#f43f5e');
-          casinoLight2.color.set('#facc15');
-          casinoLight3.color.set('#ec4899');
-          casinoHallLight.color.set('#fb923c');
-          discoPanelBtn.material.color.set('#fb7185');
-          discoStrips.forEach(function (bar, idx) {
-            bar.material.color.set(idx % 2 === 0 ? '#fb7185' : '#fde047');
-          });
-          casinoLight2.intensity = 2.2 + pulse * 1.1;
-          casinoLight3.intensity = 2.2 + (1 - pulse) * 1.1;
-        }
-      }
-
-      function loop(now) {
-        requestAnimationFrame(loop);
-        const dt = Math.min(0.05, (now - lastT) / 1000);
-        lastT = now;
-
-        updateDiscoLights(now);
-
-        if (!entered) return;
-
-        if (autoElectricDoor && me) {
-          const nearSensor = Math.abs(me.group.position.x - CASINO_X_MIN) < 4.2 &&
-                             me.group.position.z > PASSAGE_Z_MIN - 1.5 &&
-                             me.group.position.z < PASSAGE_Z_MAX + 1.5 &&
-                             me.group.position.y < 2.0;
-          const goalRatio = nearSensor ? 1 : 0;
-          electricDoorOpenRatio += (goalRatio - electricDoorOpenRatio) * Math.min(1, dt * 8.0);
-        }
-        const slideOffset = electricDoorOpenRatio * (doorHalfW * 0.88);
-        eDoorLeafN.position.z = PASSAGE_Z_MIN + doorHalfW / 2 - slideOffset;
-        eDoorLeafS.position.z = PASSAGE_Z_MAX - doorHalfW / 2 + slideOffset;
-
-        const targetDoorRot = boothDoorOpen ? -Math.PI * 0.52 : 0;
-        doorPivot.rotation.y += (targetDoorRot - doorPivot.rotation.y) * Math.min(1, dt * 10);
-
-        if (me) {
-          if (!document.hasFocus()) keys.clear();
-
-          if (hitsWall(me.group.position.x, me.group.position.y, me.group.position.z) ||
-              Math.abs(me.group.position.x) > CASINO_X_MAX + 1 ||
-              me.group.position.z < CINEMA_MIN_Z || me.group.position.z > CINEMA_MAX_Z) {
-            me.group.position.set(SAFE_SPAWN.x, SAFE_SPAWN.y, SAFE_SPAWN.z);
-            me.velY = 0;
-          }
-
-          let fwd = 0;
-          let right = 0;
-          if (keys.has('KeyW') || keys.has('ArrowUp')) fwd += 1;
-          if (keys.has('KeyS') || keys.has('ArrowDown')) fwd -= 1;
-          if (keys.has('KeyD') || keys.has('ArrowRight')) right += 1;
-          if (keys.has('KeyA') || keys.has('ArrowLeft')) right -= 1;
-
-          if ((fwd !== 0 || right !== 0) && me.isSitting) {
-            closeSeatChatBox();
-            me.isSitting = false;
-            me.seatIndex = -1;
-            mySeatIndex = -1;
-            cinemaViewMode = 0;
-            applySittingHudVisibility();
-          }
-
-          me.isMoving = (!me.isSitting && (fwd !== 0 || right !== 0));
-          if (me.isMoving) {
-            const camFwdX = -Math.sin(camYaw);
-            const camFwdZ = -Math.cos(camYaw);
-            const camRightX = Math.cos(camYaw);
-            const camRightZ = -Math.sin(camYaw);
-
-            let vx = camFwdX * fwd + camRightX * right;
-            let vz = camFwdZ * fwd + camRightZ * right;
-            const len = Math.hypot(vx, vz) || 1;
-            vx /= len;
-            vz /= len;
-
-            const speed = 7.2;
-            const nextX = me.group.position.x + vx * speed * dt;
-            const nextZ = me.group.position.z + vz * speed * dt;
-
-            if (isWalkable(nextX, me.group.position.y, me.group.position.z)) {
-              me.group.position.x = nextX;
-            }
-            if (isWalkable(me.group.position.x, me.group.position.y, nextZ)) {
-              me.group.position.z = nextZ;
-            }
-            me.group.rotation.y = Math.atan2(vx, vz);
-          }
-
-          if (!me.isSitting) {
-            const groundY = getFloorHeightAt(me.group.position.x, me.group.position.z, me.group.position.y);
-            if (me.group.position.y > groundY || me.velY > 0) {
-              me.velY -= 22 * dt;
-              me.group.position.y += me.velY * dt;
-              if (me.group.position.y <= groundY) {
-                me.group.position.y = groundY;
-                me.velY = 0;
-                me.onGround = true;
-              }
-            } else {
-              me.group.position.y = groundY;
-              me.velY = 0;
-              me.onGround = true;
-            }
-          }
-
-          animateCharacter(me, dt, now);
-          applySittingHudVisibility();
-
-          nearestSeat = null;
-          nearestSeatOccupied = false;
-          let bestDist = 1.65;
-          for (let i = 0; i < allSeats.length; i++) {
-            const s = allSeats[i];
-            if (Math.abs(me.group.position.y - s.y) < 0.95) {
-              const d = Math.hypot(me.group.position.x - s.x, me.group.position.z - s.z);
-              if (d < bestDist) {
-                bestDist = d;
-                nearestSeat = s;
-              }
-            }
-          }
-          if (nearestSeat) {
-            nearestSeatOccupied = isSeatOccupiedByPeer(nearestSeat);
-          }
-
-          nearestCasinoTable = null;
-          if (me.group.position.y < 1.2) {
-            for (let i = 0; i < CASINO_TABLES.length; i++) {
-              const tObj = CASINO_TABLES[i];
-              if (Math.hypot(me.group.position.x - tObj.x, me.group.position.z - tObj.z) <= tObj.r) {
-                nearestCasinoTable = tObj;
-                break;
-              }
-            }
-          }
-
-          nearSnack = Math.hypot(me.group.position.x - SNACK_POS.x, me.group.position.z - SNACK_POS.z) <= SNACK_POS.r && me.group.position.y < 1.2;
-          nearDoor = Math.hypot(me.group.position.x - STAIR2_X_KEEP, me.group.position.z - CTRL2_Z0) <= 2.6 && Math.abs(me.group.position.y - CTRL2_Y) < 1.2;
-          nearElectricDoor = Math.abs(me.group.position.x - CASINO_X_MIN) < 3.5 &&
-                           me.group.position.z > PASSAGE_Z_MIN - 1.0 &&
-                           me.group.position.z < PASSAGE_Z_MAX + 1.0 &&
-                           me.group.position.y < 1.5;
-          nearBoothConsole = Math.hypot(me.group.position.x - BOOTH_CONSOLE_POS.x, me.group.position.z - BOOTH_CONSOLE_POS.z) <= BOOTH_CONSOLE_POS.r &&
-                             Math.abs(me.group.position.y - CTRL2_Y) < 1.2 &&
-                             me.group.position.z > CTRL2_Z0;
-          nearCasinoDiscoCtrl = Math.hypot(me.group.position.x - CASINO_DISCO_CTRL_POS.x, me.group.position.z - CASINO_DISCO_CTRL_POS.z) <= CASINO_DISCO_CTRL_POS.r && me.group.position.y < 1.2;
-
-          sitBtn.style.display = ((nearestSeat && !nearestSeatOccupied) || me.isSitting) ? 'inline-block' : 'none';
-          sitBtn.textContent = me.isSitting ? '🧍 起身' : '🪑 坐下';
-          povBtn.style.display = me.isSitting ? 'inline-block' : 'none';
-          updatePovButtonLabel();
-          snackBtn.style.display = nearSnack ? 'inline-block' : 'none';
-          doorBtn.style.display = nearDoor ? 'inline-block' : 'none';
-          doorBtn.textContent = boothDoorOpen ? '🚪 關閉控制室門' : '🚪 打開放映室門';
-          autoDoorBtn.style.display = nearElectricDoor ? 'inline-block' : 'none';
-          boothBtn.style.display = nearBoothConsole ? 'inline-block' : 'none';
-          boothLightBtn.style.display = nearBoothConsole ? 'inline-block' : 'none';
-          casinoTableBtn.style.display = nearestCasinoTable ? 'inline-block' : 'none';
-          shopDiscoBtn.style.display = nearCasinoDiscoCtrl ? 'inline-block' : 'none';
-
-          if (nearestCasinoTable) {
-            statusBanner.style.display = 'block';
-            statusBanner.textContent = '🤖 ' + nearestCasinoTable.name + ' · 按 E 開啟對局';
-          } else if (nearBoothConsole) {
-            statusBanner.style.display = 'block';
-            statusBanner.textContent = '🎛️ 二樓主控台 · 按 E 開啟控制台';
-          } else if (nearCasinoDiscoCtrl) {
-            statusBanner.style.display = 'block';
-            statusBanner.textContent = '🌈 賭場炫彩燈控台 · 按 E 切換燈光';
-          } else if (nearElectricDoor) {
-            statusBanner.style.display = 'block';
-            statusBanner.textContent = '⚡ 賭場電動門 · 按 E 切換手動/自動';
-          } else if (nearDoor) {
-            statusBanner.style.display = 'block';
-            statusBanner.textContent = '🚪 控制室大門 · 按 E 開關門';
-          } else if (nearSnack) {
-            statusBanner.style.display = 'block';
-            statusBanner.textContent = '🍿 爆米花零食店 · 按 E 拿取';
-          } else if (me.isSitting) {
-            statusBanner.style.display = 'none';
-          } else if (nearestSeat && nearestSeatOccupied) {
-            statusBanner.style.display = 'block';
-            statusBanner.textContent = '🚫 觀眾席此位置已有人坐下';
-          } else if (nearestSeat) {
-            statusBanner.style.display = 'block';
-            statusBanner.textContent = '🪑 靠近座椅 · 按 E 坐下';
-          } else {
-            statusBanner.style.display = 'none';
-          }
-
-          if (me.bubbleTimer > 0) {
-            me.bubbleTimer -= dt;
-            if (me.bubbleTimer <= 0 && me.bubbleEl) me.bubbleEl.style.display = 'none';
-          }
-          if (me.nameEl) me.nameEl.textContent = me.name + ' · $' + myChips.toLocaleString();
-
-          const showMyTag = !me.isSitting;
-          placeLabel(new THREE.Vector3(me.group.position.x, me.group.position.y + 2.45, me.group.position.z), me.tagEl, showMyTag);
-
-          const inCasinoArea = me.group.position.x > 19.6;
-          const insideUpperCtrlRoom = me.group.position.y >= 3.6 && me.group.position.z >= CTRL2_Z0 - 0.5;
-
-          peers.forEach(function (p, id) {
-            if (now - p.lastSeen > 10000) {
-              removePeer(id, ' 離開了影城。');
-              return;
-            }
-            if (p.targetPos) {
-              p.group.position.lerp(p.targetPos, Math.min(1, dt * 14));
-              p.group.rotation.y = p.targetRot;
-            }
-            animateCharacter(p, dt, now);
-            if (p.bubbleTimer > 0) {
-              p.bubbleTimer -= dt;
-              if (p.bubbleTimer <= 0 && p.bubbleEl) p.bubbleEl.style.display = 'none';
-            }
-            const peerInCasino = p.group.position.x > 19.8;
-            const peerTagVisible = !p.isSitting && !insideUpperCtrlRoom && (inCasinoArea === peerInCasino);
-            placeLabel(new THREE.Vector3(p.group.position.x, p.group.position.y + 2.45, p.group.position.z), p.tagEl, peerTagVisible);
-          });
-
-          secAccum += dt;
-          if (secAccum >= 1.0) {
-            const stepSec = Math.floor(secAccum);
-            secAccum -= stepSec;
-
-            let someoneInCinema = isPosInCinemaHall(me.group.position.x, me.group.position.z);
-            let casinoPopCount = isPosInCasinoHall(me.group.position.x, me.group.position.z, me.group.position.y) ? 1 : 0;
-
-            peers.forEach(function (p) {
-              if (isPosInCinemaHall(p.group.position.x, p.group.position.z)) {
-                someoneInCinema = true;
-              }
-              if (isPosInCasinoHall(p.group.position.x, p.group.position.z, p.group.position.y)) {
-                casinoPopCount += 1;
-              }
-            });
-
-            if (someoneInCinema) {
-              emptyCinemaSeconds = 0;
-            } else if (activeYtId) {
-              emptyCinemaSeconds += stepSec;
-              if (emptyCinemaSeconds >= EMPTY_CINEMA_LIMIT_SEC) {
-                emptyCinemaSeconds = 0;
-                stopYouTube();
-                broadcast({ type: 'stop_yt', by: '系統（影廳無人10分鐘）' }, false);
-                publishRoomState();
-                addChat('影院系統', '影廳已連續 10 分鐘無人，已自動清空大螢幕。');
-              }
-            } else {
-              emptyCinemaSeconds = 0;
-            }
-
-            if (casinoPopCount > 0) {
-              emptyCasinoSeconds = 0;
-            } else {
-              emptyCasinoSeconds += stepSec;
-              if (emptyCasinoSeconds >= CASINO_EMPTY_RESET_SEC) {
-                emptyCasinoSeconds = 0;
-                casinoRecomputeRound += 1;
-                shuffleShoe();
-                resetAllAiTableSessions();
-                if (myChips <= 0) {
-                  myChips = 5000;
-                  updateChipUI();
-                }
-                updateLeaderboard();
-                sendState();
-                if (activeCasinoTable && casinoModal.style.display === 'flex') {
-                  renderCasinoUI();
-                }
-                addChat('皇家賭場', '賭場無人已滿 2 分鐘，已自動重算全場統計（第 ' + casinoRecomputeRound + ' 輪）並洗牌！');
-              }
-            }
-
-            updateCasinoCenterBoard(casinoPopCount);
-          }
-
-          onlinePill.innerHTML = '<span class="dot-live"></span> 影院人數：' + (1 + peers.size);
-          updateLeaderboard();
-
-          syncTimer += dt;
-          if (syncTimer >= 0.08) {
-            syncTimer = 0;
-            sendState();
-          }
-
-          timeSyncTimer += dt;
-          if (timeSyncTimer >= 3.0 && activeYtId) {
-            timeSyncTimer = 0;
-            publishRoomState();
-          }
-
-          if (me.isSitting && cinemaViewMode === 1) {
-            me.group.visible = false;
-            camera.position.set(me.group.position.x, me.group.position.y + 1.38, me.group.position.z - 0.1);
-            camera.lookAt(0, SCREEN_Y, SCREEN_Z);
-          } else if (me.isSitting && cinemaViewMode === 2) {
-            me.group.visible = true;
-            camera.position.copy(PROJECTOR_CAM_POS);
-            camera.lookAt(0, SCREEN_Y - 0.6, SCREEN_Z);
-          } else {
-            me.group.visible = true;
-            const lookAtTarget = new THREE.Vector3(me.group.position.x, me.group.position.y + 1.48, me.group.position.z);
-            let effDist = camDist;
-            if (me.group.position.y >= 3.6 && me.group.position.z >= CTRL2_Z0) {
-              effDist = Math.min(camDist, 4.2);
-            }
-            let camX = lookAtTarget.x + Math.sin(camYaw) * Math.cos(camPitch) * effDist;
-            let camY = Math.max(0.5, lookAtTarget.y + Math.sin(camPitch) * effDist);
-            let camZ = lookAtTarget.z + Math.cos(camYaw) * Math.cos(camPitch) * effDist;
-
-            if (me.group.position.y >= 3.6 && me.group.position.z >= CTRL2_Z0) {
-              camX = Math.max(CTRL2_X0 + 0.9, Math.min(CTRL2_X1 - 0.9, camX));
-              camZ = Math.max(CTRL2_Z0 + 0.9, Math.min(CTRL2_Z1 - 0.9, camZ));
-              camY = Math.max(CTRL2_Y + 0.8, Math.min(CTRL2_Y + 3.8, camY));
-            }
-
-            camera.position.lerp(new THREE.Vector3(camX, camY, camZ), Math.min(1, dt * 16));
-            camera.lookAt(lookAtTarget);
-          }
-
-          placeLabel(new THREE.Vector3(-13.0, 3.6, 18.0), snackTag, !inCasinoArea && !insideUpperCtrlRoom);
-          placeLabel(new THREE.Vector3(14.8, 3.7, 15.8), wcTag, !inCasinoArea && !insideUpperCtrlRoom);
-          placeLabel(new THREE.Vector3(-1.5, CTRL2_Y + 2.3, 15.0), boothTag, !inCasinoArea);
-          placeLabel(new THREE.Vector3(CINEMA_W + 0.4, 4.4, 6.0), passageTag, !inCasinoArea && !insideUpperCtrlRoom);
-
-          placeLabel(new THREE.Vector3(31.5, 2.3, 6.0), discoCtrlTag, inCasinoArea);
-          CASINO_TABLES.forEach(function (tObj) {
-            placeLabel(new THREE.Vector3(tObj.x, 1.85, tObj.z), tObj.tagEl, inCasinoArea);
-          });
-        }
-
-        cssRenderer.render(cssScene, camera);
-        renderer.render(scene, camera);
-      }
-
-      requestAnimationFrame(loop);
+      requestAnimationFrame(animate);
     })();
   </script>
 </body>
