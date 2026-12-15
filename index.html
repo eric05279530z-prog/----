@@ -244,14 +244,14 @@
       color: #e2e8f0;
     }
     .ccb-live-status {
-      font-size: 21px;
+      font-size: 22px;
       font-weight: 800;
       color: #38bdf8;
       background: rgba(8, 47, 73, 0.65);
       border: 2px solid rgba(56, 189, 248, 0.45);
       border-radius: 14px;
-      padding: 12px 16px;
-      line-height: 1.4;
+      padding: 14px 18px;
+      line-height: 1.45;
     }
     .ccb-bottom-bar {
       margin-top: 20px;
@@ -934,10 +934,7 @@
       addWallBox(CTRL2_X0 - 0.35, DOOR_X0, CTRL2_Y - 0.2, CTRL2_Y + 4.5, CTRL2_Z0 - 0.35, CTRL2_Z0 + 0.35);
       addWallBox(DOOR_X1, CTRL2_X1 + 0.35, CTRL2_Y - 0.2, CTRL2_Y + 4.5, CTRL2_Z0 - 0.35, CTRL2_Z0 + 0.35);
 
-      /* 二樓控制室門實體碰撞（門關閉時阻擋，開啟時放行） */
       boothDoorCollisionBox = addWallBox(DOOR_X0, DOOR_X1, CTRL2_Y, CTRL2_Y + 3.5, CTRL2_Z0 - 0.2, CTRL2_Z0 + 0.2);
-
-      /* 二樓控制桌實體碰撞 */
       addWallBox(-3.65, 0.65, CTRL2_Y, CTRL2_Y + 1.6, 13.6, 14.8);
 
       addWallBox(-16.4, -9.6, 0, 1.5, 17.1, 18.9);
@@ -1908,7 +1905,7 @@
               '<div class="ccb-king-badge">👑 本場賭王特寫（CHIP KING）</div>' +
               '<div class="ccb-king-avatar-row">' +
                 '<div class="ccb-king-avatar" id="ccb-king-avatar">👑</div>' +
-                '<div class="ccb-king-name" id="ccb-king-name">影院觀眾</div>' +
+                '<div class="ccb-king-name" id="ccb-king-name">等待入場</div>' +
               '</div>' +
               '<div class="ccb-king-chips" id="ccb-king-chips">$5,000</div>' +
             '</div>' +
@@ -1917,11 +1914,11 @@
           '<div class="ccb-rank-box">' +
             '<div class="ccb-rank-title">🏆 賭場籌碼即時排名</div>' +
             '<div class="ccb-rank-list" id="ccb-rank-list">' +
-              '<div class="ccb-rank-item top1"><span>👑 #1 影院觀眾</span><span>$5,000</span></div>' +
+              '<div class="ccb-rank-item top1"><span>👑 #1 等待入場</span><span>$5,000</span></div>' +
             '</div>' +
           '</div>' +
           '<div class="ccb-rules-box">' +
-            '<div class="ccb-rules-title">📜 賭桌現況與規則摘要</div>' +
+            '<div class="ccb-rules-title">📜 賭場現場即時狀況與規則</div>' +
             '<div class="ccb-live-status" id="ccb-live-table-status">目前各賭桌：全部 AI 荷官待機中</div>' +
             '<div class="ccb-rule-line">• <b>21點：</b>A 可計 1 或 11 點，起手 21 點賠 1.5 倍；AI 荷官低於 17 點必須補牌。</div>' +
             '<div class="ccb-rule-line">• <b>三張撲克：</b>同花順 &gt; 三條 &gt; 順子 &gt; 同花 &gt; 一對 &gt; 高牌，勝出贏等額籌碼。</div>' +
@@ -2120,7 +2117,8 @@
           bubbleEl: tagEl ? tagEl.querySelector('.bubble-tag') : null,
           nameEl: tagEl ? tagEl.querySelector('.name-tag') : null,
           bubbleTimer: 0, walkPhase: 0, isMoving: false,
-          name: name, color: color, chips: 5000, lastSeen: performance.now(), lastTs: 0
+          name: name, color: color, hat: hatId, chips: 5000, activeCasinoInfo: '',
+          lastSeen: performance.now(), lastTs: 0
         };
       }
 
@@ -2307,6 +2305,17 @@
       const casinoModal = document.getElementById('casino-modal');
       const chipPill = document.getElementById('chip-pill');
 
+      function getMyActiveCasinoInfo() {
+        if (!activeCasinoTable || casinoModal.style.display !== 'flex') return '';
+        const st = aiTableSessions[activeCasinoTable.id];
+        if (!st) return '';
+        const gLabel = st.gameType === 'bj' ? '21點' : '三張撲克';
+        if (st.phase === 'player_turn') {
+          return activeCasinoTable.shortLabel + ' 正在玩' + gLabel + '（注 $' + (st.lockedBet || st.bet) + '）';
+        }
+        return activeCasinoTable.shortLabel + ' 準備玩' + gLabel;
+      }
+
       function updateChipUI() {
         myChips = Math.max(0, Math.floor(myChips));
         if (chipPill) chipPill.textContent = '💰 籌碼：$' + myChips.toLocaleString();
@@ -2345,6 +2354,7 @@
           st.statusText = note;
         }
         sendState();
+        updateLeaderboardAndCasinoBoard(0);
         renderCasinoUI();
       }
 
@@ -2420,6 +2430,8 @@
           st.hideDealerCard = true;
           st.statusText = '已發三張撲克（你的牌型：' + pEval.title + '）— 請按「亮牌並比牌」。';
         }
+        sendState();
+        updateLeaderboardAndCasinoBoard(0);
         renderCasinoUI();
       }
 
@@ -2501,6 +2513,7 @@
             updateChipUI();
             st.lockedBet = st.bet;
             sendState();
+            updateLeaderboardAndCasinoBoard(0);
             startAiDeal(st);
           };
           actBox.appendChild(betBtn);
@@ -2525,6 +2538,7 @@
                 executeAiDealerDrawAndSettle(st);
               } else {
                 st.statusText = '玩家目前 ' + pts + ' 點 — 可繼續按 H 要牌或按 S 停牌。';
+                updateLeaderboardAndCasinoBoard(0);
                 renderCasinoUI();
               }
             };
@@ -2560,10 +2574,14 @@
         renderCasinoUI();
         casinoModal.style.display = 'flex';
         keys.clear();
+        sendState();
+        updateLeaderboardAndCasinoBoard(0);
       }
 
       function closeCasinoModal() {
         casinoModal.style.display = 'none';
+        sendState();
+        updateLeaderboardAndCasinoBoard(0);
         renderer.domElement.focus();
       }
 
@@ -2579,6 +2597,8 @@
         st.dHand = [];
         st.hideDealerCard = false;
         st.statusText = '已切換為 21點 (Blackjack)，請選擇下注金額並發牌。';
+        sendState();
+        updateLeaderboardAndCasinoBoard(0);
         renderCasinoUI();
       };
 
@@ -2591,6 +2611,8 @@
         st.dHand = [];
         st.hideDealerCard = false;
         st.statusText = '已切換為 三張撲克 (Three Card Poker)，請選擇下注金額並發牌。';
+        sendState();
+        updateLeaderboardAndCasinoBoard(0);
         renderCasinoUI();
       };
 
@@ -2600,6 +2622,8 @@
           const st = aiTableSessions[activeCasinoTable.id];
           if (st.phase !== 'idle') return;
           st.bet = Number(btn.getAttribute('data-bet')) || 100;
+          sendState();
+          updateLeaderboardAndCasinoBoard(0);
           renderCasinoUI();
         };
       });
@@ -2706,6 +2730,7 @@
       function setDiscoMode(idx, shouldBroadcast) {
         discoModeIdx = idx % DISCO_MODES.length;
         discoToggleBtn.textContent = DISCO_MODES[discoModeIdx].label;
+        updateLeaderboardAndCasinoBoard(0);
         if (shouldBroadcast) {
           broadcast({ type: 'disco', mode: discoModeIdx }, false);
           publishRoomState();
@@ -2777,7 +2802,8 @@
           sitting: me.isSitting,
           seatIndex: me.isSitting ? mySeatIndex : -1,
           chips: myChips,
-          popcorn: me.hasPopcorn
+          popcorn: me.hasPopcorn,
+          casinoInfo: getMyActiveCasinoInfo()
         }, false);
       }
 
@@ -2847,6 +2873,7 @@
           p.lastTs = msg.ts || Date.now();
           p.name = msg.name || '觀眾';
           p.color = msg.color || '#38bdf8';
+          p.hat = msg.hat || 'cap';
           p.targetPos = new THREE.Vector3(msg.x || 0, msg.y || 0, msg.z || 0);
           p.targetRot = msg.rot || 0;
           p.isMoving = Boolean(msg.moving);
@@ -2854,6 +2881,7 @@
           p.seatIndex = p.isSitting && typeof msg.seatIndex === 'number' ? msg.seatIndex : -1;
           p.chips = typeof msg.chips === 'number' ? msg.chips : 5000;
           p.hasPopcorn = Boolean(msg.popcorn);
+          p.activeCasinoInfo = typeof msg.casinoInfo === 'string' ? msg.casinoInfo : '';
           p.lastSeen = performance.now();
           if (p.nameEl) p.nameEl.textContent = p.name + ' · $' + p.chips.toLocaleString();
         } else if (msg.type === 'cast_yt') {
@@ -3280,6 +3308,7 @@
         entered = true;
         renderer.domElement.focus();
 
+        updateLeaderboardAndCasinoBoard(0);
         addChat('影院系統', '歡迎 ' + n + '！已領取初始籌碼 $5,000，支援 21 點與三張撲克 AI 賭桌。');
         broadcast({ type: 'hello' }, false);
         sendWorldSnapshot();
@@ -3407,15 +3436,49 @@
 
       let casinoEmptySec = 0;
       let casinoCycleIndex = 1;
-      const ccbResetTimer = document.getElementById('ccb-reset-timer');
-      const ccbKingAvatar = document.getElementById('ccb-king-avatar');
-      const ccbKingName = document.getElementById('ccb-king-name');
-      const ccbKingChips = document.getElementById('ccb-king-chips');
-      const ccbKingMeta = document.getElementById('ccb-king-meta');
-      const ccbRankList = document.getElementById('ccb-rank-list');
-      const ccbCasinoPop = document.getElementById('ccb-casino-pop');
-      const ccbCycleCount = document.getElementById('ccb-cycle-count');
-      const ccbLiveTableStatus = document.getElementById('ccb-live-table-status');
+      const ccbResetTimer = centerBoardEl.querySelector('#ccb-reset-timer');
+      const ccbKingAvatar = centerBoardEl.querySelector('#ccb-king-avatar');
+      const ccbKingName = centerBoardEl.querySelector('#ccb-king-name');
+      const ccbKingChips = centerBoardEl.querySelector('#ccb-king-chips');
+      const ccbKingMeta = centerBoardEl.querySelector('#ccb-king-meta');
+      const ccbRankList = centerBoardEl.querySelector('#ccb-rank-list');
+      const ccbCasinoPop = centerBoardEl.querySelector('#ccb-casino-pop');
+      const ccbCycleCount = centerBoardEl.querySelector('#ccb-cycle-count');
+      const ccbLiveTableStatus = centerBoardEl.querySelector('#ccb-live-table-status');
+
+      function hatIdToEmoji(hatId) {
+        for (let i = 0; i < HATS.length; i++) {
+          if (HATS[i].id === hatId) return HATS[i].icon;
+        }
+        return '👑';
+      }
+
+      function buildCasinoStatusSummary(casinoPop, remainSec) {
+        const activeNotes = [];
+        CASINO_TABLES.forEach(function (ct) {
+          const st = aiTableSessions[ct.id];
+          if (st && st.phase !== 'idle') {
+            const gameLabel = st.gameType === 'bj' ? '21點' : '三張撲克';
+            const betAmt = st.lockedBet || st.bet || 100;
+            activeNotes.push(ct.shortLabel + ' ' + gameLabel + '（' + (me ? me.name : '玩家') + ' · 注 $' + betAmt + '）');
+          }
+        });
+        peers.forEach(function (p) {
+          if (p.activeCasinoInfo) {
+            activeNotes.push(p.name + ' @ ' + p.activeCasinoInfo);
+          }
+        });
+        const lampLabel = DISCO_MODES[discoModeIdx].label.replace('🌈 賭場炫彩燈：', '');
+        const doorStatusLabel = autoElectricDoor ? '電動門自動感應' : '電動門手動鎖定';
+        const tablesText = activeNotes.length > 0
+          ? ('現場牌局：' + activeNotes.join('、'))
+          : '各賭桌 AI 荷官待機中';
+        const popText = casinoPop > 0
+          ? ('賭場在場 ' + casinoPop + ' 人')
+          : ('賭場空場（' + remainSec + 's 後重算）');
+
+        return popText + ' · ' + tablesText + ' · ' + lampLabel + ' · ' + doorStatusLabel;
+      }
 
       function updateLeaderboardAndCasinoBoard(dt) {
         const list = document.getElementById('lb-list');
@@ -3423,12 +3486,28 @@
         let casinoPop = 0;
 
         if (entered && me) {
-          rows.push({ name: me.name, chips: myChips, isMe: true, icon: chosenHatIcon });
-          if (me.group.position.x > 20.5) casinoPop += 1;
+          const meInCasino = me.group.position.x > 20.5;
+          if (meInCasino) casinoPop += 1;
+          rows.push({
+            name: me.name,
+            chips: myChips,
+            isMe: true,
+            inCasino: meInCasino,
+            icon: chosenHatIcon,
+            color: chosenColor
+          });
         }
         peers.forEach(function (p) {
-          rows.push({ name: p.name, chips: typeof p.chips === 'number' ? p.chips : 5000, isMe: false, icon: '🎟️' });
-          if (p.group.position.x > 20.5) casinoPop += 1;
+          const peerInCasino = p.group.position.x > 20.5;
+          if (peerInCasino) casinoPop += 1;
+          rows.push({
+            name: p.name,
+            chips: typeof p.chips === 'number' ? p.chips : 5000,
+            isMe: false,
+            inCasino: peerInCasino,
+            icon: hatIdToEmoji(p.hat),
+            color: p.color || '#38bdf8'
+          });
         });
 
         rows.sort(function (a, b) { return b.chips - a.chips; });
@@ -3465,32 +3544,25 @@
 
         const remainSec = Math.max(0, Math.ceil(120 - casinoEmptySec));
         if (ccbResetTimer) ccbResetTimer.textContent = '空場重算倒數：' + remainSec + 's';
-        if (ccbCasinoPop) ccbCasinoPop.textContent = '目前賭場人數：' + casinoPop + ' 人';
+        if (ccbCasinoPop) ccbCasinoPop.textContent = '目前賭場人數：' + casinoPop + ' 人（全館 ' + rows.length + ' 人）';
         if (ccbCycleCount) ccbCycleCount.textContent = '統計重算次數：第 ' + casinoCycleIndex + ' 輪';
 
         if (ccbLiveTableStatus) {
-          const activeNotes = [];
-          CASINO_TABLES.forEach(function (ct) {
-            const st = aiTableSessions[ct.id];
-            if (st && st.phase !== 'idle') {
-              activeNotes.push(ct.shortLabel + (st.gameType === 'bj' ? ' 21點' : ' 三張撲克') + '（注 $' + st.lockedBet + '）');
-            }
-          });
-          const lampLabel = DISCO_MODES[discoModeIdx].label.replace('🌈 賭場炫彩燈：', '');
-          ccbLiveTableStatus.textContent =
-            '燈光：' + lampLabel + ' · ' +
-            (activeNotes.length > 0 ? ('進行中：' + activeNotes.join('、')) : '各賭桌 AI 荷官待機中');
+          ccbLiveTableStatus.textContent = buildCasinoStatusSummary(casinoPop, remainSec);
         }
 
         if (rows.length > 0) {
           const king = rows[0];
-          if (ccbKingAvatar) ccbKingAvatar.textContent = king.icon || '👑';
+          if (ccbKingAvatar) {
+            ccbKingAvatar.textContent = king.icon || '👑';
+            if (king.color) ccbKingAvatar.style.background = king.color;
+          }
           if (ccbKingName) ccbKingName.textContent = king.name;
           if (ccbKingChips) ccbKingChips.textContent = '$' + king.chips.toLocaleString();
           if (ccbKingMeta) {
-            ccbKingMeta.textContent = casinoPop > 0
-              ? '目前賭場有 ' + casinoPop + ' 位玩家在場 · 籌碼領先全場'
-              : '賭場目前空場 · ' + remainSec + ' 秒後若無人進入將自動重算';
+            ccbKingMeta.textContent =
+              '位置：' + (king.inCasino ? '🎰 皇家賭場內' : '🎬 影城大廳') +
+              ' · 全館 ' + rows.length + ' 人 · 賭場在場 ' + casinoPop + ' 人';
           }
           if (ccbRankList) {
             ccbRankList.innerHTML = '';
@@ -3498,11 +3570,27 @@
               const item = document.createElement('div');
               item.className = 'ccb-rank-item' + (idx === 0 ? ' top1' : '');
               const medal = idx === 0 ? '👑 #1 ' : ('#' + (idx + 1) + ' ');
-              item.innerHTML = '<span>' + medal + r.name + '</span><span>$' + r.chips.toLocaleString() + '</span>';
+              const locTag = r.inCasino ? ' [賭場]' : '';
+              item.innerHTML = '<span>' + medal + r.name + locTag + '</span><span>$' + r.chips.toLocaleString() + '</span>';
               ccbRankList.appendChild(item);
             });
           }
+        } else {
+          if (ccbKingAvatar) {
+            ccbKingAvatar.textContent = '👑';
+            ccbKingAvatar.style.background = '#38bdf8';
+          }
+          if (ccbKingName) ccbKingName.textContent = '等待玩家';
+          if (ccbKingChips) ccbKingChips.textContent = '$5,000';
+          if (ccbKingMeta) {
+            ccbKingMeta.textContent = '賭場目前空場 · ' + remainSec + ' 秒後若無人進入將自動重算';
+          }
+          if (ccbRankList) {
+            ccbRankList.innerHTML = '<div class="ccb-rank-item"><span>尚無在線玩家籌碼紀錄</span><span>$5,000</span></div>';
+          }
         }
+
+        cssCasinoBoard.updateMatrixWorld();
       }
 
       const projVec = new THREE.Vector3();
