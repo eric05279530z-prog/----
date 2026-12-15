@@ -9,13 +9,12 @@
     html, body {
       width: 100%; height: 100%; overflow: hidden;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
-      background: #05070d; color: #f8fafc;
+      background: #020307; color: #f8fafc;
     }
     #css3d-wrap { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
     #webgl-wrap { position: fixed; inset: 0; z-index: 2; pointer-events: auto; }
     canvas { display: block; width: 100%; height: 100%; touch-action: none; outline: none; }
 
-    /* 框框大小、邊框顏色、超連結、輸入文字可自訂變數 */
     :root {
       --box-max-w: 460px;
       --box-pad: 28px;
@@ -34,26 +33,32 @@
       font-weight: 800;
       transition: color 0.15s;
     }
-    a.custom-link:hover {
-      color: var(--link-hover);
-    }
+    a.custom-link:hover { color: var(--link-hover); }
 
     .wall-screen-box {
       width: 1280px;
       height: 720px;
       background: #05070d;
       border: 14px solid #d4af37;
-      box-shadow: 0 0 60px rgba(0, 0, 0, 0.95);
+      box-shadow: 0 0 80px rgba(254, 249, 195, 0.35), 0 0 120px rgba(0, 0, 0, 0.98);
       overflow: hidden;
       pointer-events: auto;
+      position: relative;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    .wall-screen-box iframe {
+    .wall-screen-box iframe,
+    #yt-player-host {
       width: 100%;
       height: 100%;
       border: none;
       display: block;
     }
     .wall-standby {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       display: flex;
@@ -63,17 +68,200 @@
       background: radial-gradient(circle at center, #2d0c16 0%, #06080f 85%);
       color: #fef08a;
       text-align: center;
-      padding: 40px;
+      padding: 40px 80px;
     }
-    .wall-standby h2 { font-size: 56px; letter-spacing: 0.14em; margin-bottom: 18px; }
-    .wall-standby p { font-size: 30px; color: #cbd5e1; }
+    .wall-standby h2 {
+      font-size: 56px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      margin: 0 0 22px 0;
+      text-align: center;
+      line-height: 1.2;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.9);
+    }
+    .wall-standby p {
+      font-size: 28px;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin: 0;
+      text-align: center;
+      line-height: 1.45;
+      max-width: 980px;
+    }
+
+    /* 賭場中間牆壁巨型排名與賭王特寫大螢幕 */
+    .casino-center-board {
+      width: 1640px;
+      height: 860px;
+      background: linear-gradient(160deg, #071d18 0%, #060b19 100%);
+      border: 14px solid #facc15;
+      border-radius: 26px;
+      box-shadow: 0 0 90px rgba(250, 204, 21, 0.45), 0 0 130px rgba(0, 0, 0, 0.98);
+      padding: 36px 46px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #f8fafc;
+      pointer-events: none;
+    }
+    .ccb-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 4px solid rgba(250, 204, 21, 0.5);
+      padding-bottom: 18px;
+    }
+    .ccb-title {
+      font-size: 48px;
+      font-weight: 900;
+      color: #fde047;
+      letter-spacing: 0.08em;
+      text-shadow: 0 3px 16px rgba(0, 0, 0, 0.85);
+    }
+    .ccb-reset-info {
+      font-size: 26px;
+      font-weight: 900;
+      color: #38bdf8;
+      background: rgba(15, 23, 42, 0.95);
+      border: 2px solid rgba(56, 189, 248, 0.65);
+      padding: 10px 24px;
+      border-radius: 999px;
+    }
+    .ccb-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.05fr;
+      gap: 26px;
+      flex: 1;
+      margin-top: 24px;
+    }
+    .ccb-king-spotlight {
+      background: linear-gradient(145deg, rgba(146, 64, 14, 0.72), rgba(30, 27, 75, 0.9));
+      border: 4px solid #facc15;
+      border-radius: 24px;
+      padding: 26px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .ccb-king-badge {
+      font-size: 24px;
+      font-weight: 900;
+      color: #fef08a;
+      letter-spacing: 0.08em;
+    }
+    .ccb-king-avatar-row {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin: 12px 0;
+    }
+    .ccb-king-avatar {
+      width: 84px;
+      height: 84px;
+      border-radius: 22px;
+      background: #38bdf8;
+      border: 4px solid #fef08a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 44px;
+      box-shadow: 0 0 28px rgba(250, 204, 21, 0.55);
+    }
+    .ccb-king-name {
+      font-size: 44px;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 4px 20px rgba(250, 204, 21, 0.55);
+    }
+    .ccb-king-chips {
+      font-size: 44px;
+      font-weight: 900;
+      color: #fde047;
+    }
+    .ccb-king-sub {
+      font-size: 20px;
+      font-weight: 700;
+      color: #e2e8f0;
+      line-height: 1.4;
+    }
+    .ccb-rank-box {
+      background: rgba(15, 23, 42, 0.9);
+      border: 3px solid rgba(250, 204, 21, 0.45);
+      border-radius: 24px;
+      padding: 24px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .ccb-rank-title {
+      font-size: 30px;
+      font-weight: 900;
+      color: #fde047;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.15);
+      padding-bottom: 10px;
+    }
+    .ccb-rank-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+      justify-content: center;
+    }
+    .ccb-rank-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 18px;
+      border-radius: 14px;
+      background: rgba(30, 41, 59, 0.78);
+      font-size: 25px;
+      font-weight: 900;
+      color: #f8fafc;
+    }
+    .ccb-rank-item.top1 {
+      background: linear-gradient(90deg, rgba(234, 179, 8, 0.35), rgba(180, 83, 9, 0.35));
+      border: 2px solid #facc15;
+      color: #fef08a;
+    }
+    .ccb-rules-box {
+      background: rgba(15, 23, 42, 0.9);
+      border: 3px solid rgba(148, 163, 184, 0.38);
+      border-radius: 24px;
+      padding: 24px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+    }
+    .ccb-rules-title {
+      font-size: 30px;
+      font-weight: 900;
+      color: #facc15;
+    }
+    .ccb-rule-line {
+      font-size: 23px;
+      font-weight: 700;
+      line-height: 1.48;
+      color: #e2e8f0;
+    }
+    .ccb-bottom-bar {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 2px solid rgba(255, 255, 255, 0.18);
+      display: flex;
+      justify-content: space-between;
+      font-size: 24px;
+      font-weight: 800;
+      color: #cbd5e1;
+    }
 
     #labels-layer {
       position: fixed; inset: 0; pointer-events: none; z-index: 6; overflow: hidden;
-      opacity: 1; transition: opacity 0.65s ease;
+      opacity: 1; transition: opacity 0.5s ease;
     }
-    #labels-layer.cinema-dim {
-      opacity: 0;
+    #labels-layer.cinema-locked-hidden {
+      opacity: 0 !important;
+      pointer-events: none !important;
     }
     .floating-tag {
       position: absolute; transform: translate(-50%, -100%);
@@ -128,13 +316,7 @@
       font-size: 25px; font-weight: 900; letter-spacing: 0.04em;
       background: linear-gradient(90deg, #ffffff 0%, #fef08a 55%, #f59e0b 100%);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      margin-bottom: 8px;
-    }
-    .feature-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
-    .feat-pill {
-      font-size: 11px; font-weight: 700; color: #cbd5e1;
-      background: rgba(30, 41, 59, 0.72); border: 1px solid rgba(148, 163, 184, 0.22);
-      padding: 4px 10px; border-radius: 8px;
+      margin-bottom: 16px;
     }
     .avatar-preview-strip {
       display: flex; align-items: center; gap: 14px;
@@ -188,14 +370,11 @@
 
     #hud {
       position: fixed; inset: 0; z-index: 10; pointer-events: none; display: none;
-      opacity: 1; transition: opacity 0.65s ease;
-    }
-    #hud.cinema-fade {
-      opacity: 0;
     }
     .top-bar {
       position: absolute; top: 14px; left: 14px; right: 14px;
       display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+      transition: opacity 0.35s ease;
     }
     .top-left-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .hud-pill {
@@ -212,7 +391,7 @@
     .dot-wait { width: 8px; height: 8px; border-radius: 50%; background: #eab308; }
 
     .lb-box {
-      pointer-events: auto; width: 220px;
+      pointer-events: auto; width: 228px;
       background: rgba(14, 17, 27, 0.88); backdrop-filter: blur(12px);
       border: 1px solid var(--border-main);
       border-radius: 16px; padding: 11px 13px;
@@ -238,7 +417,54 @@
       font-size: 12.5px; font-weight: 800; display: none; white-space: nowrap;
     }
 
-    /* 二樓控制室 Modal（含跳過廣告與音量控制） */
+    /* 坐下後常駐的迷你小提示（提示按空白鍵呼出左下角聊天框） */
+    #sitting-mini-hint {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 18;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: rgba(10, 14, 26, 0.78);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(250, 204, 21, 0.55);
+      color: #fef9c3;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    #sitting-mini-hint kbd {
+      background: rgba(250, 204, 21, 0.22);
+      border: 1px solid #facc15;
+      color: #fde047;
+      padding: 1px 7px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 11.5px;
+    }
+
+    /* 坐下時的純淨觀影模式：隱藏上方列、右下角按鈕，並讓左下角聊天框依空白鍵開關 */
+    #hud.cinema-locked-hidden .top-bar,
+    #hud.cinema-locked-hidden .bottom-actions {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+    #hud.cinema-locked-hidden .chat-box {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    #hud.cinema-locked-hidden.seat-chat-visible .chat-box {
+      opacity: 1 !important;
+      pointer-events: auto !important;
+    }
+
     #yt-modal {
       position: fixed; inset: 0; z-index: 25;
       display: none; align-items: center; justify-content: center;
@@ -251,8 +477,8 @@
       border-radius: 20px; padding: 22px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
     }
-    .yt-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .yt-head h2 { font-size: 17px; font-weight: 900; color: #fef08a; }
+    .yt-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .yt-head h2 { font-size: 16px; font-weight: 900; color: #fef08a; }
     .close-x {
       width: 30px; height: 30px; border-radius: 50%;
       border: 1px solid var(--border-soft); background: rgba(30, 41, 59, 0.8);
@@ -291,7 +517,6 @@
       color: #e2e8f0; font-size: 12.5px; font-weight: 800; cursor: pointer;
     }
 
-    /* 賭場 21點 / 三張撲克 互動面板 */
     #casino-modal {
       position: fixed; inset: 0; z-index: 26;
       display: none; align-items: center; justify-content: center;
@@ -299,7 +524,7 @@
       pointer-events: auto; padding: 16px;
     }
     .casino-card {
-      width: 100%; max-width: 560px;
+      width: 100%; max-width: 600px;
       background: linear-gradient(180deg, #09261b 0%, #061410 100%);
       border: 2px solid var(--border-main);
       border-radius: 22px; padding: 22px;
@@ -308,47 +533,54 @@
     .casino-subbar {
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
       background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(250, 204, 21, 0.28);
-      border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; font-size: 13px; font-weight: 800;
+      border-radius: 12px; padding: 10px 14px; margin-bottom: 10px; font-size: 13px; font-weight: 800;
     }
-    .seg-group { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .rule-guide {
+      background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 10px; padding: 8px 12px; margin-bottom: 12px;
+      font-size: 11.5px; line-height: 1.5; color: #cbd5e1;
+    }
+    .rule-guide strong { color: #fde047; }
+    .seg-group { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
     .seg-btn {
-      flex: 1; min-width: 110px; padding: 9px 12px; border-radius: 10px;
+      flex: 1; min-width: 105px; padding: 9px 10px; border-radius: 10px;
       border: 1px solid var(--border-soft); background: rgba(15, 23, 42, 0.85);
-      color: #cbd5e1; font-size: 12.5px; font-weight: 800; cursor: pointer;
+      color: #cbd5e1; font-size: 12px; font-weight: 800; cursor: pointer;
     }
     .seg-btn.active {
       border-color: #facc15; background: rgba(234, 179, 8, 0.25); color: #fef08a;
     }
+    .seg-btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .hand-zone {
       background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 14px; padding: 12px; margin-bottom: 12px;
+      border-radius: 14px; padding: 11px; margin-bottom: 9px;
     }
-    .hand-title { font-size: 12px; font-weight: 800; color: #fde68a; margin-bottom: 8px; }
-    .cards-row { display: flex; gap: 8px; flex-wrap: wrap; min-height: 54px; align-items: center; }
+    .hand-title { font-size: 12.5px; font-weight: 800; color: #fde68a; margin-bottom: 7px; }
+    .cards-row { display: flex; gap: 8px; flex-wrap: wrap; min-height: 64px; align-items: center; }
     .playing-card {
-      width: 46px; height: 64px; border-radius: 8px;
+      width: 48px; height: 66px; border-radius: 8px;
       background: #f8fafc; color: #0f172a; border: 2px solid #d4af37;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 13px; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+      font-weight: 900; font-size: 14px; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
     }
     .playing-card.red { color: #dc2626; }
     .playing-card.back {
       background: linear-gradient(135deg, #991b1b, #450a0a);
       color: #fde047; border-color: #facc15;
     }
-    .casino-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .casino-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
     .c-btn {
-      flex: 1; min-width: 95px; padding: 10px 12px; border-radius: 11px; border: none;
-      font-size: 13px; font-weight: 900; cursor: pointer;
+      flex: 1; min-width: 120px; padding: 12px 14px; border-radius: 11px; border: none;
+      font-size: 13.5px; font-weight: 900; cursor: pointer;
     }
+    .c-btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .c-btn-gold { background: linear-gradient(90deg, #d97706, #facc15); color: #090d16; }
     .c-btn-green { background: linear-gradient(90deg, #059669, #34d399); color: #052e16; }
     .c-btn-red { background: linear-gradient(90deg, #b91c1c, #f87171); color: #ffffff; }
-    .c-btn-gray { background: rgba(51, 65, 85, 0.9); color: #f1f5f9; border: 1px solid var(--border-soft); }
     .casino-msg {
       margin-top: 10px; padding: 10px 12px; border-radius: 10px;
-      background: rgba(15, 23, 42, 0.82); border-left: 4px solid #facc15;
-      font-size: 13px; font-weight: 800; color: #fef9c3;
+      background: rgba(15, 23, 42, 0.85); border-left: 4px solid #facc15;
+      font-size: 12.5px; font-weight: 800; color: #fef9c3;
     }
 
     .chat-box {
@@ -378,6 +610,7 @@
     .bottom-actions {
       position: absolute; bottom: 14px; right: 14px; pointer-events: auto;
       display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end;
+      transition: opacity 0.35s ease;
     }
     .ctx-btn {
       padding: 10px 15px; border-radius: 999px;
@@ -415,11 +648,6 @@
       </div>
 
       <h1>星光旗艦影城 &amp; 皇家賭場</h1>
-      <div class="feature-pills">
-        <span class="feat-pill">🎬 多人同步巨幕 &amp; 跳廣告/音量</span>
-        <span class="feat-pill">🎰 8桌賭場（3 AI + 5自選莊/閒）</span>
-        <span class="feat-pill">🃏 21點 &amp; 三張撲克</span>
-      </div>
 
       <div class="avatar-preview-strip">
         <div class="avatar-badge" id="preview-badge" style="background:#38bdf8;">🎬</div>
@@ -439,11 +667,16 @@
       <div class="picker-row" id="hat-row"></div>
 
       <div style="margin-bottom:14px; font-size:12px; color:#cbd5e1;">
-        <a class="custom-link" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer">🔗 前往 YouTube 挑選影片連結</a>
+        <a class="custom-link" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer">🔗 開啟 YouTube 複製影片連結</a>
       </div>
 
       <button class="enter-btn" id="enter-btn">✨ 立即進入星光影城（領取 $5,000）</button>
     </div>
+  </div>
+
+  <!-- 坐下時常駐的小提示（按空白鍵顯示／隱藏左下角原版聊天框） -->
+  <div id="sitting-mini-hint" title="按空白鍵切換左下角聊天框">
+    <span>🪑 觀眾席就座中 · 按 <kbd>空白鍵 Space</kbd> 開關聊天框 · <kbd>V</kbd> 切視角 · <kbd>E</kbd> 起身</span>
   </div>
 
   <!-- 二樓控制室 Modal -->
@@ -461,7 +694,7 @@
       <div class="ctrl-panel-box">
         <div class="ctrl-btn-grid">
           <button id="skip-ad-btn" class="ctrl-act-btn">⏭️ 跳過廣告 / 快進 +10s</button>
-          <button id="reload-skip-btn" class="ctrl-act-btn">⚡ 重載跳過片頭廣告</button>
+          <button id="reload-skip-btn" class="ctrl-act-btn">⚡ 快進 +30s / 跳片頭</button>
         </div>
         <div class="vol-row">
           <button id="mute-toggle-btn" class="ctrl-act-btn" style="padding:6px 10px;">🔊 音量</button>
@@ -474,22 +707,22 @@
     </div>
   </div>
 
-  <!-- 賭場 21點 / 三張撲克 Modal -->
+  <!-- 賭場 AI 賭桌 Modal -->
   <div id="casino-modal">
     <div class="casino-card">
       <div class="yt-head">
-        <h2 id="casino-table-title">🎰 皇家賭桌</h2>
+        <h2 id="casino-table-title">🎰 AI 貴賓賭桌</h2>
         <button class="close-x" id="close-casino-modal">✕</button>
       </div>
 
       <div class="casino-subbar">
         <span id="casino-bankroll">💰 你的籌碼：$5,000</span>
-        <span id="casino-table-type" style="color:#fde047;">模式：AI 荷官桌</span>
+        <span id="casino-seats-info" style="color:#fde047;">莊家：AI 機器人荷官 · 玩家：就緒</span>
       </div>
 
-      <div id="role-select-box" class="seg-group" style="display:none;">
-        <button type="button" class="seg-btn active" id="role-player-btn">🙋 我當玩家（閒家）</button>
-        <button type="button" class="seg-btn" id="role-dealer-btn">🎩 我當莊家（荷官）</button>
+      <div class="rule-guide">
+        <strong>21 點規則：</strong>A 可計 1 或 11 點，J/Q/K 計 10 點；起手 21 點賠 1.5 倍，AI 荷官小於 17 點必須補牌。<br/>
+        <strong>三張撲克規則：</strong>同花順 &gt; 三條 &gt; 順子 &gt; 同花 &gt; 一對 &gt; 高牌，勝出贏得等額籌碼。
       </div>
 
       <div class="seg-group">
@@ -498,7 +731,7 @@
       </div>
 
       <div class="hand-zone">
-        <div class="hand-title" id="dealer-hand-label">莊家手牌</div>
+        <div class="hand-title" id="dealer-hand-label">AI 機器人荷官手牌</div>
         <div class="cards-row" id="dealer-cards"></div>
       </div>
 
@@ -514,7 +747,7 @@
       </div>
 
       <div class="casino-actions" id="casino-action-buttons"></div>
-      <div class="casino-msg" id="casino-status-msg">選擇玩法與下注額後，點擊「開始發牌」即可對局。</div>
+      <div class="casino-msg" id="casino-status-msg">AI 荷官已就緒，請選擇下注金額並點擊「下注並發牌」！</div>
     </div>
   </div>
 
@@ -544,15 +777,15 @@
     </div>
 
     <div class="bottom-actions">
-      <span class="help-hint">WASD 走動 · 左鍵轉視角 · E 坐下/賭桌/電動門 · V 切換觀影視角 · Esc 脫離卡死</span>
+      <span class="help-hint">WASD 走動 · 左鍵轉視角 · E 互動 · 坐下按空白鍵開聊天 · Esc 脫離</span>
       <button class="ctx-btn" id="pov-btn">🎥 第一人稱看電影</button>
       <button class="ctx-btn" id="sit-btn">🪑 坐下</button>
       <button class="ctx-btn" id="snack-btn">🍿 拿爆米花零食</button>
       <button class="ctx-btn" id="door-btn">🚪 開關控制室門</button>
       <button class="ctx-btn" id="auto-door-btn">⚡ 電動門：自動感應</button>
-      <button class="ctx-btn" id="booth-btn">🎛️ 控制台（YT/廣告/音量）</button>
-      <button class="ctx-btn" id="booth-light-btn">💡 燈光開關</button>
-      <button class="ctx-btn" id="casino-table-btn">🎰 入座賭桌</button>
+      <button class="ctx-btn" id="booth-btn">🎛️ 控制台（YT/快進/音量）</button>
+      <button class="ctx-btn" id="booth-light-btn">💡 電影院燈光開關</button>
+      <button class="ctx-btn" id="casino-table-btn">🎰 開啟 AI 賭桌</button>
       <button class="ctx-btn" id="shop-disco-btn">🌈 切換賭場炫彩燈</button>
       <button class="jump-btn" id="unstuck-btn">🆘 脫離卡死 (Esc)</button>
       <button class="jump-btn" id="jump-btn">跳躍</button>
@@ -588,7 +821,8 @@
       let entered = false;
       let lightsOn = true;
       let boothDoorOpen = true;
-      let cinemaViewMode = 0; // 0: 第三人稱, 1: 第一人稱, 2: 2樓放映機視角
+      let cinemaViewMode = 0;
+      let seatChatOpen = false;
       let myChips = 5000;
 
       const DISCO_MODES = [
@@ -626,91 +860,80 @@
       const REAR_STAIR_Z1 = 2.5;
       const REAR_STAIR_MAX_Y = 2.25;
 
+      /* 二樓控制室與樓梯同寬對齊（樓梯中心 x = 6.0、總寬 2.8 => x = 4.6 ~ 7.4） */
       const CTRL2_Y = 5.0;
       const CTRL2_X0 = -8.5;
       const CTRL2_X1 = 8.5;
       const CTRL2_Z0 = 12.0;
       const CTRL2_Z1 = 23.0;
-      const DOOR_X0 = 4.2;
-      const DOOR_X1 = 6.2;
 
       const STAIR2_Z0 = 4.5;
       const STAIR2_Z1 = 12.0;
       const STAIR2_X_KEEP = 6.0;
+      const STAIR2_WIDTH = 2.8;
 
-      // 8 張賭桌資料（前 3 桌為 AI 荷官桌，後 5 桌可自選當莊家或玩家）
+      const DOOR_X0 = STAIR2_X_KEEP - STAIR2_WIDTH / 2; /* 4.6 */
+      const DOOR_X1 = STAIR2_X_KEEP + STAIR2_WIDTH / 2; /* 7.4 */
+
       const CASINO_TABLES = [
-        { id: 1, name: 'AI 貴賓桌 #1', aiDealer: true,  x: 26.5, z: -4.2, r: 3.1, color: '#facc15' },
-        { id: 2, name: 'AI 貴賓桌 #2', aiDealer: true,  x: 36.5, z: -4.2, r: 3.1, color: '#facc15' },
-        { id: 3, name: 'AI 貴賓桌 #3', aiDealer: true,  x: 26.5, z: 14.5, r: 3.1, color: '#facc15' },
-        { id: 4, name: '自選莊閒桌 #4', aiDealer: false, x: 36.5, z: 14.5, r: 3.1, color: '#38bdf8' },
-        { id: 5, name: '自選莊閒桌 #5', aiDealer: false, x: 26.5, z: 1.5,  r: 2.9, color: '#38bdf8' },
-        { id: 6, name: '自選莊閒桌 #6', aiDealer: false, x: 36.5, z: 1.5,  r: 2.9, color: '#38bdf8' },
-        { id: 7, name: '自選莊閒桌 #7', aiDealer: false, x: 26.5, z: 9.8,  r: 2.9, color: '#38bdf8' },
-        { id: 8, name: '自選莊閒桌 #8', aiDealer: false, x: 36.5, z: 9.8,  r: 2.9, color: '#38bdf8' }
+        { id: 1, name: 'AI 貴賓賭桌 #1', shortLabel: '桌 #1', x: 26.5, z: -4.2, r: 3.1, color: '#facc15' },
+        { id: 2, name: 'AI 貴賓賭桌 #2', shortLabel: '桌 #2', x: 36.5, z: -4.2, r: 3.1, color: '#facc15' },
+        { id: 3, name: 'AI 貴賓賭桌 #3', shortLabel: '桌 #3', x: 26.5, z: 14.5, r: 3.1, color: '#facc15' },
+        { id: 4, name: 'AI 貴賓賭桌 #4', shortLabel: '桌 #4', x: 36.5, z: 14.5, r: 3.1, color: '#facc15' },
+        { id: 5, name: 'AI 貴賓賭桌 #5', shortLabel: '桌 #5', x: 26.5, z: 1.5,  r: 2.9, color: '#38bdf8' },
+        { id: 6, name: 'AI 貴賓賭桌 #6', shortLabel: '桌 #6', x: 36.5, z: 1.5,  r: 2.9, color: '#38bdf8' },
+        { id: 7, name: 'AI 貴賓賭桌 #7', shortLabel: '桌 #7', x: 26.5, z: 9.8,  r: 2.9, color: '#38bdf8' },
+        { id: 8, name: 'AI 貴賓賭桌 #8', shortLabel: '桌 #8', x: 36.5, z: 9.8,  r: 2.9, color: '#38bdf8' }
       ];
 
-      // 賭場入口電動感應門狀態
       let autoElectricDoor = true;
-      let electricDoorOpenRatio = 0; // 0 = 關閉, 1 = 完全滑開
+      let electricDoorOpenRatio = 0;
 
       const WALL_BOXES = [];
       function addWallBox(minX, maxX, minY, maxY, minZ, maxZ) {
         WALL_BOXES.push({ minX: minX, maxX: maxX, minY: minY, maxY: maxY, minZ: minZ, maxZ: maxZ });
       }
 
-      // 二樓控制室下方一樓實體支撐結構碰撞
-      addWallBox(-8.5, 4.3, 0, CTRL2_Y - 0.1, 12.0, 23.0);
-      addWallBox(7.7, 8.5, 0, CTRL2_Y - 0.1, 12.0, 23.0);
-      addWallBox(4.3, 7.7, 0, CTRL2_Y - 0.1, 12.5, 23.0);
+      /* 一樓控制室下方支撐牆（對齊樓梯兩側 x=4.6 與 x=7.4） */
+      addWallBox(-8.5, DOOR_X0, 0, CTRL2_Y - 0.1, 12.0, 23.0);
+      addWallBox(DOOR_X1, 8.5, 0, CTRL2_Y - 0.1, 12.0, 23.0);
+      addWallBox(DOOR_X0, DOOR_X1, 0, CTRL2_Y - 0.1, 12.5, 23.0);
 
-      // 二樓控制室四面牆壁
+      /* 二樓控制室四面牆（前牆開口 DOOR_X0 ~ DOOR_X1 與樓梯同寬） */
       addWallBox(CTRL2_X0 - 0.35, CTRL2_X0 + 0.35, CTRL2_Y - 0.2, CTRL2_Y + 4.5, CTRL2_Z0 - 0.2, CTRL2_Z1 + 0.2);
       addWallBox(CTRL2_X1 - 0.35, CTRL2_X1 + 0.35, CTRL2_Y - 0.2, CTRL2_Y + 4.5, CTRL2_Z0 - 0.2, CTRL2_Z1 + 0.2);
       addWallBox(CTRL2_X0 - 0.35, CTRL2_X1 + 0.35, CTRL2_Y - 0.2, CTRL2_Y + 4.5, CTRL2_Z1 - 0.35, CTRL2_Z1 + 0.35);
       addWallBox(CTRL2_X0 - 0.35, DOOR_X0, CTRL2_Y - 0.2, CTRL2_Y + 4.5, CTRL2_Z0 - 0.35, CTRL2_Z0 + 0.35);
       addWallBox(DOOR_X1, CTRL2_X1 + 0.35, CTRL2_Y - 0.2, CTRL2_Y + 4.5, CTRL2_Z0 - 0.35, CTRL2_Z0 + 0.35);
 
-      // 二樓控制室主控台實體桌子
       addWallBox(-3.68, 0.68, CTRL2_Y, CTRL2_Y + 1.6, 14.38, 15.62);
 
-      // 一樓爆米花櫃台桌子、貨架、洗手間實體碰撞
       addWallBox(-16.45, -9.55, 0, 1.5, 17.05, 18.95);
       addWallBox(-16.2, -9.8, 0, 3.2, 20.4, 21.3);
       addWallBox(10.8, 18.8, 0, 3.6, 18.5, 22.0);
       addWallBox(12.8, 16.8, 0, 2.5, 15.3, 16.3);
 
-      // 賭場外牆與炫彩燈控台碰撞
-      addWallBox(20.3, 20.9, 0, 14.0, CASINO_Z_MIN - 0.3, PASSAGE_Z_MIN + 0.1);
-      addWallBox(20.3, 20.9, 0, 14.0, PASSAGE_Z_MAX - 0.1, CASINO_Z_MAX + 0.3);
-      addWallBox(21.65, 23.35, 0, 1.4, 15.2, 18.2);
-      addWallBox(21.65, 23.35, 0, 1.5, 5.45, 6.55);
+      addWallBox(20.3, 20.9, 0, 14.0, CASINO_Z_MIN - 0.3, PASSAGE_Z_MIN - 0.15);
+      addWallBox(20.3, 20.9, 0, 14.0, PASSAGE_Z_MAX + 0.15, CASINO_Z_MAX + 0.3);
+      addWallBox(21.65, 23.35, 0, 1.4, 15.8, 18.4);
+      addWallBox(31.0, 32.0, 0, 1.3, 5.5, 6.5);
 
-      // 8 張賭桌核心桌面碰撞
       CASINO_TABLES.forEach(function (t) {
-        addWallBox(t.x - 1.1, t.x + 1.1, 0, 1.25, t.z - 0.75, t.z + 0.75);
+        addWallBox(t.x - 1.0, t.x + 1.0, 0, 1.2, t.z - 0.7, t.z + 0.7);
       });
 
       function hitsWall(nx, ny, nz) {
-        const r = 0.42;
+        const r = 0.38;
         for (let i = 0; i < WALL_BOXES.length; i++) {
           const b = WALL_BOXES[i];
-          if (ny + 1.8 > b.minY && ny + 0.05 < b.maxY) {
+          if (ny + 1.7 > b.minY && ny + 0.05 < b.maxY) {
             if (nx + r > b.minX && nx - r < b.maxX && nz + r > b.minZ && nz - r < b.maxZ) {
               return true;
             }
           }
         }
-        // 二樓控制室門碰撞
         if (!boothDoorOpen && ny >= CTRL2_Y - 0.5 && ny <= CTRL2_Y + 3.5) {
           if (nx + r > DOOR_X0 && nx - r < DOOR_X1 && Math.abs(nz - CTRL2_Z0) < 0.45) {
-            return true;
-          }
-        }
-        // 賭場入口電動門碰撞（門未完全滑開時阻擋）
-        if (electricDoorOpenRatio < 0.72 && ny < 3.5) {
-          if (nx + r > CASINO_X_MIN - 0.35 && nx - r < CASINO_X_MIN + 0.35 &&
-              nz > PASSAGE_Z_MIN + 0.2 && nz < PASSAGE_Z_MAX - 0.2) {
             return true;
           }
         }
@@ -721,7 +944,7 @@
         if (x >= CTRL2_X0 && x <= CTRL2_X1 && z >= CTRL2_Z0 && z <= CTRL2_Z1 && currentY >= 3.8) {
           return CTRL2_Y;
         }
-        if (z >= STAIR2_Z0 && z <= STAIR2_Z1 && Math.abs(x - STAIR2_X_KEEP) <= 1.5) {
+        if (z >= STAIR2_Z0 && z <= STAIR2_Z1 && Math.abs(x - STAIR2_X_KEEP) <= STAIR2_WIDTH / 2 + 0.1) {
           const t = (z - STAIR2_Z0) / (STAIR2_Z1 - STAIR2_Z0);
           return t * CTRL2_Y;
         }
@@ -749,7 +972,7 @@
       const scene = new THREE.Scene();
       const cssScene = new THREE.Scene();
       scene.background = new THREE.Color('#090c16');
-      scene.fog = new THREE.FogExp2('#090c16', 0.0072);
+      scene.fog = new THREE.FogExp2('#090c16', 0.0068);
 
       const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 300);
 
@@ -764,12 +987,14 @@
       cssRenderer.setSize(window.innerWidth, window.innerHeight);
       css3dWrap.appendChild(cssRenderer.domElement);
 
-      const hemiLight = new THREE.HemisphereLight('#fde68a', '#1e1b4b', 1.25);
+      const hemiLight = new THREE.HemisphereLight('#fde68a', '#1e1b4b', 1.15);
       scene.add(hemiLight);
-      const dirLight = new THREE.DirectionalLight('#fffbeb', 1.1);
+      const dirLight = new THREE.DirectionalLight('#fffbeb', 1.05);
       dirLight.position.set(14, 24, 12);
       scene.add(dirLight);
 
+      const screenGlowLight = new THREE.PointLight('#fef9c3', 2.4, 58);
+      screenGlowLight.position.set(0, 9.8, -35.0);
       const cinemaSpotL = new THREE.PointLight('#fbbf24', 2.0, 48);
       cinemaSpotL.position.set(-11, 13.0, -12);
       const cinemaSpotR = new THREE.PointLight('#fbbf24', 2.0, 48);
@@ -780,8 +1005,15 @@
       ctrlRoomLight.position.set(0, CTRL2_Y + 3.4, 17.5);
       const wcCeilingLight = new THREE.PointLight('#f8fafc', 1.4, 14);
       wcCeilingLight.position.set(14.8, 3.3, 18.6);
-      scene.add(cinemaSpotL, cinemaSpotR, lobbyLight, ctrlRoomLight, wcCeilingLight);
+      const snackWarmLight = new THREE.PointLight('#fbbf24', 1.5, 13);
+      snackWarmLight.position.set(-13.0, 2.9, 17.8);
 
+      scene.add(screenGlowLight, cinemaSpotL, cinemaSpotR, lobbyLight, ctrlRoomLight, wcCeilingLight, snackWarmLight);
+
+      const casinoBaseLightA = new THREE.PointLight('#fffbeb', 2.4, 34);
+      casinoBaseLightA.position.set(27.0, 11.5, 5.0);
+      const casinoBaseLightB = new THREE.PointLight('#fffbeb', 2.4, 34);
+      casinoBaseLightB.position.set(37.0, 11.5, 5.0);
       const casinoLight1 = new THREE.PointLight('#38bdf8', 2.6, 26);
       casinoLight1.position.set(27.0, 8.5, -2.5);
       const casinoLight2 = new THREE.PointLight('#f472b6', 2.6, 26);
@@ -790,7 +1022,7 @@
       casinoLight3.position.set(28.5, 8.5, 13.8);
       const casinoHallLight = new THREE.PointLight('#a78bfa', 2.1, 24);
       casinoHallLight.position.set(25.5, 8.5, 6.0);
-      scene.add(casinoLight1, casinoLight2, casinoLight3, casinoHallLight);
+      scene.add(casinoBaseLightA, casinoBaseLightB, casinoLight1, casinoLight2, casinoLight3, casinoHallLight);
 
       const goldMat = new THREE.MeshStandardMaterial({ color: '#d4af37', metalness: 0.78, roughness: 0.25 });
       const velvetWallMat = new THREE.MeshStandardMaterial({ color: '#2b0912', roughness: 0.85 });
@@ -831,7 +1063,6 @@
       const backWall = new THREE.Mesh(new THREE.BoxGeometry(CINEMA_W * 2 + 1.6, 18.5, 0.8), woodMat);
       backWall.position.set(0, 9.25, CINEMA_MAX_Z + 0.4);
 
-      // 前牆大螢幕維持原本座標 (0, 9.8, -39.85) 完全不更動
       const SCREEN_Z = CINEMA_MIN_Z + 0.15;
       const SCREEN_Y = 9.8;
       const SCREEN_W_3D = 26.88;
@@ -868,7 +1099,7 @@
           '<h2>STARLIGHT PALACE CINEMA</h2>' +
           '<p>大螢幕已固定在影廳前牆上 · 前往二樓控制室輸入 YouTube 連結即可同步播放</p>' +
         '</div>' +
-        '<iframe id="yt-main-iframe" style="display:none;" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+        '<div id="yt-player-host" style="display:none;"></div>';
 
       const cssScreenObj = new THREE.CSS3DObject(wallScreenEl);
       cssScreenObj.position.set(0, SCREEN_Y, SCREEN_Z);
@@ -884,7 +1115,7 @@
       screenHoleMesh.position.set(0, SCREEN_Y, SCREEN_Z);
       scene.add(screenHoleMesh);
 
-      const ytMainIframe = wallScreenEl.querySelector('#yt-main-iframe');
+      const ytPlayerHost = wallScreenEl.querySelector('#yt-player-host');
       const ytStandbyBox = wallScreenEl.querySelector('#yt-standby-box');
 
       let activeYtId = '';
@@ -892,33 +1123,55 @@
       let ytApiReady = false;
       let currentVolume = 80;
       let isMuted = false;
+      let pendingSeekSec = null;
 
       window.onYouTubeIframeAPIReady = function () {
         ytApiReady = true;
-        if (activeYtId) initYtApiPlayer(activeYtId);
+        if (activeYtId) mountYouTubePlayer(activeYtId, pendingSeekSec);
       };
 
-      function initYtApiPlayer(vid) {
-        if (!ytApiReady || typeof YT === 'undefined' || !YT.Player || !ytMainIframe) return;
-        try {
-          if (ytPlayer && typeof ytPlayer.destroy === 'function') {
-            ytPlayer.destroy();
-          }
-        } catch (e) {}
-        ytPlayer = new YT.Player('yt-main-iframe', {
-          videoId: vid,
-          playerVars: { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1, enablejsapi: 1 },
-          events: {
-            onReady: function (ev) {
-              try {
-                ev.target.setVolume(currentVolume);
-                if (isMuted) ev.target.mute();
-                else ev.target.unMute();
-                ev.target.playVideo();
-              } catch (e) {}
+      function mountYouTubePlayer(vid, startSec) {
+        if (!ytPlayerHost) return;
+        ytStandbyBox.style.display = 'none';
+        ytPlayerHost.style.display = 'block';
+        ytPlayerHost.innerHTML = '<div id="yt-api-target" style="width:100%;height:100%;"></div>';
+
+        if (ytApiReady && typeof YT !== 'undefined' && YT.Player) {
+          ytPlayer = new YT.Player('yt-api-target', {
+            width: '1280',
+            height: '720',
+            videoId: vid,
+            playerVars: {
+              autoplay: 1,
+              playsinline: 1,
+              rel: 0,
+              modestbranding: 1,
+              start: Math.max(0, Math.floor(startSec || 0))
+            },
+            events: {
+              onReady: function (ev) {
+                try {
+                  if (typeof startSec === 'number' && startSec > 0) {
+                    ev.target.seekTo(startSec, true);
+                  }
+                  if (isMuted) ev.target.mute();
+                  else {
+                    ev.target.unMute();
+                    ev.target.setVolume(currentVolume);
+                  }
+                  ev.target.playVideo();
+                } catch (e) {}
+              }
             }
-          }
-        });
+          });
+        } else {
+          pendingSeekSec = startSec || 0;
+          const s = Math.max(0, Math.floor(startSec || 0));
+          ytPlayerHost.innerHTML =
+            '<iframe id="yt-fallback-frame" style="width:100%;height:100%;border:none;" ' +
+            'src="https://www.youtube.com/embed/' + vid + '?autoplay=1&playsinline=1&rel=0&modestbranding=1&start=' + s + '" ' +
+            'allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+        }
       }
 
       function extractYtId(raw) {
@@ -929,29 +1182,47 @@
         return m ? m[1] : '';
       }
 
-      function castYouTube(raw) {
+      function castYouTube(raw, startSec) {
         const vid = extractYtId(raw);
         if (!vid) return false;
         activeYtId = vid;
-        if (ytStandbyBox) ytStandbyBox.style.display = 'none';
-        if (ytMainIframe) {
-          ytMainIframe.style.display = 'block';
-          const nextSrc = 'https://www.youtube.com/embed/' + vid + '?autoplay=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1';
-          if (ytMainIframe.src !== nextSrc) {
-            ytMainIframe.src = nextSrc;
-          }
-          if (ytApiReady) initYtApiPlayer(vid);
-        }
+        mountYouTubePlayer(vid, startSec || 0);
         return true;
       }
 
       function stopYouTube() {
         activeYtId = '';
-        if (ytMainIframe) {
-          ytMainIframe.src = '';
-          ytMainIframe.style.display = 'none';
+        pendingSeekSec = null;
+        if (ytPlayer && typeof ytPlayer.destroy === 'function') {
+          try { ytPlayer.destroy(); } catch (e) {}
+          ytPlayer = null;
+        }
+        if (ytPlayerHost) {
+          ytPlayerHost.innerHTML = '';
+          ytPlayerHost.style.display = 'none';
         }
         if (ytStandbyBox) ytStandbyBox.style.display = 'flex';
+      }
+
+      function getCurrentVideoTime() {
+        if (ytPlayer && typeof ytPlayer.getCurrentTime === 'function') {
+          try { return Number(ytPlayer.getCurrentTime() || 0); } catch (e) {}
+        }
+        return 0;
+      }
+
+      function seekVideoTo(sec) {
+        const target = Math.max(0, Number(sec) || 0);
+        if (ytPlayer && typeof ytPlayer.seekTo === 'function') {
+          try {
+            ytPlayer.seekTo(target, true);
+            ytPlayer.playVideo();
+            return;
+          } catch (e) {}
+        }
+        if (activeYtId) {
+          mountYouTubePlayer(activeYtId, target);
+        }
       }
 
       function applyVolume(vol, muted, shouldBroadcast) {
@@ -977,18 +1248,14 @@
         }
       }
 
-      function skipOrSeekForward(sec, shouldBroadcast) {
+      function fastForwardVideo(deltaSec, shouldBroadcast) {
         if (!activeYtId) return;
-        if (ytPlayer && typeof ytPlayer.getCurrentTime === 'function' && typeof ytPlayer.seekTo === 'function') {
-          try {
-            const t = ytPlayer.getCurrentTime() || 0;
-            ytPlayer.seekTo(t + sec, true);
-            ytPlayer.playVideo();
-          } catch (e) {}
-        }
+        const cur = getCurrentVideoTime();
+        const nextSec = cur + deltaSec;
+        seekVideoTo(nextSec);
         if (shouldBroadcast) {
-          broadcast({ type: 'skip_ad', sec: sec, by: me ? me.name : '控台' }, false);
-          if (entered) addChat('控制台', '已執行跳過廣告／快進 +' + sec + ' 秒');
+          broadcast({ type: 'seek_sync', ytId: activeYtId, timeSec: nextSec, delta: deltaSec, by: me ? me.name : '控台' }, false);
+          if (entered) addChat('控制台', '已跳過廣告／快進 +' + deltaSec + ' 秒（同步至 ' + Math.floor(nextSec) + 's）');
         }
       }
 
@@ -1052,8 +1319,8 @@
         const stepZ = REAR_STAIR_Z1 - (s + 0.5) * stepDepth;
         const rearStep = new THREE.Mesh(new THREE.BoxGeometry(33.6, h, stepDepth + 0.03), stepMat);
         rearStep.position.set(0, h / 2, stepZ);
-        const goldStrip = new THREE.Mesh(new THREE.BoxGeometry(33.6, 0.04, 0.08), goldMat);
-        goldStrip.position.set(0, h + 0.02, stepZ - stepDepth * 0.45);
+        const goldStrip = new THREE.Mesh(new THREE.BoxGeometry(33.6, 0.05, 0.1), goldMat);
+        goldStrip.position.set(0, h + 0.025, stepZ - stepDepth * 0.45);
         scene.add(rearStep, goldStrip);
       }
 
@@ -1064,10 +1331,11 @@
         const stepZ = -18.0 + (s + 0.5) * stepDepth;
         const cStep = new THREE.Mesh(new THREE.BoxGeometry(3.8, h, stepDepth + 0.03), stepMat);
         cStep.position.set(0, h / 2, stepZ);
-        scene.add(cStep);
+        const cStrip = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.05, 0.1), goldMat);
+        cStrip.position.set(0, h + 0.025, stepZ - stepDepth * 0.45);
+        scene.add(cStep, cStrip);
       }
 
-      // 爆米花店
       const SNACK_POS = { x: -13.0, z: 16.0, r: 3.4 };
       const snackShop = new THREE.Group();
       const counterBase = new THREE.Mesh(new THREE.BoxGeometry(6.6, 1.15, 1.7), new THREE.MeshStandardMaterial({ color: '#5c0f18', roughness: 0.5 }));
@@ -1117,13 +1385,13 @@
 
       const snackTag = document.createElement('div');
       snackTag.className = 'floating-tag';
-      snackTag.innerHTML = '<div class="sign-title">🍿 星光爆米花 &amp; 零食店</div><div class="sign-sub">靠近按 E 拿取爆米花零食</div>';
+      snackTag.innerHTML = '<div class="sign-title">🍿 爆米花零食店</div><div class="sign-sub">按 E 拿取</div>';
       labelsLayer.appendChild(snackTag);
 
-      // 洗手間（含完整天花板與吸頂燈）
       const wcGroup = new THREE.Group();
       const wcTileMat = new THREE.MeshStandardMaterial({ color: '#cbd5e1', roughness: 0.35 });
       const wcPartMat = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.5 });
+      const wcDoorMat = new THREE.MeshStandardMaterial({ color: '#334155', roughness: 0.42, metalness: 0.25 });
 
       const wcBackWall = new THREE.Mesh(new THREE.BoxGeometry(7.6, 3.6, 0.3), wcTileMat);
       wcBackWall.position.set(14.8, 1.8, 21.8);
@@ -1149,6 +1417,14 @@
       const wcDoorFrame2 = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.14, 0.24), goldMat);
       wcDoorFrame2.position.set(14.75, 2.55, 18.9);
 
+      [12.25, 14.75].forEach(function (dx) {
+        const stallDoor = new THREE.Mesh(new THREE.BoxGeometry(1.18, 2.25, 0.08), wcDoorMat);
+        stallDoor.position.set(dx, 1.25, 18.9);
+        const handle = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.22, 0.14), goldMat);
+        handle.position.set(dx + 0.42, 1.18, 18.95);
+        wcGroup.add(stallDoor, handle);
+      });
+
       const vanBase = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.9, 0.95), wcPartMat);
       vanBase.position.set(14.8, 0.45, 15.8);
       const vanTop = new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.12, 1.05), wcTileMat);
@@ -1171,49 +1447,49 @@
 
       const wcTag = document.createElement('div');
       wcTag.className = 'floating-tag';
-      wcTag.innerHTML = '<div class="sign-title">🚻 洗手間</div><div class="sign-sub">隔間 · 洗手台 · 鏡面</div>';
+      wcTag.innerHTML = '<div class="sign-title">🚻 洗手間</div>';
       labelsLayer.appendChild(wcTag);
 
-      // 二樓控制室下方一樓實體支撐牆體
       const supportWallMat = new THREE.MeshStandardMaterial({ color: '#141824', roughness: 0.65, metalness: 0.2 });
       const supportTrimMat = new THREE.MeshStandardMaterial({ color: '#2b0912', roughness: 0.8 });
 
+      const leftSupportW = DOOR_X0 - CTRL2_X0; /* 4.6 - (-8.5) = 13.1 */
       const underSupportMain = new THREE.Mesh(
-        new THREE.BoxGeometry(12.8, CTRL2_Y - 0.25, CTRL2_Z1 - CTRL2_Z0),
+        new THREE.BoxGeometry(leftSupportW, CTRL2_Y - 0.25, CTRL2_Z1 - CTRL2_Z0),
         supportWallMat
       );
-      underSupportMain.position.set(-2.1, (CTRL2_Y - 0.25) / 2, (CTRL2_Z0 + CTRL2_Z1) / 2);
+      underSupportMain.position.set(CTRL2_X0 + leftSupportW / 2, (CTRL2_Y - 0.25) / 2, (CTRL2_Z0 + CTRL2_Z1) / 2);
 
       const underVelvetFront = new THREE.Mesh(
-        new THREE.BoxGeometry(12.2, CTRL2_Y - 0.6, 0.16),
+        new THREE.BoxGeometry(leftSupportW - 0.6, CTRL2_Y - 0.6, 0.16),
         supportTrimMat
       );
-      underVelvetFront.position.set(-2.1, (CTRL2_Y - 0.25) / 2, CTRL2_Z0 - 0.04);
+      underVelvetFront.position.set(CTRL2_X0 + leftSupportW / 2, (CTRL2_Y - 0.25) / 2, CTRL2_Z0 - 0.04);
 
-      [-8.3, -4.2, 0.0, 4.1].forEach(function (px) {
+      [-8.3, -4.1, 0.1, DOOR_X0 - 0.16].forEach(function (px) {
         const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.32, CTRL2_Y - 0.25, 0.36), goldMat);
         pillar.position.set(px, (CTRL2_Y - 0.25) / 2, CTRL2_Z0 - 0.05);
         scene.add(pillar);
       });
 
+      const rightSupportW = CTRL2_X1 - DOOR_X1; /* 8.5 - 7.4 = 1.1 */
       const underSupportRight = new THREE.Mesh(
-        new THREE.BoxGeometry(0.8, CTRL2_Y - 0.25, CTRL2_Z1 - CTRL2_Z0),
+        new THREE.BoxGeometry(rightSupportW, CTRL2_Y - 0.25, CTRL2_Z1 - CTRL2_Z0),
         supportWallMat
       );
-      underSupportRight.position.set(8.1, (CTRL2_Y - 0.25) / 2, (CTRL2_Z0 + CTRL2_Z1) / 2);
+      underSupportRight.position.set(DOOR_X1 + rightSupportW / 2, (CTRL2_Y - 0.25) / 2, (CTRL2_Z0 + CTRL2_Z1) / 2);
 
       const underPillarR = new THREE.Mesh(new THREE.BoxGeometry(0.32, CTRL2_Y - 0.25, 0.36), goldMat);
-      underPillarR.position.set(7.8, (CTRL2_Y - 0.25) / 2, CTRL2_Z0 - 0.05);
+      underPillarR.position.set(DOOR_X1 + 0.16, (CTRL2_Y - 0.25) / 2, CTRL2_Z0 - 0.05);
 
       const underStairBack = new THREE.Mesh(
-        new THREE.BoxGeometry(3.4, CTRL2_Y - 0.25, CTRL2_Z1 - 12.5),
+        new THREE.BoxGeometry(STAIR2_WIDTH, CTRL2_Y - 0.25, CTRL2_Z1 - 12.5),
         supportWallMat
       );
-      underStairBack.position.set(6.0, (CTRL2_Y - 0.25) / 2, (12.5 + CTRL2_Z1) / 2);
+      underStairBack.position.set(STAIR2_X_KEEP, (CTRL2_Y - 0.25) / 2, (12.5 + CTRL2_Z1) / 2);
 
       scene.add(underSupportMain, underVelvetFront, underSupportRight, underPillarR, underStairBack);
 
-      // 二樓控制室主體 + 2樓中央放映機裝置
       const ctrlFloor = new THREE.Mesh(
         new THREE.BoxGeometry(CTRL2_X1 - CTRL2_X0, 0.5, CTRL2_Z1 - CTRL2_Z0),
         woodMat
@@ -1249,7 +1525,7 @@
         const sx = STAIR2_X_KEEP;
         const rampLen = Math.hypot(STAIR2_Z1 - STAIR2_Z0, CTRL2_Y);
         const rampAng = Math.atan2(CTRL2_Y, STAIR2_Z1 - STAIR2_Z0);
-        const ramp = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.35, rampLen), carpetMat);
+        const ramp = new THREE.Mesh(new THREE.BoxGeometry(STAIR2_WIDTH, 0.35, rampLen), carpetMat);
         ramp.position.set(sx, CTRL2_Y / 2 - 0.1, (STAIR2_Z0 + STAIR2_Z1) / 2);
         ramp.rotation.x = -rampAng;
         scene.add(ramp);
@@ -1258,7 +1534,7 @@
           const t = (s + 0.5) / 15;
           const sz = STAIR2_Z0 + t * (STAIR2_Z1 - STAIR2_Z0);
           const sy = t * CTRL2_Y;
-          const tread = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.08, 0.14), goldMat);
+          const tread = new THREE.Mesh(new THREE.BoxGeometry(STAIR2_WIDTH, 0.08, 0.14), goldMat);
           tread.position.set(sx, sy + 0.02, sz);
           scene.add(tread);
         }
@@ -1289,16 +1565,37 @@
       const fHeader = new THREE.Mesh(new THREE.BoxGeometry(CTRL2_X1 - CTRL2_X0, 1.0, 0.36), woodMat);
       fHeader.position.set(0, CTRL2_Y + boothH - 0.5, CTRL2_Z0);
 
+      /* 二樓控制室門：與二樓樓梯同寬（x = 4.6 ~ 7.4，寬 2.8） */
+      const doorFrameL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.5, 0.42), goldMat);
+      doorFrameL.position.set(DOOR_X0, CTRL2_Y + 1.75, CTRL2_Z0);
+      const doorFrameR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.5, 0.42), goldMat);
+      doorFrameR.position.set(DOOR_X1, CTRL2_Y + 1.75, CTRL2_Z0);
+      const doorFrameTop = new THREE.Mesh(new THREE.BoxGeometry(STAIR2_WIDTH + 0.14, 0.16, 0.42), goldMat);
+      doorFrameTop.position.set(STAIR2_X_KEEP, CTRL2_Y + 3.45, CTRL2_Z0);
+
       const doorPivot = new THREE.Group();
-      doorPivot.position.set(DOOR_X0 + 0.08, CTRL2_Y, CTRL2_Z0);
-      const doorW = DOOR_X1 - DOOR_X0 - 0.16;
-      const doorMesh = new THREE.Mesh(new THREE.BoxGeometry(doorW, 3.4, 0.15), new THREE.MeshStandardMaterial({ color: '#7f1d1d', roughness: 0.45 }));
+      doorPivot.position.set(DOOR_X0 + 0.06, CTRL2_Y, CTRL2_Z0);
+      const doorW = DOOR_X1 - DOOR_X0 - 0.12;
+      const doorMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(doorW, 3.4, 0.15),
+        new THREE.MeshStandardMaterial({ color: '#7f1d1d', roughness: 0.45 })
+      );
       doorMesh.position.set(doorW / 2, 1.7, 0);
-      doorPivot.add(doorMesh);
+      const doorGoldTrim = new THREE.Mesh(new THREE.BoxGeometry(doorW - 0.18, 3.15, 0.18), goldMat);
+      doorGoldTrim.position.set(doorW / 2, 1.7, 0);
+      const doorGlassInset = new THREE.Mesh(
+        new THREE.BoxGeometry(doorW - 0.34, 2.95, 0.2),
+        new THREE.MeshStandardMaterial({ color: '#5c0f18', roughness: 0.4 })
+      );
+      doorGlassInset.position.set(doorW / 2, 1.7, 0);
+      doorPivot.add(doorMesh, doorGoldTrim, doorGlassInset);
 
-      scene.add(boothLeftWall, boothRightWall, boothBackWall, boothRoof, fWallLowL, fWinL, fWallLowR, fHeader, doorPivot);
+      scene.add(
+        boothLeftWall, boothRightWall, boothBackWall, boothRoof,
+        fWallLowL, fWinL, fWallLowR, fHeader,
+        doorFrameL, doorFrameR, doorFrameTop, doorPivot
+      );
 
-      // 二樓控制室主控台實體桌子
       const BOOTH_CONSOLE_POS = { x: -1.5, y: CTRL2_Y, z: 16.4, r: 3.2 };
       const consoleDesk = new THREE.Mesh(
         new THREE.BoxGeometry(4.2, 1.05, 1.1),
@@ -1318,20 +1615,18 @@
 
       const boothTag = document.createElement('div');
       boothTag.className = 'floating-tag';
-      boothTag.innerHTML = '<div class="sign-title">🎛️ 二樓控制室主控台</div><div class="sign-sub">按 E 開啟控台 · 跳廣告 / 音量 / 燈光</div>';
+      boothTag.innerHTML = '<div class="sign-title">🎛️ 主控台</div><div class="sign-sub">按 E 操作</div>';
       labelsLayer.appendChild(boothTag);
 
-      // 隔壁改建為精緻「星光皇家賭場」+ 電動感應門 + 8 張賭桌
       const casinoFloor = new THREE.Mesh(
         new THREE.BoxGeometry(CASINO_X_MAX - CASINO_X_MIN, 0.6, CASINO_Z_MAX - CASINO_Z_MIN),
-        new THREE.MeshStandardMaterial({ color: '#071c15', roughness: 0.35, metalness: 0.35 })
+        new THREE.MeshStandardMaterial({ color: '#0a291f', roughness: 0.35, metalness: 0.35 })
       );
       casinoFloor.position.set((CASINO_X_MIN + CASINO_X_MAX) / 2, -0.3, (CASINO_Z_MIN + CASINO_Z_MAX) / 2);
 
-      // 賭場金色菱格地毯跑道
       const casinoRunner = new THREE.Mesh(
         new THREE.BoxGeometry(18.0, 0.04, 3.6),
-        new THREE.MeshStandardMaterial({ color: '#7f1d1d', roughness: 0.7 })
+        new THREE.MeshStandardMaterial({ color: '#991b1b', roughness: 0.7 })
       );
       casinoRunner.position.set(31.5, 0.02, 6.0);
 
@@ -1355,20 +1650,19 @@
       const casinoEntryHeader = new THREE.Mesh(new THREE.BoxGeometry(0.9, 10.2, PASSAGE_Z_MAX - PASSAGE_Z_MIN), woodMat);
       casinoEntryHeader.position.set(CASINO_X_MIN, 8.9, (PASSAGE_Z_MIN + PASSAGE_Z_MAX) / 2);
 
-      // 電動門門框與雙扇玻璃門（向兩側滑開）
       const doorArchTop = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.45, PASSAGE_Z_MAX - PASSAGE_Z_MIN + 0.4), goldMat);
       doorArchTop.position.set(CASINO_X_MIN, 3.85, (PASSAGE_Z_MIN + PASSAGE_Z_MAX) / 2);
 
-      const doorHalfW = (PASSAGE_Z_MAX - PASSAGE_Z_MIN) * 0.48;
-      const eDoorLeafN = new THREE.Mesh(new THREE.BoxGeometry(0.16, 3.6, doorHalfW), glassMat);
-      const eDoorFrameN = new THREE.Mesh(new THREE.BoxGeometry(0.2, 3.6, 0.12), goldMat);
+      const doorHalfW = (PASSAGE_Z_MAX - PASSAGE_Z_MIN) * 0.46;
+      const eDoorLeafN = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.5, doorHalfW), glassMat);
+      const eDoorFrameN = new THREE.Mesh(new THREE.BoxGeometry(0.18, 3.5, 0.1), goldMat);
       eDoorLeafN.add(eDoorFrameN);
-      eDoorLeafN.position.set(CASINO_X_MIN, 1.8, PASSAGE_Z_MIN + doorHalfW / 2);
+      eDoorLeafN.position.set(CASINO_X_MIN, 1.75, PASSAGE_Z_MIN + doorHalfW / 2);
 
-      const eDoorLeafS = new THREE.Mesh(new THREE.BoxGeometry(0.16, 3.6, doorHalfW), glassMat);
-      const eDoorFrameS = new THREE.Mesh(new THREE.BoxGeometry(0.2, 3.6, 0.12), goldMat);
+      const eDoorLeafS = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.5, doorHalfW), glassMat);
+      const eDoorFrameS = new THREE.Mesh(new THREE.BoxGeometry(0.18, 3.5, 0.1), goldMat);
       eDoorLeafS.add(eDoorFrameS);
-      eDoorLeafS.position.set(CASINO_X_MIN, 1.8, PASSAGE_Z_MAX - doorHalfW / 2);
+      eDoorLeafS.position.set(CASINO_X_MIN, 1.75, PASSAGE_Z_MAX - doorHalfW / 2);
 
       const casinoNeonSign = new THREE.Mesh(
         new THREE.BoxGeometry(0.35, 1.15, 8.2),
@@ -1381,28 +1675,94 @@
         casinoWallWN, casinoWallWS, casinoEntryHeader, doorArchTop, eDoorLeafN, eDoorLeafS, casinoNeonSign
       );
 
-      // 賭場現場炫彩燈控台
-      const CASINO_DISCO_CTRL_POS = { x: 31.5, z: 6.0, r: 2.8 };
+      /* 賭場中間大牆壁（東側主牆正中央）巨型排名與賭王特寫大螢幕 */
+      const CASINO_WALL_SCREEN_X = CASINO_X_MAX - 0.08;
+      const CASINO_WALL_SCREEN_Y = 6.2;
+      const CASINO_WALL_SCREEN_Z = 6.0;
+      const CASINO_SCREEN_W_3D = 16.4;
+      const CASINO_SCREEN_H_3D = 8.6;
+
+      const cFrameTop = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.4, CASINO_SCREEN_W_3D + 0.8), goldMat);
+      cFrameTop.position.set(CASINO_WALL_SCREEN_X - 0.05, CASINO_WALL_SCREEN_Y + CASINO_SCREEN_H_3D / 2 + 0.2, CASINO_WALL_SCREEN_Z);
+      const cFrameBot = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.4, CASINO_SCREEN_W_3D + 0.8), goldMat);
+      cFrameBot.position.set(CASINO_WALL_SCREEN_X - 0.05, CASINO_WALL_SCREEN_Y - CASINO_SCREEN_H_3D / 2 - 0.2, CASINO_WALL_SCREEN_Z);
+      const cFrameL = new THREE.Mesh(new THREE.BoxGeometry(0.45, CASINO_SCREEN_H_3D + 0.8, 0.4), goldMat);
+      cFrameL.position.set(CASINO_WALL_SCREEN_X - 0.05, CASINO_WALL_SCREEN_Y, CASINO_WALL_SCREEN_Z - CASINO_SCREEN_W_3D / 2 - 0.2);
+      const cFrameR = new THREE.Mesh(new THREE.BoxGeometry(0.45, CASINO_SCREEN_H_3D + 0.8, 0.4), goldMat);
+      cFrameR.position.set(CASINO_WALL_SCREEN_X - 0.05, CASINO_WALL_SCREEN_Y, CASINO_WALL_SCREEN_Z + CASINO_SCREEN_W_3D / 2 + 0.2);
+      scene.add(cFrameTop, cFrameBot, cFrameL, cFrameR);
+
+      const centerBoardEl = document.createElement('div');
+      centerBoardEl.className = 'casino-center-board';
+      centerBoardEl.innerHTML =
+        '<div class="ccb-top">' +
+          '<div class="ccb-title">🎰 皇家賭場 · 即時排名與賭王大螢幕</div>' +
+          '<div class="ccb-reset-info" id="ccb-reset-timer">空場重算倒數：120s</div>' +
+        '</div>' +
+        '<div class="ccb-grid">' +
+          '<div class="ccb-king-spotlight">' +
+            '<div>' +
+              '<div class="ccb-king-badge">👑 本場賭王特寫（CHIP KING）</div>' +
+              '<div class="ccb-king-avatar-row">' +
+                '<div class="ccb-king-avatar" id="ccb-king-avatar">👑</div>' +
+                '<div class="ccb-king-name" id="ccb-king-name">影院觀眾</div>' +
+              '</div>' +
+              '<div class="ccb-king-chips" id="ccb-king-chips">$5,000</div>' +
+            '</div>' +
+            '<div class="ccb-king-sub" id="ccb-king-meta">目前全場籌碼第一名 · 賭場無人滿 2 分鐘自動重算</div>' +
+          '</div>' +
+          '<div class="ccb-rank-box">' +
+            '<div class="ccb-rank-title">🏆 賭場籌碼即時排名</div>' +
+            '<div class="ccb-rank-list" id="ccb-rank-list">' +
+              '<div class="ccb-rank-item top1"><span>👑 #1 影院觀眾</span><span>$5,000</span></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="ccb-rules-box">' +
+            '<div class="ccb-rules-title">📜 賭桌規則摘要</div>' +
+            '<div class="ccb-rule-line">• <b>21點：</b>A 可計 1 或 11 點，起手 21 點賠 1.5 倍；AI 荷官低於 17 點必須補牌。</div>' +
+            '<div class="ccb-rule-line">• <b>三張撲克：</b>同花順 &gt; 三條 &gt; 順子 &gt; 同花 &gt; 一對 &gt; 高牌，勝出贏等額籌碼。</div>' +
+            '<div class="ccb-rule-line">• <b>自動重算：</b>賭場無人停留滿 2 分鐘，自動洗牌並重算全場統計。</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="ccb-bottom-bar">' +
+          '<span id="ccb-casino-pop">目前賭場人數：0 人</span>' +
+          '<span id="ccb-cycle-count">統計重算次數：第 1 輪</span>' +
+        '</div>';
+
+      const cssCasinoBoard = new THREE.CSS3DObject(centerBoardEl);
+      cssCasinoBoard.position.set(CASINO_WALL_SCREEN_X, CASINO_WALL_SCREEN_Y, CASINO_WALL_SCREEN_Z);
+      cssCasinoBoard.rotation.y = -Math.PI / 2;
+      cssCasinoBoard.scale.set(0.01, 0.01, 0.01);
+      cssScene.add(cssCasinoBoard);
+
+      const casinoHoleMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(CASINO_SCREEN_W_3D, CASINO_SCREEN_H_3D),
+        holeMat
+      );
+      casinoHoleMesh.position.set(CASINO_WALL_SCREEN_X, CASINO_WALL_SCREEN_Y, CASINO_WALL_SCREEN_Z);
+      casinoHoleMesh.rotation.y = -Math.PI / 2;
+      scene.add(casinoHoleMesh);
+
+      const CASINO_DISCO_CTRL_POS = { x: 31.5, z: 6.0, r: 2.6 };
       const discoPedestal = new THREE.Mesh(
-        new THREE.BoxGeometry(1.3, 1.05, 0.95),
+        new THREE.BoxGeometry(1.1, 1.0, 0.9),
         new THREE.MeshStandardMaterial({ color: '#0f172a', metalness: 0.65, roughness: 0.3 })
       );
-      discoPedestal.position.set(31.5, 0.525, 6.0);
-      const discoPedestalTop = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.08, 1.02), goldMat);
-      discoPedestalTop.position.set(31.5, 1.06, 6.0);
+      discoPedestal.position.set(31.5, 0.5, 6.0);
+      const discoPedestalTop = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.08, 0.98), goldMat);
+      discoPedestalTop.position.set(31.5, 1.02, 6.0);
       const discoPanelBtn = new THREE.Mesh(
-        new THREE.BoxGeometry(0.85, 0.18, 0.55),
+        new THREE.BoxGeometry(0.75, 0.16, 0.5),
         new THREE.MeshBasicMaterial({ color: '#38bdf8' })
       );
-      discoPanelBtn.position.set(31.5, 1.16, 6.0);
+      discoPanelBtn.position.set(31.5, 1.12, 6.0);
       scene.add(discoPedestal, discoPedestalTop, discoPanelBtn);
 
       const discoCtrlTag = document.createElement('div');
       discoCtrlTag.className = 'floating-tag';
-      discoCtrlTag.innerHTML = '<div class="sign-title">🎛️ 賭場炫彩燈控台</div><div class="sign-sub">靠近按 E 切換彩虹 / 賽博 / 霓虹 / 關燈</div>';
+      discoCtrlTag.innerHTML = '<div class="sign-title">🌈 燈控台</div>';
       labelsLayer.appendChild(discoCtrlTag);
 
-      // 賭場金色吊燈與燈帶
       const discoStrips = [];
       function createDiscoStrip(w, h, d, x, y, z) {
         const mat = new THREE.MeshBasicMaterial({ color: '#38bdf8' });
@@ -1416,44 +1776,6 @@
       createDiscoStrip(0.24, 0.24, 16.0, 23.0, 10.5, 6.0);
       createDiscoStrip(0.24, 0.24, 16.0, 40.0, 10.5, 6.0);
 
-      // 建立 8 張精緻賭桌（3 桌 AI 荷官桌 + 5 桌自選莊/閒桌）
-      const feltGreenMat = new THREE.MeshStandardMaterial({ color: '#065f46', roughness: 0.65 });
-      const feltBlueMat = new THREE.MeshStandardMaterial({ color: '#1e3a8a', roughness: 0.65 });
-
-      CASINO_TABLES.forEach(function (t) {
-        const tbl = new THREE.Group();
-        const base = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.92, 1.3), woodMat);
-        base.position.y = 0.46;
-        const rail = new THREE.Mesh(new THREE.BoxGeometry(2.22, 0.14, 1.52), goldMat);
-        rail.position.y = 0.96;
-        const felt = new THREE.Mesh(
-          new THREE.BoxGeometry(1.96, 0.04, 1.26),
-          t.aiDealer ? feltGreenMat : feltBlueMat
-        );
-        felt.position.y = 1.02;
-        const signBadge = new THREE.Mesh(
-          new THREE.BoxGeometry(0.9, 0.22, 0.14),
-          new THREE.MeshBasicMaterial({ color: t.color })
-        );
-        signBadge.position.set(0, 1.22, -0.58);
-        tbl.add(base, rail, felt, signBadge);
-        tbl.position.set(t.x, 0, t.z);
-        scene.add(tbl);
-
-        const tag = document.createElement('div');
-        tag.className = 'floating-tag';
-        tag.innerHTML =
-          '<div class="sign-title">' + (t.aiDealer ? '🤖 ' : '🎩 ') + t.name + '</div>' +
-          '<div class="sign-sub">' + (t.aiDealer ? 'AI 荷官 · 按 E 玩21點/三張撲克' : '自選當莊或玩家 · 按 E 入座') + '</div>';
-        labelsLayer.appendChild(tag);
-        t.tagEl = tag;
-      });
-
-      const passageTag = document.createElement('div');
-      passageTag.className = 'floating-tag';
-      passageTag.innerHTML = '<div class="sign-title">🎰 星光皇家賭場（電動門）</div><div class="sign-sub">靠近自動滑開 · 內有 8 張賭桌</div>';
-      labelsLayer.appendChild(passageTag);
-
       function makeCapsule(r, len, mat) {
         const g = new THREE.Group();
         const cyl = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 18), mat);
@@ -1464,6 +1786,49 @@
         g.add(cyl, top, bot);
         return g;
       }
+
+      const feltGreenMat = new THREE.MeshStandardMaterial({ color: '#065f46', roughness: 0.65 });
+      const aiBotMat = new THREE.MeshStandardMaterial({ color: '#f59e0b', roughness: 0.4, metalness: 0.3 });
+
+      CASINO_TABLES.forEach(function (t) {
+        const tbl = new THREE.Group();
+        const base = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.9, 1.25), woodMat);
+        base.position.y = 0.45;
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.14, 1.45), goldMat);
+        rail.position.y = 0.94;
+        const felt = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.04, 1.2), feltGreenMat);
+        felt.position.y = 1.0;
+        const signBadge = new THREE.Mesh(
+          new THREE.BoxGeometry(0.9, 0.22, 0.14),
+          new THREE.MeshBasicMaterial({ color: t.color })
+        );
+        signBadge.position.set(0, 1.2, -0.55);
+        tbl.add(base, rail, felt, signBadge);
+        tbl.position.set(t.x, 0, t.z);
+        scene.add(tbl);
+
+        const bot = new THREE.Group();
+        const bBody = makeCapsule(0.32, 0.32, aiBotMat);
+        bBody.position.y = 0.75;
+        const bHead = new THREE.Mesh(new THREE.SphereGeometry(0.4, 16, 16), new THREE.MeshStandardMaterial({ color: '#f8fafc' }));
+        bHead.position.y = 1.42;
+        const bHat = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.4, 0.16, 16), goldMat);
+        bHat.position.y = 1.82;
+        bot.add(bBody, bHead, bHat);
+        bot.position.set(t.x, 0, t.z - 1.15);
+        scene.add(bot);
+
+        const tag = document.createElement('div');
+        tag.className = 'floating-tag';
+        tag.innerHTML = '<div class="sign-title">🤖 ' + t.shortLabel + '</div>';
+        labelsLayer.appendChild(tag);
+        t.tagEl = tag;
+      });
+
+      const passageTag = document.createElement('div');
+      passageTag.className = 'floating-tag';
+      passageTag.innerHTML = '<div class="sign-title">🎰 皇家賭場</div>';
+      labelsLayer.appendChild(passageTag);
 
       function createCharacter(name, color, hatId, hideTag) {
         const root = new THREE.Group();
@@ -1583,12 +1948,11 @@
         }
       }
 
-      // 賭場撲克牌與 21點 / 三張撲克邏輯（嚴謹檢查牌堆與計分）
       const SUITS = [
-        { sym: '♠', red: false, rank: 4 },
-        { sym: '♥', red: true,  rank: 3 },
-        { sym: '♦', red: true,  rank: 2 },
-        { sym: '♣', red: false, rank: 1 }
+        { sym: '♠', red: false },
+        { sym: '♥', red: true },
+        { sym: '♦', red: true },
+        { sym: '♣', red: false }
       ];
       const RANKS = [
         { label: 'A', val21: 11, tcpVal: 14 },
@@ -1609,13 +1973,12 @@
       let shoe = [];
       function shuffleShoe() {
         shoe = [];
-        for (let d = 0; d < 2; d++) {
+        for (let d = 0; d < 6; d++) {
           for (let s = 0; s < SUITS.length; s++) {
             for (let r = 0; r < RANKS.length; r++) {
               shoe.push({
                 suit: SUITS[s].sym,
                 red: SUITS[s].red,
-                suitRank: SUITS[s].rank,
                 label: RANKS[r].label,
                 val21: RANKS[r].val21,
                 tcpVal: RANKS[r].tcpVal
@@ -1630,69 +1993,112 @@
           shoe[j] = tmp;
         }
       }
+      shuffleShoe();
+
       function drawCard() {
-        if (shoe.length < 12) shuffleShoe();
+        if (shoe.length < 24) shuffleShoe();
         return shoe.pop();
       }
 
-      function evalBlackjack(cards) {
-        let total = 0;
-        let aces = 0;
+      function evalBlackjackInfo(cards) {
+        if (!Array.isArray(cards) || cards.length === 0) {
+          return { total: 0, isSoft: false, isNatural: false };
+        }
+        let sum = 0;
+        let aceCount = 0;
         for (let i = 0; i < cards.length; i++) {
-          total += cards[i].val21;
-          if (cards[i].label === 'A') aces += 1;
+          const c = cards[i];
+          if (c.label === 'A') {
+            aceCount += 1;
+            sum += 11;
+          } else {
+            sum += Number(c.val21) || 0;
+          }
         }
-        while (total > 21 && aces > 0) {
-          total -= 10;
-          aces -= 1;
+        while (sum > 21 && aceCount > 0) {
+          sum -= 10;
+          aceCount -= 1;
         }
-        return total;
+        return {
+          total: sum,
+          isSoft: aceCount > 0 && sum <= 21,
+          isNatural: cards.length === 2 && sum === 21
+        };
       }
 
-      // 三張撲克牌型評分（回傳 { category, title, score }）
+      function evalBlackjack(cards) {
+        return evalBlackjackInfo(cards).total;
+      }
+
       function evalThreeCardPoker(cards) {
-        if (!cards || cards.length !== 3) return { category: 0, title: '無牌', score: 0 };
-        const sorted = cards.slice().sort(function (a, b) { return b.tcpVal - a.tcpVal; });
-        const v0 = sorted[0].tcpVal, v1 = sorted[1].tcpVal, v2 = sorted[2].tcpVal;
-        const flush = (cards[0].suit === cards[1].suit && cards[1].suit === cards[2].suit);
+        if (!Array.isArray(cards) || cards.length !== 3) {
+          return { rankOrder: 0, title: '未發牌', score: 0 };
+        }
+        const sorted = cards.slice().sort(function (a, b) {
+          return Number(b.tcpVal) - Number(a.tcpVal);
+        });
+        const v0 = Number(sorted[0].tcpVal);
+        const v1 = Number(sorted[1].tcpVal);
+        const v2 = Number(sorted[2].tcpVal);
+
+        const isFlush = (cards[0].suit === cards[1].suit && cards[1].suit === cards[2].suit);
         const isNormalStraight = (v0 === v1 + 1 && v1 === v2 + 1);
         const isWheelStraight = (v0 === 14 && v1 === 3 && v2 === 2);
-        const straight = isNormalStraight || isWheelStraight;
+        const isStraight = isNormalStraight || isWheelStraight;
         const straightTop = isWheelStraight ? 3 : v0;
-        const threeKind = (v0 === v1 && v1 === v2);
+        const isThreeKind = (v0 === v1 && v1 === v2);
 
-        let pairVal = 0, kickerVal = 0;
-        let pair = false;
-        if (v0 === v1) { pair = true; pairVal = v0; kickerVal = v2; }
-        else if (v1 === v2) { pair = true; pairVal = v1; kickerVal = v0; }
+        let isPair = false;
+        let pairVal = 0;
+        let kickerVal = 0;
+        if (v0 === v1 && v1 !== v2) {
+          isPair = true;
+          pairVal = v0;
+          kickerVal = v2;
+        } else if (v1 === v2 && v0 !== v1) {
+          isPair = true;
+          pairVal = v1;
+          kickerVal = v0;
+        }
 
-        if (flush && straight) {
-          return { category: 5, title: '同花順', score: 5e6 + straightTop * 100 };
+        if (isFlush && isStraight) {
+          return { rankOrder: 6, title: '同花順', score: 6000000 + straightTop * 100 };
         }
-        if (threeKind) {
-          return { category: 4, title: '三條', score: 4e6 + v0 * 100 };
+        if (isThreeKind) {
+          return { rankOrder: 5, title: '三條', score: 5000000 + v0 * 100 };
         }
-        if (straight) {
-          return { category: 3, title: '順子', score: 3e6 + straightTop * 100 };
+        if (isStraight) {
+          return { rankOrder: 4, title: '順子', score: 4000000 + straightTop * 100 };
         }
-        if (flush) {
-          return { category: 2, title: '同花', score: 2e6 + v0 * 10000 + v1 * 100 + v2 };
+        if (isFlush) {
+          return { rankOrder: 3, title: '同花', score: 3000000 + v0 * 10000 + v1 * 100 + v2 };
         }
-        if (pair) {
-          return { category: 1, title: '一對', score: 1e6 + pairVal * 10000 + kickerVal * 100 };
+        if (isPair) {
+          return { rankOrder: 2, title: '一對', score: 2000000 + pairVal * 10000 + kickerVal };
         }
-        return { category: 0, title: '高牌', score: v0 * 10000 + v1 * 100 + v2 };
+        return { rankOrder: 1, title: '高牌', score: 1000000 + v0 * 10000 + v1 * 100 + v2 };
       }
 
-      let activeCasinoTable = null;
-      let casinoGameType = 'bj'; // 'bj' | 'tcp'
-      let casinoRole = 'player'; // 'player' | 'dealer'
-      let casinoBet = 100;
-      let casinoPhase = 'idle'; // 'idle' | 'playing'
-      let pHand = [];
-      let dHand = [];
-      let hideDealerCard = false;
+      const aiTableSessions = {};
+      function resetAllAiTableSessions() {
+        CASINO_TABLES.forEach(function (t) {
+          const prev = aiTableSessions[t.id];
+          aiTableSessions[t.id] = {
+            tableId: t.id,
+            gameType: prev ? prev.gameType : 'bj',
+            phase: 'idle',
+            bet: prev ? prev.bet : 100,
+            lockedBet: prev ? prev.lockedBet : 100,
+            pHand: [],
+            dHand: [],
+            hideDealerCard: false,
+            statusText: 'AI 機器人荷官已就緒：選擇下注金額並按「下注並發牌」開始！'
+          };
+        });
+      }
+      resetAllAiTableSessions();
 
+      let activeCasinoTable = null;
       const casinoModal = document.getElementById('casino-modal');
       const chipPill = document.getElementById('chip-pill');
 
@@ -1716,7 +2122,122 @@
         return div;
       }
 
-      function renderCasinoHands() {
+      function settleAiRound(st, outcome, note, payoutMult) {
+        st.phase = 'idle';
+        st.hideDealerCard = false;
+        const betAmt = st.lockedBet || st.bet || 100;
+        const mult = typeof payoutMult === 'number' ? payoutMult : 2;
+        if (outcome === 'win') {
+          myChips += Math.floor(betAmt * mult);
+          updateChipUI();
+          st.statusText = note;
+        } else if (outcome === 'lose') {
+          updateChipUI();
+          st.statusText = note;
+        } else {
+          myChips += betAmt;
+          updateChipUI();
+          st.statusText = note;
+        }
+        sendState();
+        renderCasinoUI();
+      }
+
+      function compareAndSettleAi(st) {
+        st.hideDealerCard = false;
+        if (st.gameType === 'bj') {
+          const pPts = evalBlackjack(st.pHand);
+          const dPts = evalBlackjack(st.dHand);
+          if (pPts > 21) {
+            settleAiRound(st, 'lose', '💥 玩家爆牌（' + pPts + ' 點），AI 荷官勝出！（輸 $' + st.lockedBet + '）', 2);
+          } else if (dPts > 21) {
+            settleAiRound(st, 'win', '🎉 AI 荷官爆牌（' + dPts + ' 點），玩家勝出！（贏得 $' + st.lockedBet + '）', 2);
+          } else if (pPts > dPts) {
+            settleAiRound(st, 'win', '🎉 玩家 ' + pPts + ' 點勝 AI 荷官 ' + dPts + ' 點！（贏得 $' + st.lockedBet + '）', 2);
+          } else if (pPts < dPts) {
+            settleAiRound(st, 'lose', '🤖 AI 荷官 ' + dPts + ' 點勝玩家 ' + pPts + ' 點！（輸 $' + st.lockedBet + '）', 2);
+          } else {
+            settleAiRound(st, 'push', '🤝 雙方皆為 ' + pPts + ' 點平手，退回下注 $' + st.lockedBet + '！', 1);
+          }
+        } else {
+          const pRes = evalThreeCardPoker(st.pHand);
+          const dRes = evalThreeCardPoker(st.dHand);
+          if (pRes.score > dRes.score) {
+            settleAiRound(st, 'win', '♠️ 玩家「' + pRes.title + '」勝 AI 荷官「' + dRes.title + '」！（贏得 $' + st.lockedBet + '）', 2);
+          } else if (pRes.score < dRes.score) {
+            settleAiRound(st, 'lose', '🤖 AI 荷官「' + dRes.title + '」勝玩家「' + pRes.title + '」！（輸 $' + st.lockedBet + '）', 2);
+          } else {
+            settleAiRound(st, 'push', '🤝 雙方皆為「' + pRes.title + '」平手，退回下注 $' + st.lockedBet + '！', 1);
+          }
+        }
+      }
+
+      function executeAiDealerDrawAndSettle(st) {
+        st.hideDealerCard = false;
+        if (st.gameType === 'bj') {
+          let dInfo = evalBlackjackInfo(st.dHand);
+          while (dInfo.total < 17) {
+            st.dHand.push(drawCard());
+            dInfo = evalBlackjackInfo(st.dHand);
+          }
+        }
+        compareAndSettleAi(st);
+      }
+
+      function startAiDeal(st) {
+        st.pHand = [];
+        st.dHand = [];
+        if (st.gameType === 'bj') {
+          st.pHand.push(drawCard(), drawCard());
+          st.dHand.push(drawCard(), drawCard());
+          const pInfo = evalBlackjackInfo(st.pHand);
+          const dInfo = evalBlackjackInfo(st.dHand);
+          if (pInfo.isNatural || dInfo.isNatural) {
+            st.hideDealerCard = false;
+            if (pInfo.isNatural && dInfo.isNatural) {
+              settleAiRound(st, 'push', '🤝 雙方皆起手 Blackjack（21點），平手退注 $' + st.lockedBet + '！', 1);
+            } else if (pInfo.isNatural) {
+              const winProfit = Math.floor(st.lockedBet * 1.5);
+              settleAiRound(st, 'win', '🃏 玩家起手 Blackjack（21點），1.5 倍賠付贏得 $' + winProfit + '！', 2.5);
+            } else {
+              settleAiRound(st, 'lose', '🤖 AI 荷官起手 Blackjack（21點），莊家勝出！', 2);
+            }
+            return;
+          }
+          st.phase = 'player_turn';
+          st.hideDealerCard = true;
+          st.statusText = '已發牌（目前 ' + pInfo.total + ' 點）— 請按「要牌 (H)」或「停牌 (S)」。';
+        } else {
+          st.pHand.push(drawCard(), drawCard(), drawCard());
+          st.dHand.push(drawCard(), drawCard(), drawCard());
+          const pEval = evalThreeCardPoker(st.pHand);
+          st.phase = 'player_turn';
+          st.hideDealerCard = true;
+          st.statusText = '已發三張撲克（你的牌型：' + pEval.title + '）— 請按「亮牌並比牌」。';
+        }
+        renderCasinoUI();
+      }
+
+      function renderCasinoUI() {
+        if (!activeCasinoTable || casinoModal.style.display !== 'flex') return;
+        const st = aiTableSessions[activeCasinoTable.id];
+        const pNameDisp = me ? me.name : '玩家';
+
+        document.getElementById('casino-table-title').textContent = '🤖 ' + activeCasinoTable.name;
+        document.getElementById('casino-seats-info').textContent = '莊家：AI 機器人荷官 · 玩家：' + pNameDisp;
+        updateChipUI();
+
+        const isPlayingRound = st.phase !== 'idle';
+        document.getElementById('game-bj-btn').disabled = isPlayingRound;
+        document.getElementById('game-tcp-btn').disabled = isPlayingRound;
+        document.getElementById('game-bj-btn').classList.toggle('active', st.gameType === 'bj');
+        document.getElementById('game-tcp-btn').classList.toggle('active', st.gameType === 'tcp');
+
+        document.querySelectorAll('[data-bet]').forEach(function (b) {
+          b.disabled = isPlayingRound;
+          b.classList.toggle('active', Number(b.getAttribute('data-bet')) === st.bet);
+        });
+
         const dBox = document.getElementById('dealer-cards');
         const pBox = document.getElementById('player-cards');
         const dLbl = document.getElementById('dealer-hand-label');
@@ -1724,258 +2245,157 @@
         dBox.innerHTML = '';
         pBox.innerHTML = '';
 
-        dHand.forEach(function (c, idx) {
-          const isHidden = hideDealerCard && idx === 0;
-          dBox.appendChild(renderCardEl(c, isHidden));
+        st.dHand.forEach(function (c, idx) {
+          dBox.appendChild(renderCardEl(c, st.hideDealerCard && idx === 0));
         });
-        pHand.forEach(function (c) {
+        st.pHand.forEach(function (c) {
           pBox.appendChild(renderCardEl(c, false));
         });
 
-        const dRoleTitle = (!activeCasinoTable || activeCasinoTable.aiDealer)
-          ? '🤖 AI 莊家'
-          : (casinoRole === 'dealer' ? '🎩 莊家（你）' : '🎩 莊家位');
-        const pRoleTitle = (!activeCasinoTable || activeCasinoTable.aiDealer)
-          ? '🙋 玩家（你）'
-          : (casinoRole === 'player' ? '🙋 玩家（你）' : '🤖 對手玩家');
-
-        if (casinoGameType === 'bj') {
-          const pPts = evalBlackjack(pHand);
-          const dPts = hideDealerCard ? '?' : evalBlackjack(dHand);
-          dLbl.textContent = dRoleTitle + '（21點：' + (dHand.length ? dPts : '-') + '）';
-          pLbl.textContent = pRoleTitle + '（21點：' + (pHand.length ? pPts : '-') + '）';
+        if (st.gameType === 'bj') {
+          const pInfo = evalBlackjackInfo(st.pHand);
+          const pLabelPts = st.pHand.length ? (pInfo.total + ' 點' + (pInfo.isSoft ? '（軟牌）' : '')) : '尚未發牌';
+          let dLabelPts = '尚未發牌';
+          if (st.dHand.length) {
+            if (st.hideDealerCard) {
+              const visiblePts = evalBlackjack(st.dHand.slice(1));
+              dLabelPts = '明牌 ' + visiblePts + ' 點 + 1 張蓋牌';
+            } else {
+              dLabelPts = evalBlackjack(st.dHand) + ' 點';
+            }
+          }
+          dLbl.textContent = 'AI 機器人荷官 · 21點：' + dLabelPts;
+          pLbl.textContent = pNameDisp + ' · 21點：' + pLabelPts;
         } else {
-          const pEval = pHand.length === 3 ? evalThreeCardPoker(pHand).title : '-';
-          const dEval = (dHand.length === 3 && !hideDealerCard) ? evalThreeCardPoker(dHand).title : (hideDealerCard ? '蓋牌中' : '-');
-          dLbl.textContent = dRoleTitle + '（三張撲克：' + dEval + '）';
-          pLbl.textContent = pRoleTitle + '（三張撲克：' + pEval + '）';
+          const pEval = st.pHand.length === 3 ? evalThreeCardPoker(st.pHand).title : '尚未發牌';
+          const dEval = (st.dHand.length === 3 && !st.hideDealerCard)
+            ? evalThreeCardPoker(st.dHand).title
+            : (st.hideDealerCard ? '3 張蓋牌中' : '尚未發牌');
+          dLbl.textContent = 'AI 機器人荷官 · 三張撲克：' + dEval;
+          pLbl.textContent = pNameDisp + ' · 三張撲克：' + pEval;
         }
-      }
 
-      function setCasinoMsg(txt) {
-        const el = document.getElementById('casino-status-msg');
-        if (el) el.textContent = txt;
-      }
+        document.getElementById('casino-status-msg').textContent = st.statusText;
 
-      function finishRound(outcome, customNote) {
-        // outcome: 'win' | 'lose' | 'push' | 'bj_win'
-        casinoPhase = 'idle';
-        hideDealerCard = false;
-        renderCasinoHands();
-        let delta = 0;
-        if (outcome === 'bj_win') {
-          delta = Math.round(casinoBet * 1.5);
-          myChips += casinoBet + delta;
-          setCasinoMsg(customNote || ('🎉 恭喜！贏得 $' + delta.toLocaleString() + ' 籌碼！'));
-        } else if (outcome === 'win') {
-          delta = casinoBet;
-          myChips += casinoBet * 2;
-          setCasinoMsg(customNote || ('✅ 你贏了！獲得 $' + delta.toLocaleString() + ' 籌碼！'));
-        } else if (outcome === 'push') {
-          myChips += casinoBet;
-          setCasinoMsg(customNote || '🤝 平手！退回下注籌碼 $' + casinoBet.toLocaleString() + '。');
-        } else {
-          setCasinoMsg(customNote || ('❌ 本局輸了 $' + casinoBet.toLocaleString() + ' 籌碼，再接再厲！'));
-        }
-        updateChipUI();
-        sendState();
-        renderCasinoActionButtons();
-      }
+        const actBox = document.getElementById('casino-action-buttons');
+        actBox.innerHTML = '';
 
-      function settleBlackjack() {
-        hideDealerCard = false;
-        while (evalBlackjack(dHand) < 17) {
-          dHand.push(drawCard());
-        }
-        const pPts = evalBlackjack(pHand);
-        const dPts = evalBlackjack(dHand);
-        if (pPts > 21) {
-          finishRound('lose', '💥 玩家爆牌（' + pPts + '點），輸掉 $' + casinoBet.toLocaleString() + '。');
-        } else if (dPts > 21) {
-          finishRound('win', '🎉 莊家爆牌（' + dPts + '點），玩家贏得 $' + casinoBet.toLocaleString() + '！');
-        } else if (pPts > dPts) {
-          finishRound('win', '🎉 玩家 ' + pPts + ' 點勝過莊家 ' + dPts + ' 點，贏得 $' + casinoBet.toLocaleString() + '！');
-        } else if (pPts < dPts) {
-          finishRound('lose', '❌ 莊家 ' + dPts + ' 點勝過玩家 ' + pPts + ' 點，輸掉 $' + casinoBet.toLocaleString() + '。');
-        } else {
-          finishRound('push', '🤝 雙方皆為 ' + pPts + ' 點平手，退回 $' + casinoBet.toLocaleString() + '。');
-        }
-      }
-
-      function settleThreeCardPoker() {
-        hideDealerCard = false;
-        const pRes = evalThreeCardPoker(pHand);
-        const dRes = evalThreeCardPoker(dHand);
-        if (pRes.score > dRes.score) {
-          finishRound('win', '♠️ 玩家「' + pRes.title + '」勝過莊家「' + dRes.title + '」，贏得 $' + casinoBet.toLocaleString() + '！');
-        } else if (pRes.score < dRes.score) {
-          finishRound('lose', '♠️ 莊家「' + dRes.title + '」勝過玩家「' + pRes.title + '」，輸掉 $' + casinoBet.toLocaleString() + '。');
-        } else {
-          finishRound('push', '🤝 雙方皆為「' + pRes.title + '」平手，退回 $' + casinoBet.toLocaleString() + '。');
-        }
-      }
-
-      function startCasinoRound() {
-        if (casinoPhase === 'playing') return;
-        if (myChips < casinoBet) {
-          if (myChips > 0) {
-            casinoBet = myChips;
-          } else {
-            myChips = 1000;
+        if (st.phase === 'idle') {
+          const betBtn = document.createElement('button');
+          betBtn.type = 'button';
+          betBtn.className = 'c-btn c-btn-gold';
+          betBtn.textContent = '💵 下注 $' + st.bet + ' 並發牌';
+          betBtn.onclick = function () {
+            if (st.phase !== 'idle') return;
+            if (myChips < st.bet) {
+              myChips = 1000;
+              updateChipUI();
+              addChat('皇家賭場', '籌碼不足，系統已自動補充 $1,000 救濟金！');
+            }
+            myChips = Math.max(0, myChips - st.bet);
             updateChipUI();
-            setCasinoMsg('籌碼見底，系統自動補發 $1,000 救濟籌碼！請再按一次開始發牌。');
-            return;
-          }
-        }
-        myChips -= casinoBet;
-        updateChipUI();
-        casinoPhase = 'playing';
-        pHand = [];
-        dHand = [];
-
-        if (casinoGameType === 'bj') {
-          pHand.push(drawCard(), drawCard());
-          dHand.push(drawCard(), drawCard());
-          hideDealerCard = true;
-          renderCasinoHands();
-          const pPts = evalBlackjack(pHand);
-          if (pPts === 21) {
-            settleBlackjack();
-            return;
-          }
-          setCasinoMsg('已下注 $' + casinoBet.toLocaleString() + '（21點）— 請選擇「要牌」或「停牌」。');
-        } else {
-          pHand.push(drawCard(), drawCard(), drawCard());
-          dHand.push(drawCard(), drawCard(), drawCard());
-          hideDealerCard = false;
-          renderCasinoHands();
-          setCasinoMsg('三張撲克已發牌 — 點擊「亮牌比牌」結算勝負！');
-        }
-        renderCasinoActionButtons();
-      }
-
-      function renderCasinoActionButtons() {
-        const box = document.getElementById('casino-action-buttons');
-        box.innerHTML = '';
-
-        if (casinoPhase === 'idle') {
-          const dealBtn = document.createElement('button');
-          dealBtn.type = 'button';
-          dealBtn.className = 'c-btn c-btn-gold';
-          dealBtn.textContent = '🎲 開始發牌（押 $' + casinoBet + '）';
-          dealBtn.onclick = startCasinoRound;
-          box.appendChild(dealBtn);
+            st.lockedBet = st.bet;
+            sendState();
+            startAiDeal(st);
+          };
+          actBox.appendChild(betBtn);
           return;
         }
 
-        if (casinoGameType === 'bj') {
-          const hitBtn = document.createElement('button');
-          hitBtn.type = 'button';
-          hitBtn.className = 'c-btn c-btn-green';
-          hitBtn.textContent = '➕ 要牌 (Hit)';
-          hitBtn.onclick = function () {
-            pHand.push(drawCard());
-            renderCasinoHands();
-            const pts = evalBlackjack(pHand);
-            if (pts > 21) {
-              settleBlackjack();
-            } else if (pts === 21) {
-              settleBlackjack();
-            }
-          };
+        if (st.phase === 'player_turn') {
+          if (st.gameType === 'bj') {
+            const hitBtn = document.createElement('button');
+            hitBtn.type = 'button';
+            hitBtn.id = 'bj-hit-btn';
+            hitBtn.className = 'c-btn c-btn-green';
+            hitBtn.textContent = '➕ 要牌 (H)';
+            hitBtn.onclick = function () {
+              if (st.phase !== 'player_turn') return;
+              st.pHand.push(drawCard());
+              const pts = evalBlackjack(st.pHand);
+              if (pts > 21) {
+                st.hideDealerCard = false;
+                settleAiRound(st, 'lose', '💥 玩家要牌後爆牌（' + pts + ' 點），AI 荷官勝出！（輸 $' + st.lockedBet + '）', 2);
+              } else if (pts === 21) {
+                executeAiDealerDrawAndSettle(st);
+              } else {
+                st.statusText = '玩家目前 ' + pts + ' 點 — 可繼續按 H 要牌或按 S 停牌。';
+                renderCasinoUI();
+              }
+            };
 
-          const standBtn = document.createElement('button');
-          standBtn.type = 'button';
-          standBtn.className = 'c-btn c-btn-red';
-          standBtn.textContent = '✋ 停牌 (Stand)';
-          standBtn.onclick = settleBlackjack;
+            const standBtn = document.createElement('button');
+            standBtn.type = 'button';
+            standBtn.id = 'bj-stand-btn';
+            standBtn.className = 'c-btn c-btn-red';
+            standBtn.textContent = '✋ 停牌 (S)';
+            standBtn.onclick = function () {
+              if (st.phase !== 'player_turn') return;
+              executeAiDealerDrawAndSettle(st);
+            };
 
-          box.appendChild(hitBtn, standBtn);
-        } else {
-          const revealBtn = document.createElement('button');
-          revealBtn.type = 'button';
-          revealBtn.className = 'c-btn c-btn-green';
-          revealBtn.textContent = '🃏 亮牌比牌';
-          revealBtn.onclick = settleThreeCardPoker;
-          box.appendChild(revealBtn);
+            actBox.appendChild(hitBtn);
+            actBox.appendChild(standBtn);
+          } else {
+            const revealBtn = document.createElement('button');
+            revealBtn.type = 'button';
+            revealBtn.className = 'c-btn c-btn-green';
+            revealBtn.textContent = '🃏 亮牌並與 AI 荷官比牌';
+            revealBtn.onclick = function () {
+              if (st.phase !== 'player_turn') return;
+              executeAiDealerDrawAndSettle(st);
+            };
+            actBox.appendChild(revealBtn);
+          }
         }
       }
 
       function openCasinoModal(tbl) {
         activeCasinoTable = tbl || CASINO_TABLES[0];
-        document.getElementById('casino-table-title').textContent = '🎰 ' + activeCasinoTable.name;
-        const roleBox = document.getElementById('role-select-box');
-        const typeLbl = document.getElementById('casino-table-type');
-        if (activeCasinoTable.aiDealer) {
-          roleBox.style.display = 'none';
-          casinoRole = 'player';
-          typeLbl.textContent = '模式：AI 荷官桌（你當玩家）';
-        } else {
-          roleBox.style.display = 'flex';
-          typeLbl.textContent = '模式：自選莊家 / 玩家';
-        }
-        casinoPhase = 'idle';
-        hideDealerCard = false;
-        pHand = [];
-        dHand = [];
-        updateChipUI();
-        renderCasinoHands();
-        renderCasinoActionButtons();
-        setCasinoMsg('已入座「' + activeCasinoTable.name + '」，請選擇玩法與下注額。');
+        renderCasinoUI();
         casinoModal.style.display = 'flex';
         keys.clear();
       }
 
       function closeCasinoModal() {
         casinoModal.style.display = 'none';
-        casinoPhase = 'idle';
         renderer.domElement.focus();
       }
 
       document.getElementById('close-casino-modal').onclick = closeCasinoModal;
       casinoModal.addEventListener('click', function (e) { if (e.target === casinoModal) closeCasinoModal(); });
 
-      document.getElementById('role-player-btn').onclick = function () {
-        if (casinoPhase === 'playing') return;
-        casinoRole = 'player';
-        document.getElementById('role-player-btn').classList.add('active');
-        document.getElementById('role-dealer-btn').classList.remove('active');
-        renderCasinoHands();
-      };
-      document.getElementById('role-dealer-btn').onclick = function () {
-        if (casinoPhase === 'playing') return;
-        casinoRole = 'dealer';
-        document.getElementById('role-dealer-btn').classList.add('active');
-        document.getElementById('role-player-btn').classList.remove('active');
-        renderCasinoHands();
+      document.getElementById('game-bj-btn').onclick = function () {
+        if (!activeCasinoTable) return;
+        const st = aiTableSessions[activeCasinoTable.id];
+        if (st.phase !== 'idle') return;
+        st.gameType = 'bj';
+        st.pHand = [];
+        st.dHand = [];
+        st.hideDealerCard = false;
+        st.statusText = '已切換為 21點 (Blackjack)，請選擇下注金額並發牌。';
+        renderCasinoUI();
       };
 
-      document.getElementById('game-bj-btn').onclick = function () {
-        if (casinoPhase === 'playing') return;
-        casinoGameType = 'bj';
-        pHand = []; dHand = []; hideDealerCard = false;
-        document.getElementById('game-bj-btn').classList.add('active');
-        document.getElementById('game-tcp-btn').classList.remove('active');
-        renderCasinoHands();
-        renderCasinoActionButtons();
-      };
       document.getElementById('game-tcp-btn').onclick = function () {
-        if (casinoPhase === 'playing') return;
-        casinoGameType = 'tcp';
-        pHand = []; dHand = []; hideDealerCard = false;
-        document.getElementById('game-tcp-btn').classList.add('active');
-        document.getElementById('game-bj-btn').classList.remove('active');
-        renderCasinoHands();
-        renderCasinoActionButtons();
+        if (!activeCasinoTable) return;
+        const st = aiTableSessions[activeCasinoTable.id];
+        if (st.phase !== 'idle') return;
+        st.gameType = 'tcp';
+        st.pHand = [];
+        st.dHand = [];
+        st.hideDealerCard = false;
+        st.statusText = '已切換為 三張撲克 (Three Card Poker)，請選擇下注金額並發牌。';
+        renderCasinoUI();
       };
 
       document.querySelectorAll('[data-bet]').forEach(function (btn) {
         btn.onclick = function () {
-          if (casinoPhase === 'playing') return;
-          document.querySelectorAll('[data-bet]').forEach(function (el) { el.classList.remove('active'); });
-          btn.classList.add('active');
-          casinoBet = Number(btn.getAttribute('data-bet')) || 100;
-          renderCasinoActionButtons();
+          if (!activeCasinoTable) return;
+          const st = aiTableSessions[activeCasinoTable.id];
+          if (st.phase !== 'idle') return;
+          st.bet = Number(btn.getAttribute('data-bet')) || 100;
+          renderCasinoUI();
         };
       });
 
@@ -2030,26 +2450,40 @@
       function applyTheaterLights(on, shouldBroadcast) {
         lightsOn = Boolean(on);
         if (lightsOn) {
-          hemiLight.intensity = 1.25;
-          dirLight.intensity = 1.1;
+          scene.background = new THREE.Color('#090c16');
+          scene.fog.color.set('#090c16');
+          scene.fog.density = 0.0068;
+          hemiLight.intensity = 1.15;
+          dirLight.intensity = 1.05;
+          screenGlowLight.intensity = 2.4;
           cinemaSpotL.intensity = 2.0;
           cinemaSpotR.intensity = 2.0;
           lobbyLight.intensity = 1.8;
+          ctrlRoomLight.intensity = 1.8;
+          wcCeilingLight.intensity = 1.4;
+          snackWarmLight.intensity = 1.5;
           sconceBulbs.forEach(function (b) { b.material.color.set('#fef08a'); });
           lightBtn.textContent = '💡 電影院燈：開';
         } else {
-          hemiLight.intensity = 0.25;
-          dirLight.intensity = 0.14;
-          cinemaSpotL.intensity = 0.12;
-          cinemaSpotR.intensity = 0.12;
-          lobbyLight.intensity = 0.45;
-          sconceBulbs.forEach(function (b) { b.material.color.set('#334155'); });
-          lightBtn.textContent = '🌑 電影院燈：關';
+          scene.background = new THREE.Color('#010104');
+          scene.fog.color.set('#010104');
+          scene.fog.density = 0.011;
+          hemiLight.intensity = 0.012;
+          dirLight.intensity = 0.0;
+          screenGlowLight.intensity = 1.1;
+          cinemaSpotL.intensity = 0.0;
+          cinemaSpotR.intensity = 0.0;
+          lobbyLight.intensity = 0.0;
+          ctrlRoomLight.intensity = 0.0;
+          wcCeilingLight.intensity = 0.0;
+          snackWarmLight.intensity = 0.45;
+          sconceBulbs.forEach(function (b) { b.material.color.set('#05070d'); });
+          lightBtn.textContent = '🌑 電影院燈：極暗（爆米花微光）';
         }
         if (shouldBroadcast) {
           broadcast({ type: 'lights', on: lightsOn, by: me ? me.name : '觀眾' }, false);
           publishRoomState();
-          if (entered) addChat('燈光控制', '已將電影院燈光切換為「' + (lightsOn ? '開啟' : '關閉') + '」');
+          if (entered) addChat('燈光控制', lightsOn ? '已開啟電影院燈光' : '已切換為電影院極暗模式');
         }
       }
       function toggleTheaterLights() {
@@ -2077,14 +2511,14 @@
       const peers = new Map();
       const seenIds = new Set();
       let seq = 0;
-      const TOPIC = 'starlight_palace_3d/hall_1/v15';
-      const STATE_TOPIC = 'starlight_palace_3d/hall_1/v15_retained_room';
+      const TOPIC = 'starlight_palace_3d/hall_1/v25';
+      const STATE_TOPIC = 'starlight_palace_3d/hall_1/v25_retained_room';
       let mqttClient = null;
       let mqttReady = false;
       const connBadge = document.getElementById('conn-badge');
 
       let bc = null;
-      try { bc = new BroadcastChannel('starlight_palace_bc_v15'); } catch (e) {}
+      try { bc = new BroadcastChannel('starlight_palace_bc_v25'); } catch (e) {}
 
       function broadcast(payload, retainFlag) {
         seq += 1;
@@ -2099,11 +2533,13 @@
       }
 
       function publishRoomState() {
+        const curTime = activeYtId ? getCurrentVideoTime() : 0;
         const roomPayload = {
           senderId: myId,
           type: 'room_state',
           ts: Date.now(),
           ytId: activeYtId,
+          timeSec: curTime,
           lightsOn: lightsOn,
           discoMode: discoModeIdx,
           doorOpen: boothDoorOpen
@@ -2137,9 +2573,11 @@
       function sendWorldSnapshot() {
         if (!entered) return;
         sendState();
+        const curSec = activeYtId ? getCurrentVideoTime() : 0;
         broadcast({
           type: 'world',
           ytId: activeYtId,
+          timeSec: curSec,
           lightsOn: lightsOn,
           doorOpen: boothDoorOpen,
           discoMode: discoModeIdx,
@@ -2158,11 +2596,14 @@
         if (entered) addChat('影院系統', n + text);
       }
 
-      function syncRemoteVideo(ytId, notifyText) {
+      function syncRemoteVideo(ytId, timeSec, notifyText) {
+        const elapsed = typeof timeSec === 'number' ? timeSec : 0;
         if (ytId) {
           if (ytId !== activeYtId) {
-            castYouTube(ytId);
+            castYouTube(ytId, elapsed);
             if (entered && notifyText) addChat('同步控制', notifyText);
+          } else if (elapsed > 0 && Math.abs(getCurrentVideoTime() - elapsed) > 3) {
+            seekVideoTo(elapsed);
           }
         } else if (activeYtId) {
           stopYouTube();
@@ -2203,18 +2644,19 @@
           p.lastSeen = performance.now();
           if (p.nameEl) p.nameEl.textContent = p.name + ' · $' + p.chips.toLocaleString();
         } else if (msg.type === 'cast_yt') {
-          syncRemoteVideo(msg.ytId, (msg.by || '觀眾') + ' 已同步播放 YouTube 影片');
+          syncRemoteVideo(msg.ytId, msg.timeSec || 0, (msg.by || '觀眾') + ' 已同步播放 YouTube 影片');
         } else if (msg.type === 'stop_yt') {
-          syncRemoteVideo('', (msg.by || '觀眾') + ' 已清空大螢幕');
-        } else if (msg.type === 'skip_ad') {
-          skipOrSeekForward(Number(msg.sec) || 10, false);
-          if (entered) addChat('同步控制', (msg.by || '控台') + ' 已跳過廣告／快進 +' + (msg.sec || 10) + ' 秒');
+          syncRemoteVideo('', 0, (msg.by || '觀眾') + ' 已清空大螢幕');
+        } else if (msg.type === 'seek_sync') {
+          if (msg.ytId && msg.ytId !== activeYtId) castYouTube(msg.ytId, msg.timeSec || 0);
+          else seekVideoTo(msg.timeSec || 0);
+          if (entered) addChat('同步控制', (msg.by || '控台') + ' 已快進 +' + (msg.delta || 10) + ' 秒');
         } else if (msg.type === 'volume') {
           applyVolume(msg.vol, msg.muted, false);
         } else if (msg.type === 'lights') {
           if (typeof msg.on === 'boolean' && msg.on !== lightsOn) {
             applyTheaterLights(msg.on, false);
-            if (entered) addChat('同步控制', (msg.by || '觀眾') + ' 已將電影院燈切換為「' + (msg.on ? '開啟' : '關閉') + '」');
+            if (entered) addChat('同步控制', msg.on ? '已開啟電影院燈光' : '已切換電影院極暗模式');
           }
         } else if (msg.type === 'disco') {
           if (typeof msg.mode === 'number' && msg.mode !== discoModeIdx) {
@@ -2224,7 +2666,7 @@
           boothDoorOpen = Boolean(msg.open);
         } else if (msg.type === 'world' || msg.type === 'room_state') {
           if (typeof msg.ytId === 'string') {
-            syncRemoteVideo(msg.ytId, msg.ytId ? '已同步目前影廳正在播放的影片' : '');
+            syncRemoteVideo(msg.ytId, msg.timeSec || 0, msg.ytId ? '已同步至目前影片播放時間' : '');
           }
           if (typeof msg.lightsOn === 'boolean' && msg.lightsOn !== lightsOn) {
             applyTheaterLights(msg.lightsOn, false);
@@ -2288,9 +2730,37 @@
         camera.lookAt(lookAtTarget);
       }
 
+      const sittingMiniHint = document.getElementById('sitting-mini-hint');
+      const hudEl = document.getElementById('hud');
+
+      function openSeatChatBox() {
+        if (!me || !me.isSitting) return;
+        seatChatOpen = true;
+        hudEl.classList.add('seat-chat-visible');
+        keys.clear();
+        setTimeout(function () {
+          const inp = document.getElementById('chat-input');
+          if (inp) inp.focus();
+        }, 30);
+      }
+
+      function closeSeatChatBox() {
+        seatChatOpen = false;
+        hudEl.classList.remove('seat-chat-visible');
+        const inp = document.getElementById('chat-input');
+        if (inp && document.activeElement === inp) inp.blur();
+        renderer.domElement.focus();
+      }
+
+      sittingMiniHint.onclick = function () {
+        if (seatChatOpen) closeSeatChatBox();
+        else openSeatChatBox();
+      };
+
       function unstuckNow() {
         keys.clear();
         dragging = false;
+        closeSeatChatBox();
         closeYtModal();
         closeCasinoModal();
         cinemaViewMode = 0;
@@ -2302,6 +2772,7 @@
           me.group.visible = true;
           me.group.position.set(SAFE_SPAWN.x, SAFE_SPAWN.y, SAFE_SPAWN.z);
           me.group.rotation.y = Math.PI;
+          applySittingHudVisibility();
           sendState();
         }
         camYaw = Math.PI;
@@ -2321,6 +2792,19 @@
       let nearestCasinoTable = null;
       const povBtn = document.getElementById('pov-btn');
 
+      function applySittingHudVisibility() {
+        if (me && me.isSitting) {
+          hudEl.classList.add('cinema-locked-hidden');
+          labelsLayer.classList.add('cinema-locked-hidden');
+          sittingMiniHint.style.display = 'inline-flex';
+        } else {
+          seatChatOpen = false;
+          hudEl.classList.remove('cinema-locked-hidden', 'seat-chat-visible');
+          labelsLayer.classList.remove('cinema-locked-hidden');
+          sittingMiniHint.style.display = 'none';
+        }
+      }
+
       function updatePovButtonLabel() {
         if (cinemaViewMode === 0) povBtn.textContent = '🎥 第一人稱看電影';
         else if (cinemaViewMode === 1) povBtn.textContent = '📽️ 2樓放映機視角';
@@ -2330,18 +2814,22 @@
       function toggleSit() {
         if (!me) return;
         if (me.isSitting) {
+          closeSeatChatBox();
           me.isSitting = false;
           cinemaViewMode = 0;
           me.group.visible = true;
           me.group.position.z -= 0.5;
+          applySittingHudVisibility();
           sendState();
           return;
         }
         if (nearestSeat) {
           me.isSitting = true;
           cinemaViewMode = 0;
+          seatChatOpen = false;
           me.group.position.set(nearestSeat.x, nearestSeat.y + 0.16, nearestSeat.z);
           me.group.rotation.y = nearestSeat.rotY === 0 ? Math.PI : 0;
+          applySittingHudVisibility();
           sendState();
         }
       }
@@ -2397,29 +2885,23 @@
 
       document.getElementById('yt-cast-btn').onclick = function () {
         const raw = document.getElementById('yt-link-input').value;
-        if (!castYouTube(raw)) {
+        if (!castYouTube(raw, 0)) {
           alert('請輸入有效的 YouTube 網址或 11 碼影片 ID');
           return;
         }
         document.getElementById('yt-link-input').value = '';
-        broadcast({ type: 'cast_yt', ytId: activeYtId, by: me ? me.name : '觀眾' }, false);
+        emptyCinemaSeconds = 0;
+        broadcast({ type: 'cast_yt', ytId: activeYtId, timeSec: 0, by: me ? me.name : '觀眾' }, false);
         publishRoomState();
         addChat('同步控制', '已同步投放 YouTube 影片至所有裝置！');
         closeYtModal();
       };
 
       document.getElementById('skip-ad-btn').onclick = function () {
-        skipOrSeekForward(10, true);
+        fastForwardVideo(10, true);
       };
       document.getElementById('reload-skip-btn').onclick = function () {
-        if (!activeYtId) return;
-        const vid = activeYtId;
-        stopYouTube();
-        setTimeout(function () {
-          castYouTube(vid);
-          broadcast({ type: 'cast_yt', ytId: vid, by: me ? me.name : '控台' }, false);
-        }, 120);
-        addChat('控制台', '已重新載入影片以跳過片頭廣告');
+        fastForwardVideo(30, true);
       };
 
       document.getElementById('volume-slider').addEventListener('input', function (e) {
@@ -2431,6 +2913,7 @@
 
       document.getElementById('yt-stop-btn').onclick = function () {
         stopYouTube();
+        emptyCinemaSeconds = 0;
         broadcast({ type: 'stop_yt', by: me ? me.name : '觀眾' }, false);
         publishRoomState();
         addChat('同步控制', '已清空大螢幕並切回待機畫面。');
@@ -2439,14 +2922,22 @@
 
       const lbList = document.getElementById('lb-list');
       let lastLb = '';
+      let currentLeaderboardList = [];
+      let currentChipKing = { name: '影院觀眾', chips: 5000, color: '#38bdf8' };
+
       function updateLeaderboard() {
         if (!me) return;
         const list = [{ name: me.name, color: me.color, chips: myChips, isMe: true }];
         peers.forEach(function (p) { list.push({ name: p.name, color: p.color, chips: p.chips || 5000, isMe: false }); });
         list.sort(function (a, b) { return b.chips - a.chips; });
+        currentLeaderboardList = list;
+        if (list.length > 0) {
+          currentChipKing = { name: list[0].name, chips: list[0].chips, color: list[0].color };
+        }
         const html = list.map(function (item, idx) {
+          const crown = idx === 0 ? '👑 ' : ('#' + (idx + 1) + ' ');
           return '<div class="lb-row ' + (item.isMe ? 'me' : '') + '">' +
-            '<span>#' + (idx + 1) + ' ' + item.name + '</span>' +
+            '<span>' + crown + item.name + '</span>' +
             '<span class="lb-pts">$' + Number(item.chips || 0).toLocaleString() + '</span>' +
           '</div>';
         }).join('');
@@ -2457,12 +2948,24 @@
       }
 
       const chatLog = document.getElementById('chat-log');
+
       function addChat(who, text) {
         const el = document.createElement('div');
         el.className = 'chat-line';
         el.textContent = who + '：' + text;
         chatLog.appendChild(el);
         chatLog.scrollTop = chatLog.scrollHeight;
+      }
+
+      function sendChatMessage(txt) {
+        if (!txt || !me) return;
+        addChat(me.name, txt);
+        if (me.bubbleEl) {
+          me.bubbleEl.textContent = txt;
+          me.bubbleEl.style.display = 'block';
+          me.bubbleTimer = 3.5;
+        }
+        broadcast({ type: 'chat', name: me.name, text: txt }, false);
       }
 
       document.getElementById('chat-form').onsubmit = function (e) {
@@ -2473,13 +2976,7 @@
         inp.value = '';
         inp.blur();
         renderer.domElement.focus();
-        addChat(me.name, txt);
-        if (me.bubbleEl) {
-          me.bubbleEl.textContent = txt;
-          me.bubbleEl.style.display = 'block';
-          me.bubbleTimer = 3.5;
-        }
-        broadcast({ type: 'chat', name: me.name, text: txt }, false);
+        sendChatMessage(txt);
       };
 
       document.getElementById('enter-btn').onclick = function () {
@@ -2503,7 +3000,7 @@
         document.getElementById('hud').style.display = 'block';
         renderer.domElement.focus();
 
-        addChat('影院系統', '歡迎 ' + nick + '！已發放 $5,000 籌碼，右側電動門可進入 8 桌皇家賭場。');
+        addChat('影院系統', '歡迎 ' + nick + '！已發放 $5,000 籌碼；賭場無人 2 分鐘將自動重算統計。');
         updateLeaderboard();
         broadcast({ type: 'hello' }, false);
         sendState();
@@ -2521,11 +3018,38 @@
       window.addEventListener('keydown', function (e) {
         if (e.code === 'Escape') {
           e.preventDefault();
+          if (seatChatOpen) {
+            closeSeatChatBox();
+            return;
+          }
           unstuckNow();
           return;
         }
         if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
         const c = e.code;
+
+        /* 坐下時按空白鍵（Space）直接切換左下角原版聊天框（無外框、無右側面板） */
+        if (c === 'Space' && entered && me && me.isSitting) {
+          e.preventDefault();
+          if (seatChatOpen) closeSeatChatBox();
+          else openSeatChatBox();
+          return;
+        }
+
+        if (casinoModal.style.display === 'flex' && activeCasinoTable) {
+          const st = aiTableSessions[activeCasinoTable.id];
+          if (st && st.phase === 'player_turn' && st.gameType === 'bj') {
+            if (c === 'KeyH') {
+              const hb = document.getElementById('bj-hit-btn');
+              if (hb && !hb.disabled) { e.preventDefault(); hb.click(); return; }
+            }
+            if (c === 'KeyS') {
+              const sb = document.getElementById('bj-stand-btn');
+              if (sb && !sb.disabled) { e.preventDefault(); sb.click(); return; }
+            }
+          }
+        }
+
         if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(c)) {
           e.preventDefault();
           keys.add(c);
@@ -2592,7 +3116,11 @@
         renderer.setSize(window.innerWidth, window.innerHeight);
         cssRenderer.setSize(window.innerWidth, window.innerHeight);
       });
-      window.addEventListener('beforeunload', function () { if (entered) broadcast({ type: 'bye' }, false); });
+      window.addEventListener('beforeunload', function () {
+        if (entered) {
+          broadcast({ type: 'bye' }, false);
+        }
+      });
 
       function placeLabel(worldVec, el, visibleCond) {
         if (!el || !entered || visibleCond === false) {
@@ -2613,27 +3141,46 @@
         if (ny >= 3.6) {
           const insideCtrlRoom = nx >= CTRL2_X0 + 0.75 && nx <= CTRL2_X1 - 0.75 &&
                                    nz >= CTRL2_Z0 + 0.55 && nz <= CTRL2_Z1 - 0.75;
-          const onStair2 = Math.abs(nx - STAIR2_X_KEEP) <= 1.35 &&
+          const onStair2 = Math.abs(nx - STAIR2_X_KEEP) <= STAIR2_WIDTH / 2 - 0.05 &&
                            nz >= STAIR2_Z0 && nz <= CTRL2_Z0 + 0.6;
           if (!insideCtrlRoom && !onStair2) return false;
           if (hitsWall(nx, ny, nz)) return false;
           return true;
         }
 
-        const inCinema = nx >= -CINEMA_W + 0.6 && nx <= CINEMA_W - 0.6 &&
-                         nz >= CINEMA_MIN_Z + 1.5 && nz <= CINEMA_MAX_Z - 0.6;
-        const inPassage = nx >= CINEMA_W - 0.6 && nx <= CASINO_X_MIN + 0.6 &&
-                          nz >= PASSAGE_Z_MIN + 0.4 && nz <= PASSAGE_Z_MAX - 0.4 && ny < 1.5;
-        const inCasino = nx >= CASINO_X_MIN + 0.6 && nx <= CASINO_X_MAX - 0.6 &&
-                         nz >= CASINO_Z_MIN + 0.6 && nz <= CASINO_Z_MAX - 0.6 && ny < 1.5;
+        const inCinema = nx >= -CINEMA_W + 0.5 && nx <= CINEMA_W + 0.2 &&
+                         nz >= CINEMA_MIN_Z + 1.5 && nz <= CINEMA_MAX_Z - 0.5;
+        const inPassage = nx >= CINEMA_W - 0.3 && nx <= CASINO_X_MIN + 0.3 &&
+                          nz >= PASSAGE_Z_MIN + 0.2 && nz <= PASSAGE_Z_MAX - 0.2 && ny < 1.5;
+        const inCasino = nx >= CASINO_X_MIN - 0.2 && nx <= CASINO_X_MAX - 0.5 &&
+                         nz >= CASINO_Z_MIN + 0.5 && nz <= CASINO_Z_MAX - 0.5 && ny < 1.5;
 
         if (!inCinema && !inPassage && !inCasino) return false;
         if (hitsWall(nx, ny, nz)) return false;
         return true;
       }
 
+      function isPosInCinemaHall(x, z) {
+        return x <= 20.2 && z >= CINEMA_MIN_Z && z <= CINEMA_MAX_Z;
+      }
+
+      function isPosInCasinoHall(x, z, y) {
+        return x >= CASINO_X_MIN && x <= CASINO_X_MAX &&
+               z >= CASINO_Z_MIN && z <= CASINO_Z_MAX &&
+               (typeof y !== 'number' || y < 2.0);
+      }
+
+      const EMPTY_CINEMA_LIMIT_SEC = 600;
+      let emptyCinemaSeconds = 0;
+
+      const CASINO_EMPTY_RESET_SEC = 120;
+      let emptyCasinoSeconds = 0;
+      let casinoRecomputeRound = 1;
+      let secAccum = 0;
+
       let lastT = performance.now();
       let syncTimer = 0;
+      let timeSyncTimer = 0;
       const statusBanner = document.getElementById('status-banner');
       const onlinePill = document.getElementById('online-pill');
       const sitBtn = document.getElementById('sit-btn');
@@ -2642,17 +3189,53 @@
       const boothBtn = document.getElementById('booth-btn');
       const boothLightBtn = document.getElementById('booth-light-btn');
       const casinoTableBtn = document.getElementById('casino-table-btn');
-      const hudEl = document.getElementById('hud');
+
+      function updateCasinoCenterBoard(casinoPopCount) {
+        const kingNameEl = document.getElementById('ccb-king-name');
+        const kingChipsEl = document.getElementById('ccb-king-chips');
+        const kingAvatarEl = document.getElementById('ccb-king-avatar');
+        const kingMetaEl = document.getElementById('ccb-king-meta');
+        const rankListEl = document.getElementById('ccb-rank-list');
+        const timerEl = document.getElementById('ccb-reset-timer');
+        const popEl = document.getElementById('ccb-casino-pop');
+        const roundEl = document.getElementById('ccb-cycle-count');
+
+        if (kingNameEl) kingNameEl.textContent = currentChipKing.name || '影院觀眾';
+        if (kingChipsEl) kingChipsEl.textContent = '$' + Number(currentChipKing.chips || 0).toLocaleString();
+        if (kingAvatarEl && currentChipKing.color) {
+          kingAvatarEl.style.background = currentChipKing.color;
+        }
+        if (kingMetaEl) {
+          kingMetaEl.textContent = casinoPopCount > 0
+            ? '賭場有人對戰中 · 離開滿 2 分鐘自動重算'
+            : '賭場目前無人 · 倒數結束將自動重算全場';
+        }
+        if (rankListEl && currentLeaderboardList.length > 0) {
+          rankListEl.innerHTML = currentLeaderboardList.slice(0, 5).map(function (item, idx) {
+            const badge = idx === 0 ? '👑 #1 ' : ('#' + (idx + 1) + ' ');
+            return '<div class="ccb-rank-item ' + (idx === 0 ? 'top1' : '') + '">' +
+              '<span>' + badge + item.name + '</span>' +
+              '<span>$' + Number(item.chips || 0).toLocaleString() + '</span>' +
+            '</div>';
+          }).join('');
+        }
+        const rem = Math.max(0, CASINO_EMPTY_RESET_SEC - emptyCasinoSeconds);
+        if (timerEl) timerEl.textContent = '空場重算倒數：' + rem + 's';
+        if (popEl) popEl.textContent = '目前賭場人數：' + casinoPopCount + ' 人';
+        if (roundEl) roundEl.textContent = '統計重算次數：第 ' + casinoRecomputeRound + ' 輪';
+      }
 
       function updateDiscoLights(now) {
+        casinoBaseLightA.intensity = 2.4;
+        casinoBaseLightB.intensity = 2.4;
         const mode = DISCO_MODES[discoModeIdx].id;
         if (mode === 'off') {
-          casinoLight1.intensity = 0.3;
-          casinoLight2.intensity = 0.3;
-          casinoLight3.intensity = 0.3;
-          casinoHallLight.intensity = 0.3;
-          discoStrips.forEach(function (bar) { bar.material.color.set('#334155'); });
-          discoPanelBtn.material.color.set('#334155');
+          casinoLight1.intensity = 0.6;
+          casinoLight2.intensity = 0.6;
+          casinoLight3.intensity = 0.6;
+          casinoHallLight.intensity = 0.6;
+          discoStrips.forEach(function (bar) { bar.material.color.set('#475569'); });
+          discoPanelBtn.material.color.set('#475569');
           return;
         }
         casinoLight1.intensity = 2.8;
@@ -2708,16 +3291,15 @@
 
         if (!entered) return;
 
-        // 電動感應門滑動動畫
         if (autoElectricDoor && me) {
-          const nearSensor = Math.abs(me.group.position.x - CASINO_X_MIN) < 3.6 &&
-                             me.group.position.z > PASSAGE_Z_MIN - 1.2 &&
-                             me.group.position.z < PASSAGE_Z_MAX + 1.2 &&
+          const nearSensor = Math.abs(me.group.position.x - CASINO_X_MIN) < 4.2 &&
+                             me.group.position.z > PASSAGE_Z_MIN - 1.5 &&
+                             me.group.position.z < PASSAGE_Z_MAX + 1.5 &&
                              me.group.position.y < 2.0;
           const goalRatio = nearSensor ? 1 : 0;
-          electricDoorOpenRatio += (goalRatio - electricDoorOpenRatio) * Math.min(1, dt * 7.5);
+          electricDoorOpenRatio += (goalRatio - electricDoorOpenRatio) * Math.min(1, dt * 8.0);
         }
-        const slideOffset = electricDoorOpenRatio * (doorHalfW * 0.86);
+        const slideOffset = electricDoorOpenRatio * (doorHalfW * 0.88);
         eDoorLeafN.position.z = PASSAGE_Z_MIN + doorHalfW / 2 - slideOffset;
         eDoorLeafS.position.z = PASSAGE_Z_MAX - doorHalfW / 2 + slideOffset;
 
@@ -2742,8 +3324,10 @@
           if (keys.has('KeyA') || keys.has('ArrowLeft')) right -= 1;
 
           if ((fwd !== 0 || right !== 0) && me.isSitting) {
+            closeSeatChatBox();
             me.isSitting = false;
             cinemaViewMode = 0;
+            applySittingHudVisibility();
           }
 
           me.isMoving = (!me.isSitting && (fwd !== 0 || right !== 0));
@@ -2790,15 +3374,7 @@
           }
 
           animateCharacter(me, dt, now);
-
-          // 坐在觀眾席時，按鈕介面慢慢淡出
-          if (me.isSitting) {
-            hudEl.classList.add('cinema-fade');
-            labelsLayer.classList.add('cinema-dim');
-          } else {
-            hudEl.classList.remove('cinema-fade');
-            labelsLayer.classList.remove('cinema-dim');
-          }
+          applySittingHudVisibility();
 
           nearestSeat = null;
           let bestDist = 1.65;
@@ -2825,10 +3401,10 @@
           }
 
           nearSnack = Math.hypot(me.group.position.x - SNACK_POS.x, me.group.position.z - SNACK_POS.z) <= SNACK_POS.r && me.group.position.y < 1.2;
-          nearDoor = Math.hypot(me.group.position.x - 5.2, me.group.position.z - CTRL2_Z0) <= 2.4 && Math.abs(me.group.position.y - CTRL2_Y) < 1.2;
-          nearElectricDoor = Math.abs(me.group.position.x - CASINO_X_MIN) < 3.2 &&
-                           me.group.position.z > PASSAGE_Z_MIN - 0.8 &&
-                           me.group.position.z < PASSAGE_Z_MAX + 0.8 &&
+          nearDoor = Math.hypot(me.group.position.x - STAIR2_X_KEEP, me.group.position.z - CTRL2_Z0) <= 2.6 && Math.abs(me.group.position.y - CTRL2_Y) < 1.2;
+          nearElectricDoor = Math.abs(me.group.position.x - CASINO_X_MIN) < 3.5 &&
+                           me.group.position.z > PASSAGE_Z_MIN - 1.0 &&
+                           me.group.position.z < PASSAGE_Z_MAX + 1.0 &&
                            me.group.position.y < 1.5;
           nearBoothConsole = Math.hypot(me.group.position.x - BOOTH_CONSOLE_POS.x, me.group.position.z - BOOTH_CONSOLE_POS.z) <= BOOTH_CONSOLE_POS.r &&
                              Math.abs(me.group.position.y - CTRL2_Y) < 1.2 &&
@@ -2850,31 +3426,24 @@
 
           if (nearestCasinoTable) {
             statusBanner.style.display = 'block';
-            statusBanner.textContent = '🎰 ' + nearestCasinoTable.name + '（' + (nearestCasinoTable.aiDealer ? 'AI 荷官' : '可自選莊/閒') + '）· 按 E 開啟 21點 / 三張撲克';
+            statusBanner.textContent = '🤖 ' + nearestCasinoTable.name + ' · 按 E 開啟對局';
           } else if (nearBoothConsole) {
             statusBanner.style.display = 'block';
-            statusBanner.textContent = '🎛️ 二樓控制室主控台 · 按 E 投放 YT / 跳廣告 / 調音量 / 燈光';
+            statusBanner.textContent = '🎛️ 二樓主控台 · 按 E 開啟控制台';
           } else if (nearCasinoDiscoCtrl) {
             statusBanner.style.display = 'block';
-            statusBanner.textContent = '🎛️ 賭場炫彩燈控台 · 按 E 切換彩虹 / 賽博 / 霓虹 / 關燈';
+            statusBanner.textContent = '🌈 賭場炫彩燈控台 · 按 E 切換燈光';
           } else if (nearElectricDoor) {
             statusBanner.style.display = 'block';
-            statusBanner.textContent = '⚡ 賭場電動感應門 · 靠近自動滑開 · 按 E 切換手動/自動';
+            statusBanner.textContent = '⚡ 賭場電動門 · 按 E 切換手動/自動';
           } else if (nearDoor) {
             statusBanner.style.display = 'block';
             statusBanner.textContent = '🚪 控制室大門 · 按 E 開關門';
           } else if (nearSnack) {
             statusBanner.style.display = 'block';
-            statusBanner.textContent = '🍿 星光爆米花 & 零食店 · 按 E 拿爆米花零食';
+            statusBanner.textContent = '🍿 爆米花零食店 · 按 E 拿取';
           } else if (me.isSitting) {
-            statusBanner.style.display = 'block';
-            if (cinemaViewMode === 1) {
-              statusBanner.textContent = '🎥 第一人稱看電影中 · 按 V 切換2樓放映機視角，走動或按 E 起身';
-            } else if (cinemaViewMode === 2) {
-              statusBanner.textContent = '📽️ 2樓放映機視角中 · 按 V 切回第三人稱，走動或按 E 起身';
-            } else {
-              statusBanner.textContent = '🪑 已坐下 · 按 V 切換第一人稱 / 2樓放映機視角，或按 E 起身';
-            }
+            statusBanner.style.display = 'none';
           } else if (nearestSeat) {
             statusBanner.style.display = 'block';
             statusBanner.textContent = '🪑 靠近座椅 · 按 E 坐下';
@@ -2888,11 +3457,11 @@
           }
           if (me.nameEl) me.nameEl.textContent = me.name + ' · $' + myChips.toLocaleString();
 
-          // 坐在觀眾席時自己的名字與氣泡消失（第一人稱或坐下皆不顯示）
-          const showMyTag = !me.isSitting && !(me.isSitting && cinemaViewMode === 1);
+          const showMyTag = !me.isSitting;
           placeLabel(new THREE.Vector3(me.group.position.x, me.group.position.y + 2.45, me.group.position.z), me.tagEl, showMyTag);
 
           const inCasinoArea = me.group.position.x > 19.6;
+          const insideUpperCtrlRoom = me.group.position.y >= 3.6 && me.group.position.z >= CTRL2_Z0 - 0.5;
 
           peers.forEach(function (p, id) {
             if (now - p.lastSeen > 10000) {
@@ -2909,10 +3478,66 @@
               if (p.bubbleTimer <= 0 && p.bubbleEl) p.bubbleEl.style.display = 'none';
             }
             const peerInCasino = p.group.position.x > 19.8;
-            // 所有「坐著的人」名字都消失
-            const peerTagVisible = !p.isSitting && (inCasinoArea === peerInCasino);
+            const peerTagVisible = !p.isSitting && !insideUpperCtrlRoom && (inCasinoArea === peerInCasino);
             placeLabel(new THREE.Vector3(p.group.position.x, p.group.position.y + 2.45, p.group.position.z), p.tagEl, peerTagVisible);
           });
+
+          secAccum += dt;
+          if (secAccum >= 1.0) {
+            const stepSec = Math.floor(secAccum);
+            secAccum -= stepSec;
+
+            let someoneInCinema = isPosInCinemaHall(me.group.position.x, me.group.position.z);
+            let casinoPopCount = isPosInCasinoHall(me.group.position.x, me.group.position.z, me.group.position.y) ? 1 : 0;
+
+            peers.forEach(function (p) {
+              if (isPosInCinemaHall(p.group.position.x, p.group.position.z)) {
+                someoneInCinema = true;
+              }
+              if (isPosInCasinoHall(p.group.position.x, p.group.position.z, p.group.position.y)) {
+                casinoPopCount += 1;
+              }
+            });
+
+            if (someoneInCinema) {
+              emptyCinemaSeconds = 0;
+            } else if (activeYtId) {
+              emptyCinemaSeconds += stepSec;
+              if (emptyCinemaSeconds >= EMPTY_CINEMA_LIMIT_SEC) {
+                emptyCinemaSeconds = 0;
+                stopYouTube();
+                broadcast({ type: 'stop_yt', by: '系統（影廳無人10分鐘）' }, false);
+                publishRoomState();
+                addChat('影院系統', '影廳已連續 10 分鐘無人，已自動清空大螢幕。');
+              }
+            } else {
+              emptyCinemaSeconds = 0;
+            }
+
+            if (casinoPopCount > 0) {
+              emptyCasinoSeconds = 0;
+            } else {
+              emptyCasinoSeconds += stepSec;
+              if (emptyCasinoSeconds >= CASINO_EMPTY_RESET_SEC) {
+                emptyCasinoSeconds = 0;
+                casinoRecomputeRound += 1;
+                shuffleShoe();
+                resetAllAiTableSessions();
+                if (myChips <= 0) {
+                  myChips = 5000;
+                  updateChipUI();
+                }
+                updateLeaderboard();
+                sendState();
+                if (activeCasinoTable && casinoModal.style.display === 'flex') {
+                  renderCasinoUI();
+                }
+                addChat('皇家賭場', '賭場無人已滿 2 分鐘，已自動重算全場統計（第 ' + casinoRecomputeRound + ' 輪）並洗牌！');
+              }
+            }
+
+            updateCasinoCenterBoard(casinoPopCount);
+          }
 
           onlinePill.innerHTML = '<span class="dot-live"></span> 影院人數：' + (1 + peers.size);
           updateLeaderboard();
@@ -2921,6 +3546,12 @@
           if (syncTimer >= 0.08) {
             syncTimer = 0;
             sendState();
+          }
+
+          timeSyncTimer += dt;
+          if (timeSyncTimer >= 3.0 && activeYtId) {
+            timeSyncTimer = 0;
+            publishRoomState();
           }
 
           if (me.isSitting && cinemaViewMode === 1) {
@@ -2952,10 +3583,10 @@
             camera.lookAt(lookAtTarget);
           }
 
-          placeLabel(new THREE.Vector3(-13.0, 3.6, 18.0), snackTag, !inCasinoArea);
-          placeLabel(new THREE.Vector3(14.8, 3.7, 15.8), wcTag, !inCasinoArea);
+          placeLabel(new THREE.Vector3(-13.0, 3.6, 18.0), snackTag, !inCasinoArea && !insideUpperCtrlRoom);
+          placeLabel(new THREE.Vector3(14.8, 3.7, 15.8), wcTag, !inCasinoArea && !insideUpperCtrlRoom);
           placeLabel(new THREE.Vector3(-1.5, CTRL2_Y + 2.3, 15.0), boothTag, !inCasinoArea);
-          placeLabel(new THREE.Vector3(CINEMA_W + 0.4, 4.4, 6.0), passageTag, !inCasinoArea);
+          placeLabel(new THREE.Vector3(CINEMA_W + 0.4, 4.4, 6.0), passageTag, !inCasinoArea && !insideUpperCtrlRoom);
 
           placeLabel(new THREE.Vector3(31.5, 2.3, 6.0), discoCtrlTag, inCasinoArea);
           CASINO_TABLES.forEach(function (tObj) {
