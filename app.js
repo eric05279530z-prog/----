@@ -2959,7 +2959,7 @@
         camera.lookAt(lookAtTarget);
       } else {
         if (cinemaViewMode === 0) {
-          me.group.visible = true;
+          me.group.visible = false;
           const eyeY = me.group.position.y + 1.24;
           applySeatScreenCamera(
             new THREE.Vector3(me.group.position.x, eyeY, me.group.position.z - 0.14),
@@ -2967,7 +2967,7 @@
             seatPitchOffset
           );
         } else if (cinemaViewMode === 1) {
-          me.group.visible = false;
+          me.group.visible = true;
           camera.position.copy(PROJECTOR_CAM_POS);
           camera.lookAt(0, SCREEN_Y - 0.2, SCREEN_Z);
         } else {
