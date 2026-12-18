@@ -2959,7 +2959,7 @@
         camera.lookAt(lookAtTarget);
       } else {
         if (cinemaViewMode === 0) {
-          me.group.visible = false;
+          me.group.visible = true;
           const eyeY = me.group.position.y + 1.24;
           applySeatScreenCamera(
             new THREE.Vector3(me.group.position.x, eyeY, me.group.position.z - 0.14),
