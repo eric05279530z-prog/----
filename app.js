@@ -3120,3 +3120,40 @@
 
   requestAnimationFrame(animate);
 })();
+// === 手機觸控虛擬方向鍵（不影響原本電腦鍵盤操作） ===
+  (function setupMobilePad() {
+    const pad = document.createElement('div');
+    pad.id = 'mobile-pad';
+    pad.innerHTML =
+      '<div></div><button type="button" class="mpad-btn" data-key="KeyW">▲</button><div></div>' +
+      '<button type="button" class="mpad-btn" data-key="KeyA">◀</button>' +
+      '<button type="button" class="mpad-btn" data-key="KeyS">▼</button>' +
+      '<button type="button" class="mpad-btn" data-key="KeyD">▶</button>';
+    const hudRoot = document.getElementById('hud');
+    if (hudRoot) hudRoot.appendChild(pad);
+
+    pad.querySelectorAll('.mpad-btn').forEach(function (btn) {
+      const code = btn.getAttribute('data-key');
+      const down = function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        keys.add(code);
+      };
+      const up = function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        keys.delete(code);
+      };
+      btn.addEventListener('pointerdown', down);
+      btn.addEventListener('pointerup', up);
+      btn.addEventListener('pointercancel', up);
+      btn.addEventListener('pointerleave', up);
+    });
+
+    const enterBtnEl = document.getElementById('enter-btn');
+    if (enterBtnEl) {
+      enterBtnEl.addEventListener('click', function () {
+        pad.classList.add('show-pad');
+      });
+    }
+  })();
