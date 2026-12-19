@@ -3120,34 +3120,67 @@
 
   requestAnimationFrame(animate);
 })();
-// === 手機觸控虛擬方向鍵（不影響原本電腦鍵盤操作） ===
+// === 手機觸控虛擬方向鍵（直接寫入 mobileMove，避免被瀏覽器吃鍵） ===
   (function setupMobilePad() {
+    const oldPad = document.getElementById('mobile-pad');
+    if (oldPad) oldPad.remove();
+
     const pad = document.createElement('div');
     pad.id = 'mobile-pad';
     pad.innerHTML =
-      '<div></div><button type="button" class="mpad-btn" data-key="KeyW">▲</button><div></div>' +
-      '<button type="button" class="mpad-btn" data-key="KeyA">◀</button>' +
-      '<button type="button" class="mpad-btn" data-key="KeyS">▼</button>' +
-      '<button type="button" class="mpad-btn" data-key="KeyD">▶</button>';
+      '<div></div><button type="button" class="mpad-btn" data-dir="f" data-val="1">▲</button><div></div>' +
+      '<button type="button" class="mpad-btn" data-dir="r" data-val="-1">◀</button>' +
+      '<button type="button" class="mpad-btn" data-dir="f" data-val="-1">▼</button>' +
+      '<button type="button" class="mpad-btn" data-dir="r" data-val="1">▶</button>';
     const hudRoot = document.getElementById('hud');
     if (hudRoot) hudRoot.appendChild(pad);
 
+    const activePointers = new Map();
+
+    const recomputeMobileMove = function () {
+      let f = 0;
+      let r = 0;
+      activePointers.forEach(function (v) {
+        if (v.dir === 'f') f += v.val;
+        if (v.dir === 'r') r += v.val;
+      });
+      mobileMove.f = Math.max(-1, Math.min(1, f));
+      mobileMove.r = Math.max(-1, Math.min(1, r));
+    };
+
+    const clearAll = function () {
+      activePointers.clear();
+      mobileMove.f = 0;
+      mobileMove.r = 0;
+    };
+
     pad.querySelectorAll('.mpad-btn').forEach(function (btn) {
-      const code = btn.getAttribute('data-key');
-      const down = function (e) {
+      const dir = btn.getAttribute('data-dir');
+      const val = Number(btn.getAttribute('data-val')) || 0;
+
+      btn.addEventListener('pointerdown', function (e) {
         e.preventDefault();
         e.stopPropagation();
-        keys.add(code);
-      };
-      const up = function (e) {
+        try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+        activePointers.set(e.pointerId, { dir: dir, val: val });
+        recomputeMobileMove();
+      }, { passive: false });
+
+      const releasePointer = function (e) {
         e.preventDefault();
         e.stopPropagation();
-        keys.delete(code);
+        activePointers.delete(e.pointerId);
+        recomputeMobileMove();
       };
-      btn.addEventListener('pointerdown', down);
-      btn.addEventListener('pointerup', up);
-      btn.addEventListener('pointercancel', up);
-      btn.addEventListener('pointerleave', up);
+
+      btn.addEventListener('pointerup', releasePointer, { passive: false });
+      btn.addEventListener('pointercancel', releasePointer, { passive: false });
+      btn.addEventListener('lostpointercapture', releasePointer);
+    });
+
+    window.addEventListener('blur', clearAll);
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) clearAll();
     });
 
     const enterBtnEl = document.getElementById('enter-btn');
